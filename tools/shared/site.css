@@ -182,10 +182,11 @@ body {
   color: var(--dim);
 }
 
-/* The tool links take the largest size that still fits on one line, and
-   About and GitHub show only where there's room for them too. Measured: the
-   links alone need a ~1590px window at 16px, ~1500 at 15px, ~1415 at 14px,
-   ~1345 at 13px; About and GitHub add up to ~180px (German). */
+/* About and GitHub stay; the tool links take the largest size that still
+   fits beside them on one line. Measured with the links (German, the longest):
+   16px needs a ~1770px window, 15px ~1680, 14px ~1595, 13px ~1525, 12px ~1465.
+   Narrower than that, About and GitHub go (they're in the footer too), and
+   the links grow back. */
 .site-header {
   gap: 26px;
 }
@@ -195,26 +196,6 @@ body {
   font-size: 16px;
 }
 @media (max-width: 1769px) {
-  .site-nav a,
-  .site-nav span {
-    padding: 5px 11px;
-    font-size: 15px;
-  }
-}
-@media (max-width: 1679px) {
-  .site-header .site-links {
-    display: none;
-  }
-  .site-header .site-lang {
-    margin-left: auto;
-  }
-  .site-nav a,
-  .site-nav span {
-    padding: 5px 12px;
-    font-size: 16px;
-  }
-}
-@media (max-width: 1589px) {
   .site-header {
     gap: 24px;
   }
@@ -224,7 +205,7 @@ body {
     font-size: 15px;
   }
 }
-@media (max-width: 1509px) {
+@media (max-width: 1679px) {
   .site-header {
     gap: 22px;
   }
@@ -234,13 +215,50 @@ body {
     font-size: 14px;
   }
 }
-@media (max-width: 1424px) {
+@media (max-width: 1594px) {
   .site-nav a,
   .site-nav span {
     font-size: 13px;
   }
 }
-@media (max-width: 1354px) {
+@media (max-width: 1524px) {
+  .site-header {
+    gap: 12px;
+  }
+  .site-links {
+    gap: 14px;
+  }
+  .site-nav a,
+  .site-nav span {
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+}
+/* Without About and GitHub the links have room to grow again
+   (alone they need ~1415px at 14px, ~1345 at 13px). */
+@media (max-width: 1464px) {
+  .site-header .site-links {
+    display: none;
+  }
+  .site-header .site-lang {
+    margin-left: auto;
+  }
+  .site-header {
+    gap: 22px;
+  }
+  .site-nav a,
+  .site-nav span {
+    padding: 5px 10px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 1414px) {
+  .site-nav a,
+  .site-nav span {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1344px) {
   .site-header {
     gap: 12px;
   }
