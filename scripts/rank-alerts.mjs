@@ -1,8 +1,10 @@
 // The rank-alerts job, run by .github/workflows/rank-alerts.yml.
 //   hourly  each watched app's chart (and the overall chart) in its own store
 //   daily   the watched categories in every other store
-// It loads Apple's charts (each one once, however many apps are watched in
-// it), sends the site only the ranks, then has it send the notifications.
+// It loads the App Store's and Google Play's charts (each one once, however
+// many apps are watched in it), sends the site only the ranks, then has it
+// send the notifications. Google Play is asked directly, with the same
+// requests as the site's relay (tools/shared/playstore/).
 // Doing the chart loading here keeps the site within Cloudflare's free plan.
 //
 //   ALERTS_TOKEN=… node scripts/rank-alerts.mjs hourly|daily [--dry]
@@ -10,6 +12,8 @@
 // prints what would be reported instead of reporting it.
 import { fetchChart, pool } from '../tools/shared/appstore/apple.js';
 import { ALL } from '../tools/shared/appstore/country-codes.js';
+import { overallChart, parseChart } from '../tools/shared/playstore/parse.js';
+import { chartRequest, CHARTS } from '../tools/shared/playstore/requests.js';
 
 const mode = process.argv[2];
 const dry = process.argv.includes('--dry');
@@ -38,10 +42,19 @@ async function api(action, body = {}) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// A chart's app ids in rank order, or null if Apple wouldn't give it.
-async function chart(country, kind, genre) {
+async function playChart(country, kind, category) {
+  const [url, init] = chartRequest(CHARTS[kind], category, 'en', country);
+  const res = await fetch(url, init);
+  if (!res.ok) throw Object.assign(new Error(`Google Play answered ${res.status}`), { status: res.status === 404 ? 404 : 500 });
+  return parseChart(await res.text());
+}
+
+// A chart's app ids in rank order, or null if the store wouldn't give it.
+// Google Play's overall chart is per kind of app: games have their own.
+async function chart(store, country, kind, genre) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
+      if (store === 'play') return (await playChart(country, kind, genre === 'all' ? 'APPLICATION' : genre)).map((a) => a.id);
       return (await fetchChart(country, kind, genre)).apps.map((a) => a.id);
     } catch (err) {
       // 404: the store has no such chart (normal for small stores and some categories).
@@ -56,15 +69,18 @@ const { watches } = await api('plan');
 console.log(`${mode}: ${watches.length} watches`);
 if (!watches.length) process.exit(0);
 
-// Which charts to load.
-const key = (country, kind, genre) => `${country}|${kind}|${genre}`;
+// Which charts to load. A Google Play watch's overall chart follows its
+// category (games: GAME); an App Store one is "all".
+const key = (store, country, kind, genre) => `${store}|${country}|${kind}|${genre}`;
+const overall = (w) => (w.store === 'play' && w.genre !== 'all' ? overallChart(w.genre) : 'all');
 const wanted = new Set();
 for (const w of watches) {
+  w.store ??= 'apple';
   if (mode === 'hourly') {
-    wanted.add(key(w.country, w.chart, w.genre));
-    wanted.add(key(w.country, w.chart, 'all'));
+    wanted.add(key(w.store, w.country, w.chart, w.genre));
+    wanted.add(key(w.store, w.country, w.chart, overall(w)));
   } else {
-    for (const c of ALL) if (c !== w.country) wanted.add(key(c, w.chart, w.genre));
+    for (const c of ALL) if (c !== w.country) wanted.add(key(w.store, c, w.chart, w.genre));
   }
 }
 const charts = new Map();
@@ -83,10 +99,10 @@ const rankIn = (k, app) => {
 const results = watches.map((w) => {
   if (mode === 'hourly') {
     const r = { id: w.id };
-    const all = rankIn(key(w.country, w.chart, 'all'), w.app);
+    const all = rankIn(key(w.store, w.country, w.chart, overall(w)), w.app);
     if (all !== undefined) r.all = all;
     if (w.genre !== 'all') {
-      const cat = rankIn(key(w.country, w.chart, w.genre), w.app);
+      const cat = rankIn(key(w.store, w.country, w.chart, w.genre), w.app);
       if (cat !== undefined) r.cat = cat;
     }
     return r;
@@ -94,7 +110,7 @@ const results = watches.map((w) => {
   const cat = {};
   for (const c of ALL) {
     if (c === w.country) continue;
-    const rank = rankIn(key(c, w.chart, w.genre), w.app);
+    const rank = rankIn(key(w.store, c, w.chart, w.genre), w.app);
     if (rank !== undefined) cat[c] = rank;
   }
   return { id: w.id, cat };

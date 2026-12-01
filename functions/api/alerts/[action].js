@@ -35,14 +35,18 @@ function validEndpoint(s) {
 const B64URL = /^[A-Za-z0-9_-]+$/;
 const text = (s, max) => (typeof s === 'string' && s.trim() && s.length <= max ? s.trim() : null);
 
+// App Store: numeric ids, genre ids, mzstatic icons. Google Play: package
+// names, category ids like HEALTH_AND_FITNESS, googleusercontent icons.
 function cleanWatch(w) {
+  const play = w?.store === 'play';
   const watch = {
-    app: /^\d{6,12}$/.test(w?.app) ? w.app : null,
+    store: play ? 'play' : 'apple',
+    app: (play ? /^[a-zA-Z][\w]*(\.[\w]+)+$/.test(w?.app ?? '') && w.app.length <= 150 : /^\d{6,12}$/.test(w?.app)) ? w.app : null,
     name: text(w?.name, 120),
-    icon: /^https:\/\/[a-z0-9-]+\.mzstatic\.com\/\S{1,400}$/.test(w?.icon ?? '') ? w.icon : null,
+    icon: (play ? /^https:\/\/play-lh\.googleusercontent\.com\/\S{1,400}$/ : /^https:\/\/[a-z0-9-]+\.mzstatic\.com\/\S{1,400}$/).test(w?.icon ?? '') ? w.icon : null,
     country: isAllowed(w?.country) ? w.country : null,
     chart: ['free', 'paid', 'grossing'].includes(w?.chart) ? w.chart : null,
-    genre: /^(\d{1,6}|all)$/.test(w?.genre) ? w.genre : null,
+    genre: (play ? /^([A-Z_]{3,40}|all)$/ : /^(\d{1,6}|all)$/).test(w?.genre ?? '') ? w.genre : null,
     genreName: text(w?.genreName, 80),
   };
   return Object.values(watch).every(Boolean) ? watch : null;

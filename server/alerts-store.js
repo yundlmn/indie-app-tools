@@ -1,8 +1,8 @@
 // Rank alerts, kept in Cloudflare D1 (binding: DB) next to the site stats.
 //   alert_subs     a browser's push subscription: the push service URL and
 //                  its two keys. No name, email or IP address.
-//   alert_watches  what that browser watches: one row per app (store,
-//                  category, chart), up to MAX_PER_SUB
+//   alert_watches  what that browser watches: one row per app (App Store or
+//                  Google Play; country, category, chart), up to MAX_PER_SUB
 //   alert_state    the last known rank per watch, country and chart
 //                  ('cat' = the watched category, 'all' = the overall chart);
 //                  a row exists only while the app is in the top 100
@@ -29,11 +29,17 @@ const SCHEMA = [
 
 let ready = null;
 
+// Columns added after the first version (ALTER TABLE fails once they exist).
+const MIGRATIONS = ["ALTER TABLE alert_watches ADD COLUMN store TEXT NOT NULL DEFAULT 'apple'"];
+
 export async function openAlerts(db) {
-  ready ??= db.batch(SCHEMA.map((sql) => db.prepare(sql))).catch((err) => {
-    ready = null;
-    throw err;
-  });
+  ready ??= db
+    .batch(SCHEMA.map((sql) => db.prepare(sql)))
+    .then(() => Promise.all(MIGRATIONS.map((sql) => db.prepare(sql).run().catch(() => {}))))
+    .catch((err) => {
+      ready = null;
+      throw err;
+    });
   await ready;
 
   const forget = (sub) => [
@@ -44,7 +50,7 @@ export async function openAlerts(db) {
   ];
   const findSub = (endpoint) => db.prepare('SELECT id FROM alert_subs WHERE endpoint = ?1').bind(endpoint).first('id');
   const listWatches = async (sub) =>
-    (await db.prepare('SELECT app, name, icon, country, chart, genre, genre_name AS genreName FROM alert_watches WHERE sub = ?1 ORDER BY id').bind(sub).all())
+    (await db.prepare('SELECT store, app, name, icon, country, chart, genre, genre_name AS genreName FROM alert_watches WHERE sub = ?1 ORDER BY id').bind(sub).all())
       .results;
 
   return {
@@ -81,11 +87,11 @@ export async function openAlerts(db) {
         db.prepare('DELETE FROM alert_state WHERE watch = ?1').bind(existing ?? -1),
         db
           .prepare(
-            `INSERT INTO alert_watches (sub, app, name, icon, country, chart, genre, genre_name) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-             ON CONFLICT(sub, app) DO UPDATE SET name = ?3, icon = ?4, country = ?5, chart = ?6, genre = ?7, genre_name = ?8,
+            `INSERT INTO alert_watches (sub, app, name, icon, country, chart, genre, genre_name, store) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+             ON CONFLICT(sub, app) DO UPDATE SET name = ?3, icon = ?4, country = ?5, chart = ?6, genre = ?7, genre_name = ?8, store = ?9,
                primed_hourly = 0, primed_daily = 0, last_move = ''`,
           )
-          .bind(sub, w.app, w.name, w.icon, w.country, w.chart, w.genre, w.genreName),
+          .bind(sub, w.app, w.name, w.icon, w.country, w.chart, w.genre, w.genreName, w.store),
       ]);
       return { watches: await listWatches(sub) };
     },
@@ -110,7 +116,7 @@ export async function openAlerts(db) {
     async plan() {
       const old = await db.prepare('SELECT id FROM alert_subs WHERE seen < ?1').bind(Date.now() - SUB_TTL).all();
       if (old.results.length) await db.batch(old.results.flatMap((r) => forget(r.id)));
-      return (await db.prepare('SELECT id, app, country, chart, genre FROM alert_watches').all()).results;
+      return (await db.prepare('SELECT id, store, app, country, chart, genre FROM alert_watches').all()).results;
     },
 
     // Compares fresh ranks with the stored ones and queues notifications.

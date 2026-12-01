@@ -75,7 +75,7 @@ export function refreshAlerts(note = '') {
   btn.hidden = false;
   btn.textContent = !w ? t('alerts.notify') : sameChart(w, c) ? t('alerts.stop') : t('alerts.move');
   btn.classList.toggle('is-on', !!w && sameChart(w, c));
-  const text = note || (w ? t('alerts.on', { where: describe(w) }) : t('alerts.hint'));
+  const text = note || (w ? t('alerts.on', { where: describe(w) }) : t('alerts.hint', { n: c.store === 'play' ? 200 : 100 }));
   $('#alert-note').textContent = text;
   $('#alert-note').hidden = false;
 }

@@ -32,7 +32,10 @@ function translator(lang) {
   return { t, country };
 }
 
-const link = (w, genre) => `/app-ranking/?${new URLSearchParams({ id: w.app, country: w.country, genre, chart: w.chart })}`;
+const link = (w, genre) =>
+  `/app-ranking/?${new URLSearchParams({ [w.store === 'play' ? 'play' : 'id']: w.app, country: w.country, genre, chart: w.chart })}`;
+// The chart's length: the App Store's public charts list 100, Google Play's 200.
+const top = (w) => (w.store === 'play' ? 200 : 100);
 
 export const texts = {
   // event: { kind: enter | leave | best | up | down, scope: cat | all, rank, was? }
@@ -44,7 +47,7 @@ export const texts = {
       chart: t(`rank.chart.${w.chart}`),
       country: country(w.country),
     });
-    const vars = { app: w.name, rank: event.rank, was: event.was, where };
+    const vars = { app: w.name, rank: event.rank, was: event.was, where, n: top(w) };
     return {
       title: t(`alerts.push.${event.kind}`, vars),
       body: t(event.kind === 'up' || event.kind === 'down' ? 'alerts.push.moveBody' : event.kind === 'leave' ? 'alerts.push.leaveBody' : 'alerts.push.body', vars),
@@ -66,7 +69,7 @@ export const texts = {
     if (entered.length) lines.push(t('alerts.push.dailyIn', { list: list(entered, true) }));
     if (left.length) lines.push(t('alerts.push.dailyOut', { list: list(left, false) }));
     return {
-      title: t('alerts.push.daily', { app: w.name, genre: w.genre === 'all' ? t('rank.allAppsTitle') : w.genre_name }),
+      title: t('alerts.push.daily', { app: w.name, genre: w.genre === 'all' ? t('rank.allAppsTitle') : w.genre_name, n: top(w) }),
       body: lines.join('\n'),
       icon: w.icon,
       url: link(w, w.genre),

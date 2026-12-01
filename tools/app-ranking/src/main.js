@@ -421,11 +421,10 @@ function syncUrl() {
 }
 
 // ---------- rank alerts ----------
-// Alerts watch App Store charts only, for now.
 initAlerts({
   current: () =>
-    state.app &&
-    !isPlay() && {
+    state.app && {
+      store: isPlay() ? 'play' : 'apple',
       app: state.app.id,
       name: state.app.name,
       icon: state.app.icon,
@@ -435,7 +434,8 @@ initAlerts({
       genreName: state.genre === 'all' ? t('rank.allAppsTitle') : genreName(),
     },
   open: (w) => {
-    $('#app-input').value = `id${w.app}`;
+    setPlatform(w.store === 'play' ? 'play' : 'apple');
+    $('#app-input').value = w.store === 'play' ? w.app : `id${w.app}`;
     openApp(w.app, { country: w.country, genre: w.genre, chart: w.chart });
   },
 });
