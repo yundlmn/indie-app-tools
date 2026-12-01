@@ -14,6 +14,19 @@ in your browser. Use them on the website, or run them on your own machine.
 | [Screenshot Framer](tools/screenshot-framer/) | App Store and Google Play screenshots: captions, backgrounds, flat or 3D device frames, every required size in one zip | Live |
 | [Carousel Maker](tools/carousel-maker/) | Instagram, LinkedIn and Threads carousels for your app: big-text slides, screenshots in device frames, stickers, slide numbers; PNGs or a PDF for LinkedIn | Live |
 
+## In the terminal and for AI assistants
+
+The store tools (rankings, keywords, reviews, niches) also come as a
+command-line tool and an MCP server, in [`cli/`](cli/):
+
+```sh
+npx indie-app-tools ranking https://apps.apple.com/us/app/duolingo/id570060128 --scan major
+npx indie-app-tools niche "habit tracker" --json
+claude mcp add indie-app-tools -- npx -y indie-app-tools mcp   # Claude Code
+```
+
+See [cli/README.md](cli/README.md). It shares the website's store code.
+
 ## Run locally
 
 Needs Node.js 18 or newer.

@@ -205,7 +205,7 @@ function renderFilters() {
   );
   const fv = $('#f-version');
   const keepVersion = fv.value;
-  fv.replaceChildren(new Option(t('rev.allVersions'), ''), ...versions.map((v) => new Option(`v${v}`, v)));
+  fv.replaceChildren(new Option(t('rev.allVersions'), ''), ...versions.map((v) => new Option(`${/^v/i.test(v) ? '' : 'v'}${v}`, v)));
   fv.value = versions.includes(keepVersion) ? keepVersion : '';
 }
 
@@ -303,7 +303,7 @@ function renderList(view) {
       li.querySelector('strong').textContent = r.title;
       li.querySelector('p').textContent = r.text;
       const who = isPlay() ? `${langName(r.country)} · ${r.author || t('rev.anonymous')}` : `${flag(r.country)} ${r.author || t('rev.anonymous')}`;
-      const meta = [who, r.version && `v${r.version}`, r.date && dateFmt.format(new Date(r.date))];
+      const meta = [who, r.version && `${/^v/i.test(r.version) ? '' : 'v'}${r.version}`, r.date && dateFmt.format(new Date(r.date))];
       if (isPlay() && r.votes) meta.push(t('rev.likes', { n: r.votes }));
       else if (r.votes) meta.push(t('rev.helpful', { helpful: r.helpful, votes: r.votes }));
       if (r.reply) {

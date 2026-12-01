@@ -153,7 +153,9 @@ async function pageReviews(id, country) {
 // refusals (403/429) are retried after a pause.
 export const SEARCH_LIMIT = 200;
 export async function searchApps(term, country) {
-  const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=software&country=${country}&limit=${SEARCH_LIMIT}`;
+  // Spaces as "+", as in Apple's own documentation (term=jack+johnson): with
+  // %20 the results can differ, e.g. "learn spanish" leaves out Duolingo.
+  const url = `https://itunes.apple.com/search?${new URLSearchParams({ term, entity: 'software', country, limit: SEARCH_LIMIT })}`;
   for (let attempt = 0; ; attempt++) {
     try {
       const data = await getJson(url);

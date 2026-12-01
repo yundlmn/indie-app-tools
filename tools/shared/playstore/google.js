@@ -1,9 +1,13 @@
 // Google Play data for the tools. Google Play has no public API and blocks
 // requests from other websites, so these go through the site's own relay
 // (functions/api/play/), which asks play.google.com and caches the answer.
+// Reading the answers is shared with the relay and the command-line tool
+// (parse.js).
 //
 // Google Play groups reviews by language rather than by store country, so a
 // "store" here is a language (with a country Google Play is asked as).
+
+import { categoryName, overallChart, parseChart, parseSearch } from './parse.js';
 
 // Language → the country to ask as. Russian is left out, like the Russian
 // App Store (see appstore/countries.js).
@@ -81,16 +85,9 @@ export async function fetchPlayReviews(id, lang, onPage) {
 export const PLAY_CHART_SIZE = 200;
 const PLAY_CHART = { free: 'topselling_free', paid: 'topselling_paid', grossing: 'topgrossing' };
 
-// The overall chart a category belongs to: games have their own.
-export const playOverall = (category) => (category?.startsWith('GAME') ? 'GAME' : 'APPLICATION');
-
-// HEALTH_AND_FITNESS → "Health & Fitness" (Google Play's ids, in English).
-export const playCategoryName = (id) =>
-  id
-    .replace(/^GAME_/, '')
-    .split('_')
-    .map((w) => (w === 'AND' ? '&' : w.charAt(0) + w.slice(1).toLowerCase()))
-    .join(' ');
+// Shared with the relay and the command-line tool (parse.js).
+export const playOverall = overallChart;
+export const playCategoryName = categoryName;
 
 // The chart in `country`: { updated: null, apps: [{ id, name, developer, icon, url }] } in rank order,
 // like fetchChart in appstore/apple.js. The relay passes Google Play's answer through as is
@@ -105,25 +102,7 @@ export async function fetchPlayChart(country, chart, category) {
   if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('text/plain')) {
     throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status, play: true });
   }
-  const text = await res.text();
-  const line = text.split('\n').find((l) => l.startsWith('[["wrb.fr","vyAe2"'));
-  let list = [];
-  try {
-    const payload = JSON.parse(line)[0][2];
-    list = (payload && JSON.parse(payload)?.[0]?.[1]?.[0]?.[28]?.[0]) ?? [];
-  } catch {
-    throw Object.assign(new Error('unexpected answer from Google Play'), { play: true });
-  }
-  return {
-    updated: null,
-    apps: list.map((a) => ({
-      id: a[0][0][0],
-      name: a[0][3],
-      developer: a[0][14] ?? '',
-      icon: a[0][1]?.[3]?.[2] ? `${a[0][1][3][2]}=w128` : '',
-      url: `https://play.google.com/store/apps/details?id=${a[0][0][0]}`,
-    })),
-  };
+  return { updated: null, apps: parseChart(await res.text()) };
 }
 
 // ---------- search ----------
@@ -141,34 +120,5 @@ export async function searchPlay(term, country) {
   if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('text/plain')) {
     throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status, play: true });
   }
-  const html = await res.text();
-  const key = html.indexOf("AF_initDataCallback({key: 'ds:4'");
-  if (key < 0) return [];
-  let sections = [];
-  try {
-    const start = html.indexOf('data:', key) + 5;
-    sections = JSON.parse(html.slice(start, html.indexOf(', sideChannel:', start)))?.[0]?.[1] ?? [];
-  } catch {
-    throw Object.assign(new Error('unexpected answer from Google Play'), { play: true });
-  }
-  const icon = (u) => (u ? `${u}=w128` : '');
-  let apps = [];
-  for (const s of sections) {
-    const list = s?.[22]?.[0];
-    if (Array.isArray(list) && list.length) {
-      apps = list.map((a) => ({ id: a[0][0][0], name: a[0][3], developer: a[0][14] ?? '', icon: icon(a[0][1]?.[3]?.[2]), score: a[0][4]?.[1] ?? null }));
-      break;
-    }
-  }
-  // An exact match (searching an app's name) is a separate card, shown first.
-  for (const s of sections) {
-    const c = s?.[23]?.[16];
-    const id = c?.[3]?.[12]?.[0]?.[0] ?? c?.[11]?.[0]?.[0];
-    if (!id) continue;
-    if (!apps.some((a) => a.id === id)) {
-      apps.unshift({ id, name: c[2][0][0], developer: c[2][68]?.[0] ?? '', icon: icon(c[2][95]?.[0]?.[3]?.[2]), score: c[2][51]?.[0]?.[1] ?? null });
-    }
-    break;
-  }
-  return apps;
+  return parseSearch(await res.text());
 }

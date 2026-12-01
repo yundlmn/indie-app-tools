@@ -109,14 +109,14 @@ const SESSION = [
   ['cmd', 'ls tools/'],
   ['out', TOOLS.map((tool) => `${tool.id}/`).join('  ')],
   ['gap'],
-  ['cmd', './app-reveal --in recording.mov --preset spin'],
-  ['dim', 'rendering 240 frames · 1080×1920 · h264'],
-  ['ok', '✓ saved reveal.mp4 (4.5 MB) in 1.3s'],
+  // Real commands (the indie-app-tools CLI, see cli/), with real output.
+  ['cmd', 'npx indie-app-tools ranking id570060128 --scan major'],
+  ['ok', '#1 in Education · Top Free · United States'],
+  ['dim', 'charts in 29 of 29 other stores'],
   ['gap'],
-  ['cmd', './app-ranking apps.apple.com/app/id…'],
-  ['dim', 'fetching top 100 · finance · 30 stores'],
-  ['ok', '✓ your-app  #7 in Finance · Top Free · UA'],
-  ['ok', '✓ also charting in 6 more countries'],
+  ['cmd', 'npx indie-app-tools niche "habit tracker"'],
+  ['ok', '21/100 · crowded'],
+  ['dim', '→ the top 10 average ★ 4.8: you’ll need a clear difference'],
   ['gap'],
 ];
 

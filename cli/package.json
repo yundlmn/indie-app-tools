@@ -1,0 +1,19 @@
+{
+  "name": "indie-app-tools",
+  "version": "0.1.0",
+  "description": "App Store and Google Play rankings, keyword positions, reviews and niche research in your terminal, and as an MCP server for AI assistants. From indieapptools.com.",
+  "keywords": ["app store", "google play", "aso", "app ranking", "keywords", "reviews", "indie", "cli", "mcp", "mcp-server"],
+  "homepage": "https://indieapptools.com",
+  "repository": { "type": "git", "url": "git+https://github.com/yundlmn/indie-app-tools.git", "directory": "cli" },
+  "bugs": "https://github.com/yundlmn/indie-app-tools/issues",
+  "license": "MIT",
+  "author": "Julius Nudelman (https://indieapptools.com/about/)",
+  "type": "module",
+  "bin": { "indie-app-tools": "dist/indie-app-tools.mjs" },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepublishOnly": "node build.mjs"
+  }
+}

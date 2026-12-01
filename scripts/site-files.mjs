@@ -59,6 +59,7 @@ ${toolList()}
 - [About ${DEVELOPER.name}](${SITE_URL}/about/): who makes the site, their apps and links
 - [Privacy](${SITE_URL}/privacy/): no accounts, no cookies, files never leave the device
 - [Source code](${SITE.repo}): MIT licensed; every tool can also run locally
+- [Command-line tool and MCP server](https://www.npmjs.com/package/indie-app-tools): \`npx indie-app-tools ranking|keywords|reviews|niche …\`, or \`npx indie-app-tools mcp\` for AI assistants (tools: app_info, app_ranking, keyword_positions, app_reviews, niche_research)
 `;
 }
 
