@@ -1,7 +1,8 @@
 import { t } from '../../shared/i18n.js';
 import '../../shared/site.js';
 import { trackEvent } from '../../shared/stats.js';
-import { buildFiles, opaquePng, zip } from './export.js';
+import { opaquePng, zip } from '../../shared/files.js';
+import { buildFiles } from './export.js';
 import { renderAt, renderIcon, SIZE } from './render.js';
 import { SYMBOLS } from './symbols.js';
 import { makeLayer, newId, TEMPLATES } from './templates.js';

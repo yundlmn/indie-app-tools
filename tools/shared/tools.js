@@ -43,8 +43,8 @@ export const TOOLS = [
   {
     id: 'screenshot-framer',
     name: 'Screenshot Framer',
-    desc: 'Device frames and captions for App Store screenshots.',
-    status: 'soon',
+    desc: 'App Store and Google Play screenshots with captions and device frames, every size in one zip.',
+    status: 'live',
   },
 ];
 

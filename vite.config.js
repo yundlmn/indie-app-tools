@@ -6,7 +6,7 @@ import { siteFiles } from './scripts/site-files.mjs';
 // One site, one page per tool: tools/index.html is the home page and
 // tools/<tool>/index.html is served at /<tool>/. Static files live in
 // public/<tool>/.
-const TOOLS = ['app-reveal', 'app-ranking', 'review-export', 'app-aso', 'icon-maker'];
+const TOOLS = ['app-reveal', 'app-ranking', 'review-export', 'app-aso', 'icon-maker', 'screenshot-framer'];
 
 // Lists the phone models saved in public/app-reveal/models/ as
 // `virtual:phone-models` (an array of file names), so any .glb dropped there

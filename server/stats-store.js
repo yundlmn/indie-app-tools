@@ -1,5 +1,5 @@
 // The anonymous site stats, kept in Cloudflare D1 (binding: DB). Only totals:
-//   counters   name → value (visits, video, ranking, reviews, keywords)
+//   counters   name → value (visits and the EVENTS below)
 //   countries  two-letter code → visits (from Cloudflare's country header)
 //   presence   random per-tab id → last seen (ms); rows older than 10 minutes
 //              are pruned. The id lives in the visitor's sessionStorage only.
@@ -12,7 +12,7 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS presence_seen ON presence (seen)',
 ];
 
-export const EVENTS = ['video', 'icon', 'ranking', 'reviews', 'keywords'];
+export const EVENTS = ['video', 'icon', 'screenshots', 'ranking', 'reviews', 'keywords'];
 
 let ready = null;
 
