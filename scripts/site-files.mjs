@@ -5,10 +5,10 @@
 //   sitemap.xml   every page
 //   robots.txt    rules, Content-Signal, sitemap
 //   llms.txt      a Markdown summary for AI assistants (llmstxt.org)
-//   */index.md    a Markdown copy of each page, served to agents that ask for
-//                 text/markdown (see functions/_middleware.js)
+//   */index.md    a Markdown copy of each page, for AI agents (linked from
+//                 each page's Link header and from llms.txt)
 //   _headers      Link headers pointing at those
-//   _routes.json  run Pages Functions only for pages and the API, not assets
+//   _routes.json  run Pages Functions only for the API
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import en from '../tools/shared/locales/en.js';
@@ -196,8 +196,10 @@ export function siteFiles() {
         .join('\n');
       emit('_headers', `${headers}\n`);
 
-      // Functions (stats API, Markdown for agents) only where they're needed.
-      emit('_routes.json', JSON.stringify({ version: 1, include: ['/api/*', ...pagePaths()], exclude: [] }, null, 2));
+      // Functions run only for the API. Pages and files are always served as
+      // static files, so they keep working even if a busy day uses up the
+      // free plan's daily Functions requests (only the API would stop).
+      emit('_routes.json', JSON.stringify({ version: 1, include: ['/api/*'], exclude: [] }, null, 2));
     },
   };
 }
