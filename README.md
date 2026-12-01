@@ -11,6 +11,8 @@ in your browser. Use them on the website, or run them on your own machine.
 | [Review Export](tools/review-export/) | Read, filter and download App Store reviews as CSV, across countries | Live |
 | [Icon Maker](tools/icon-maker/) | Design an app icon with glass effects and dark/tinted versions, export every size for iOS, Android and web | Live |
 | [Screenshot Framer](tools/screenshot-framer/) | App Store and Google Play screenshots: captions, backgrounds, flat or 3D device frames, every required size in one zip | Live |
+| Niche Research | Size up an App Store niche: who leads it, how big and fresh they are, and where there's room | Planned |
+| Carousel Maker | Instagram, LinkedIn and Threads carousels and stories for your app, from templates | Planned |
 
 ## Run locally
 

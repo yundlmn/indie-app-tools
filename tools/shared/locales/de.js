@@ -412,7 +412,7 @@ export default {
   "privacy.alertsTitle": "Rang-Benachrichtigungen, wenn du sie aktivierst",
   "privacy.alerts": "App Ranking kann dich benachrichtigen, wenn sich der Rang einer App ändert. Wenn du das aktivierst, speichert die Website, was beobachtet werden soll (App, Store, Kategorie und Chart), die Sprache der Seite und das Push-Abonnement deines Browsers: eine Adresse, die dein Browser erzeugt, damit die Website ihm Benachrichtigungen senden kann, ohne Name oder E-Mail. Beendest du die Benachrichtigungen, wird all das gelöscht; Benachrichtigungen, für die App Ranking 6 Monate lang nicht geöffnet wurde, ebenfalls. Zugestellt werden sie über den Push-Dienst deines Browserherstellers (Apple, Google, Mozilla oder Microsoft).",
 
-  "home.stat.screenshots": "Screenshot-Sets",
+  "home.stat.screenshots": "Screenshots",
   "sf.tagline": "App-Store- und Google-Play-Screenshots, alle Größen in einer ZIP-Datei.",
   "sf.screenshots": "Screenshots",
   "sf.reset": "Neu anfangen",
@@ -497,4 +497,6 @@ export default {
   "sf.sticker.rotate": "Drehen",
   "sf.sticker.color": "Farbe",
   "sf.sticker.delete": "Sticker entfernen",
+  "tool.niche-research": "Schätze eine App-Store-Nische ein: wer führt, wie groß und aktuell die Apps sind und wo noch Platz ist.",
+  "tool.carousel-maker": "Karussells und Storys für Instagram, LinkedIn und Threads zu deiner App, aus Vorlagen.",
 };

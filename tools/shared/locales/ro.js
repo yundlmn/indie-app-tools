@@ -420,7 +420,7 @@ export default {
   "privacy.alertsTitle": "Alerte de clasament, dacă le pornești",
   "privacy.alerts": "App Ranking te poate anunța când se schimbă poziția unei aplicații. Dacă pornești asta, site-ul păstrează ce ai cerut să urmărească (aplicația, magazinul, categoria și clasamentul), limba paginii și abonamentul push al browserului tău: o adresă creată de browser ca site-ul să-i poată trimite notificări, fără nume sau email. Când oprești alertele, totul se șterge; alertele pentru care nimeni n-a deschis App Ranking de 6 luni se șterg și ele. Notificările trec prin serviciul push al producătorului browserului tău (Apple, Google, Mozilla sau Microsoft).",
 
-  "home.stat.screenshots": "seturi de capturi",
+  "home.stat.screenshots": "capturi",
   "sf.tagline": "Capturi pentru App Store și Google Play, toate mărimile într-un zip.",
   "sf.screenshots": "Capturi",
   "sf.reset": "Ia-o de la capăt",
@@ -505,4 +505,6 @@ export default {
   "sf.sticker.rotate": "Rotire",
   "sf.sticker.color": "Culoare",
   "sf.sticker.delete": "Elimină stickerul",
+  "tool.niche-research": "Evaluează o nișă din App Store: cine conduce, cât de mari și actualizate sunt aplicațiile și unde mai e loc.",
+  "tool.carousel-maker": "Carusele și story-uri pentru Instagram, LinkedIn și Threads despre aplicația ta, din șabloane.",
 };

@@ -422,7 +422,7 @@ export default {
   "privacy.alertsTitle": "Upozornění na pozice, pokud je zapnete",
   "privacy.alerts": "App Ranking vás může upozornit, když se změní pozice aplikace. Pokud to zapnete, web uloží, co má sledovat (aplikaci, obchod, kategorii a žebříček), jazyk stránky a push odběr vašeho prohlížeče: adresu, kterou prohlížeč vytvoří, aby mu web mohl posílat upozornění, bez jména či e-mailu. Vypnutím upozornění se vše smaže; smažou se i upozornění, u kterých nikdo 6 měsíců neotevřel App Ranking. Upozornění doručuje push služba výrobce vašeho prohlížeče (Apple, Google, Mozilla nebo Microsoft).",
 
-  "home.stat.screenshots": "sad snímků",
+  "home.stat.screenshots": "snímků",
   "sf.tagline": "Snímky pro App Store a Google Play, všechny velikosti v jednom zipu.",
   "sf.screenshots": "Snímky obrazovky",
   "sf.reset": "Začít znovu",
@@ -507,4 +507,6 @@ export default {
   "sf.sticker.rotate": "Otočení",
   "sf.sticker.color": "Barva",
   "sf.sticker.delete": "Odebrat samolepku",
+  "tool.niche-research": "Zhodnoťte niku v App Store: kdo vede, jak velké a čerstvé aplikace jsou a kde je místo.",
+  "tool.carousel-maker": "Karusely a příběhy pro Instagram, LinkedIn a Threads o vaší aplikaci, ze šablon.",
 };

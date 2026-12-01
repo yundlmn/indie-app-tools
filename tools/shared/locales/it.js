@@ -420,7 +420,7 @@ export default {
   "privacy.alertsTitle": "Avvisi di classifica, se li attivi",
   "privacy.alerts": "App Ranking può avvisarti quando cambia la posizione di un’app. Se lo attivi, il sito salva cosa hai chiesto di seguire (app, store, categoria e classifica), la lingua della pagina e l’iscrizione push del tuo browser: un indirizzo creato dal browser perché il sito possa inviargli notifiche, senza nome né email. Disattivando gli avvisi si cancella tutto, e anche gli avvisi per cui nessuno apre App Ranking da 6 mesi vengono cancellati. Le notifiche passano dal servizio push del produttore del tuo browser (Apple, Google, Mozilla o Microsoft).",
 
-  "home.stat.screenshots": "set di screenshot",
+  "home.stat.screenshots": "screenshot",
   "sf.tagline": "Screenshot per App Store e Google Play, tutte le dimensioni in un zip.",
   "sf.screenshots": "Screenshot",
   "sf.reset": "Ricomincia",
@@ -505,4 +505,6 @@ export default {
   "sf.sticker.rotate": "Ruota",
   "sf.sticker.color": "Colore",
   "sf.sticker.delete": "Rimuovi sticker",
+  "tool.niche-research": "Valuta una nicchia dell’App Store: chi la guida, quanto sono grandi e aggiornate le app e dove c’è spazio.",
+  "tool.carousel-maker": "Caroselli e storie per Instagram, LinkedIn e Threads sulla tua app, da modelli.",
 };

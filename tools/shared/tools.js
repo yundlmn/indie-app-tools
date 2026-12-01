@@ -46,6 +46,18 @@ export const TOOLS = [
     desc: 'App Store and Google Play screenshots with captions and device frames, every size in one zip.',
     status: 'live',
   },
+  {
+    id: 'niche-research',
+    name: 'Niche Research',
+    desc: 'Size up an App Store niche: who leads it, how big and fresh they are, and where there’s room.',
+    status: 'soon',
+  },
+  {
+    id: 'carousel-maker',
+    name: 'Carousel Maker',
+    desc: 'Instagram, LinkedIn and Threads carousels and stories for your app, from templates.',
+    status: 'soon',
+  },
 ];
 
 // Your App Store developer account. `npm run apps` (also run before every

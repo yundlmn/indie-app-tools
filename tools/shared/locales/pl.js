@@ -422,7 +422,7 @@ export default {
   "privacy.alertsTitle": "Alerty pozycji, jeśli je włączysz",
   "privacy.alerts": "App Ranking może powiadamiać Cię, gdy zmienia się pozycja aplikacji. Jeśli to włączysz, strona zapisuje, co ma obserwować (aplikację, sklep, kategorię i ranking), język strony oraz subskrypcję push przeglądarki: adres, który przeglądarka tworzy, aby strona mogła wysyłać jej powiadomienia, bez imienia i e-maila. Wyłączenie alertów usuwa to wszystko, a alerty, dla których nikt nie otwierał App Ranking od 6 miesięcy, też są usuwane. Powiadomienia przechodzą przez usługę push producenta Twojej przeglądarki (Apple, Google, Mozilla lub Microsoft).",
 
-  "home.stat.screenshots": "zestawów zrzutów",
+  "home.stat.screenshots": "zrzutów",
   "sf.tagline": "Zrzuty ekranu do App Store i Google Play, wszystkie rozmiary w jednym zipie.",
   "sf.screenshots": "Zrzuty ekranu",
   "sf.reset": "Zacznij od nowa",
@@ -507,4 +507,6 @@ export default {
   "sf.sticker.rotate": "Obrót",
   "sf.sticker.color": "Kolor",
   "sf.sticker.delete": "Usuń naklejkę",
+  "tool.niche-research": "Oceń niszę w App Store: kto prowadzi, jak duże i świeże są aplikacje i gdzie jest miejsce.",
+  "tool.carousel-maker": "Karuzele i relacje na Instagram, LinkedIn i Threads o Twojej aplikacji, z szablonów.",
 };

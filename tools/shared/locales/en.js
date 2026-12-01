@@ -428,7 +428,7 @@ export default {
   "privacy.alertsTitle": "Rank alerts, if you turn them on",
   "privacy.alerts": "App Ranking can notify you when an app’s rank changes. If you turn that on, the site stores what you asked to watch (the app, store, category and chart), the page’s language, and your browser’s push subscription: an address your browser makes up so the site can send it notifications, with no name or email attached. Stopping the alerts deletes all of it, and alerts nobody has opened App Ranking for in 6 months are deleted too. Notifications travel through your browser maker’s push service (Apple, Google, Mozilla or Microsoft).",
 
-  "home.stat.screenshots": "screenshot sets",
+  "home.stat.screenshots": "screenshots",
   "sf.tagline": "App Store and Google Play screenshots, every size in one zip.",
   "sf.screenshots": "Screenshots",
   "sf.reset": "Start over",
@@ -513,4 +513,6 @@ export default {
   "sf.sticker.rotate": "Rotate",
   "sf.sticker.color": "Colour",
   "sf.sticker.delete": "Remove sticker",
+  "tool.niche-research": "Size up an App Store niche: who leads it, how big and fresh they are, and where there’s room.",
+  "tool.carousel-maker": "Instagram, LinkedIn and Threads carousels and stories for your app, from templates.",
 };

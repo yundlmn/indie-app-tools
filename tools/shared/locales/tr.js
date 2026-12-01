@@ -412,7 +412,7 @@ export default {
   "privacy.alertsTitle": "Sıralama bildirimleri, açarsanız",
   "privacy.alerts": "App Ranking, bir uygulamanın sıralaması değiştiğinde size bildirim gönderebilir. Bunu açarsanız site neyi izleyeceğini (uygulama, mağaza, kategori ve liste), sayfanın dilini ve tarayıcınızın push aboneliğini saklar: tarayıcınızın, sitenin ona bildirim gönderebilmesi için oluşturduğu, ad veya e-posta içermeyen bir adres. Bildirimleri kapatınca hepsi silinir; 6 aydır App Ranking’in açılmadığı bildirimler de silinir. Bildirimler tarayıcı üreticinizin push hizmeti (Apple, Google, Mozilla veya Microsoft) üzerinden iletilir.",
 
-  "home.stat.screenshots": "ekran görüntüsü seti",
+  "home.stat.screenshots": "görüntü",
   "sf.tagline": "App Store ve Google Play ekran görüntüleri, tüm boyutlar tek zip’te.",
   "sf.screenshots": "Ekran görüntüleri",
   "sf.reset": "Baştan başla",
@@ -497,4 +497,6 @@ export default {
   "sf.sticker.rotate": "Döndür",
   "sf.sticker.color": "Renk",
   "sf.sticker.delete": "Çıkartmayı kaldır",
+  "tool.niche-research": "Bir App Store nişini değerlendirin: kim önde, uygulamalar ne kadar büyük ve güncel, nerede boşluk var.",
+  "tool.carousel-maker": "Uygulamanız için şablonlardan Instagram, LinkedIn ve Threads karuselleri ve hikâyeleri.",
 };
