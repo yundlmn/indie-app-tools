@@ -30,7 +30,8 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: 48px;
-  align-items: center;
+  /* The terminal spans the text column: top at the badge, bottom at the buttons. */
+  align-items: stretch;
   padding: 84px 0 72px;
 }
 
@@ -167,6 +168,8 @@ a {
 
 /* ---------- the terminal window ---------- */
 .term {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
   background: rgba(15, 17, 20, 0.92);
@@ -207,7 +210,14 @@ a {
 }
 
 .term-body {
-  height: 330px;
+  /* As tall as the hero's text column (at least the whole session, finale
+     included), never growing with its content, so nothing moves while the
+     demo types. */
+  transition: opacity 0.6s;
+  flex: 1;
+  min-height: 336px;
+  /* Its content never sizes it (or the hero row). */
+  contain: size;
   margin: 0;
   padding: 18px 20px;
   overflow: hidden;
@@ -408,7 +418,8 @@ a.tool-card:hover {
     padding: 56px 0 48px;
   }
   .term-body {
-    height: 300px;
+    flex: none;
+    height: 390px;
     font-size: 12px;
   }
 }
@@ -620,4 +631,23 @@ a.tool-card:hover {
 
 .way-note a {
   color: var(--cyan);
+}
+
+/* The demo's finale: a chart climbing, then a fade before it starts over. */
+.term-body.is-fading {
+  opacity: 0;
+}
+
+.term-body .chart-row {
+  /* Packed rows, so the bars read as solid columns. */
+  line-height: 1;
+  white-space: pre;
+}
+
+.term-body .chart-row:not(.chart-base) {
+  margin-top: 4px;
+}
+
+.term-body .chart-label {
+  font-weight: 700;
 }

@@ -121,6 +121,8 @@ const SESSION = [
   ['ok', '21/100 · crowded'],
   ['dim', '→ the top 10 average ★ 4.8: you’ll need a clear difference'],
   ['gap'],
+  // The last command is left for the visitor to run (a nod to Go's `go build`).
+  ['cmd', 'go build something-great'],
 ];
 
 const term = $('#term');
@@ -147,9 +149,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function play() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     for (const [kind, text] of SESSION) term.append(lineEl(kind, text));
-    const last = lineEl('cmd', '');
-    last.append(caret);
-    term.append(last);
+    term.lastElementChild.append(caret);
     return;
   }
   for (;;) {
@@ -172,11 +172,41 @@ async function play() {
       await sleep(320);
       caret.remove();
     }
-    const idle = lineEl('cmd', '');
-    idle.append(caret);
-    term.append(idle);
-    await sleep(5200);
+    // The last command waits a moment, cursor blinking, then "runs": a chart
+    // climbs as the rank goes up, and the session fades out to start over.
+    term.lastElementChild.append(caret);
+    await sleep(1800);
+    caret.remove();
+    await finale();
+    await sleep(3200);
+    term.classList.add('is-fading');
+    await sleep(700);
+    term.classList.remove('is-fading');
   }
+}
+
+// The finale fits in the window: a two-row chart climbing, with the rank
+// beside it, ending on "#1 · shipped 🚀".
+const BARS = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4];
+const RANKS = ['#87', '#23', '#4', '#1'];
+async function finale() {
+  const top = Object.assign(lineEl('ok', ''), { className: 't-ok chart-row' });
+  const base = Object.assign(lineEl('ok', ''), { className: 't-ok chart-row chart-base' });
+  const bars = [span('', ''), span('', '')];
+  const label = span('chart-label', '');
+  top.append(bars[0]);
+  base.append(bars[1], label);
+  term.append(top, base);
+  for (let i = 1; i <= BARS.length; i++) {
+    const shown = BARS.slice(0, i);
+    // Each bar is 1–4 half-rows: ▄ (half) or █ (full) per row.
+    bars[0].textContent = shown.map((h) => (h >= 4 ? '█' : h === 3 ? '▄' : ' ')).join(' ');
+    bars[1].textContent = shown.map((h) => (h >= 2 ? '█' : '▄')).join(' ');
+    label.textContent = `  rank ${RANKS[Math.min(RANKS.length - 1, Math.floor((i / BARS.length) * RANKS.length))]} ↑`;
+    await sleep(150);
+  }
+  await sleep(350);
+  label.textContent = '  #1 · shipped 🚀';
 }
 play();
 retype();
