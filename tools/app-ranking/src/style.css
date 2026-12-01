@@ -227,3 +227,75 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- rank alerts ---------- */
+.alert-btn.is-on {
+  border-color: rgba(61, 220, 151, 0.5);
+  color: var(--accent);
+}
+
+.alert-note {
+  max-width: 62ch;
+  margin: 10px 0 0;
+}
+
+.alerts {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.alerts h2 {
+  margin: 0 0 8px;
+  font: 500 12px var(--mono);
+  color: var(--muted);
+}
+
+.alerts h2::before {
+  content: '# ';
+  color: var(--dim);
+}
+
+.alerts ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.alerts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.alerts li img {
+  flex: none;
+  border-radius: 7px;
+}
+
+.alerts .alert-open {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  text-decoration: none;
+  font: 13px var(--sans);
+  color: var(--text);
+}
+
+.alerts .alert-open span {
+  color: var(--muted);
+}
+
+.alerts .alert-stop {
+  flex: none;
+}

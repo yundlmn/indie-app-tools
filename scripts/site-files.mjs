@@ -156,6 +156,10 @@ ${s('privacy.saved')}
 
 ${s('privacy.tracking')}
 
+## ${s('privacy.alertsTitle')}
+
+${s('privacy.alerts')}
+
 ## ${s('privacy.sourceTitle')}
 
 ${s('privacy.sourceBefore')}[${s('privacy.sourceLink')}](${SITE.repo})${s('privacy.sourceAfter')}

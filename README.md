@@ -57,10 +57,9 @@ closes) counts who's online. `tools/shared/stats.js` sends the counts;
 `functions/api/stats.js` (a Cloudflare Pages Function) stores them in D1 via
 `server/stats-store.js`, creating its tables on first use.
 
-Setup, once: in Cloudflare create a D1 database (Storage & Databases → D1),
-then in the Pages project add a binding (Settings → Bindings → D1 database)
-named `DB` pointing to it, and redeploy. Without the binding, or when running
-`npm run dev`, the endpoint is missing and the stats block simply stays hidden.
+Stats are optional: without them (as in `npm run dev`) the block stays hidden.
+To host your own copy with stats, bind a Cloudflare D1 database to the Pages
+project as `DB`.
 
 ## Languages
 

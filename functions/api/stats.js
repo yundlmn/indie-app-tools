@@ -3,26 +3,13 @@
 //   POST  { type: 'visit' | 'ping', sid } or { type: 'event', name, n }
 // Needs a D1 database bound as DB to the Pages project; without it the
 // endpoint answers 503 and the home page simply hides the stats.
+import { rateLimit } from '../../server/rate-limit.js';
 import { EVENTS, openStore } from '../../server/stats-store.js';
 
 const ONLINE_WINDOW = 150_000; // a tab counts as online for 2.5 min after a ping (they ping every 60 s)
 const MAX_PER_EVENT = { video: 1, icon: 1, ranking: 1, reviews: 1, keywords: 30 };
 
-// Basic flood guard: requests per minute per connection, kept in memory only
-// (per worker instance; nothing is stored).
-const LIMIT = 30;
-const recent = new Map();
-function limited(request) {
-  const key = request.headers.get('cf-connecting-ip') ?? 'local';
-  const now = Date.now();
-  const entry = recent.get(key);
-  if (!entry || now > entry.reset) {
-    if (recent.size > 10_000) recent.clear();
-    recent.set(key, { n: 1, reset: now + 60_000 });
-    return false;
-  }
-  return ++entry.n > LIMIT;
-}
+const limited = rateLimit(30);
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });

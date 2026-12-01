@@ -1,0 +1,37 @@
+# Rank alerts for App Ranking: hourly, each watched app in its own store;
+# once a day, every other store. See scripts/rank-alerts.mjs.
+# Needs the repository secret ALERTS_TOKEN (the same value as in Cloudflare).
+name: Rank alerts
+
+on:
+  schedule:
+    - cron: '17 * * * *' # hourly
+    - cron: '47 6 * * *' # daily, 06:47 UTC
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Which check
+        type: choice
+        options: [hourly, daily]
+        default: hourly
+
+concurrency:
+  group: rank-alerts
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      ALERTS_TOKEN: ${{ secrets.ALERTS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check
+        run: node scripts/rank-alerts.mjs ${{ (github.event.schedule == '47 6 * * *' || inputs.mode == 'daily') && 'daily' || 'hourly' }}

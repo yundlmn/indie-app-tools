@@ -1,5 +1,6 @@
-# Weekly pull requests for npm updates; minor and patch updates are grouped
-# into one. Security fixes arrive as soon as they're published.
+# Weekly pull requests for npm updates (minor and patch grouped into one),
+# monthly for the GitHub Actions the workflows use. Security fixes arrive as
+# soon as they are published.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,3 +10,8 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

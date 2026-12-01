@@ -6,6 +6,9 @@
     <title>App Ranking · Indie App Tools</title>
     <meta name="description" content="Paste an App Store link and see where your app ranks in its category, and in which countries it charts. Free, no sign-up." />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <!-- Installable, so iPhone and iPad can get rank alerts from the home screen. -->
+    <link rel="manifest" href="/app-ranking/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/logo-512.png" />
     <meta name="author" content="Julius Nudelman" />
     <link rel="canonical" href="https://indieapptools.com/app-ranking/" />
     <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
@@ -96,6 +99,11 @@
         </form>
         <p class="hint" id="example"></p>
         <p class="hint is-error" id="error" hidden></p>
+        <div class="alerts" id="alerts" hidden>
+          <h2 data-i18n="alerts.title">rank alerts</h2>
+          <ul id="alerts-list"></ul>
+          <button class="link" id="alerts-stop-all" data-i18n="alerts.stopAll">Stop all alerts</button>
+        </div>
       </section>
 
       <section class="result" id="result" hidden>
@@ -114,7 +122,9 @@
           <div class="rank-actions">
             <button class="primary" id="share-btn" hidden data-i18n="rank.share">Share this rank</button>
             <button class="ghost" id="jump-btn" hidden data-i18n="rank.jump">Show in the list</button>
+            <button class="ghost alert-btn" id="alert-btn" hidden>🔔 Notify me of changes</button>
           </div>
+          <p class="hint alert-note" id="alert-note" hidden></p>
         </div>
 
         <div class="columns">

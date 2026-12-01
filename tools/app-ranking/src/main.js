@@ -5,6 +5,7 @@ import { CHART_SIZE, fetchChart, lookupApp, parseAppInput, pool } from '../../sh
 import { ALL, MAJOR, byName, countryName, flag, isAllowed } from '../../shared/appstore/countries.js';
 import { errorText, exampleLine } from '../../shared/appstore/ui.js';
 import { trackEvent } from '../../shared/stats.js';
+import { initAlerts, refreshAlerts } from './alerts.js';
 import { confetti, drawShareCard, shareText } from './share.js';
 import '../../shared/tool.css';
 import './style.css';
@@ -158,6 +159,7 @@ function renderRank(data) {
   $('#rank-delta').textContent = describeChange(recordHistory(rank));
   $('#share-btn').hidden = !rank;
   $('#jump-btn').hidden = !rank;
+  refreshAlerts();
   $('#list-title').textContent = t('rank.listTitle', {
     chart: chartLabel(state.chart),
     n: data.apps.length,
@@ -377,6 +379,24 @@ function syncUrl() {
   const p = new URLSearchParams({ id: state.app.id, country: state.country, genre: state.genre, chart: state.chart });
   history.replaceState(null, '', `?${p}`);
 }
+
+// ---------- rank alerts ----------
+initAlerts({
+  current: () =>
+    state.app && {
+      app: state.app.id,
+      name: state.app.name,
+      icon: state.app.icon,
+      country: state.country,
+      genre: state.genre,
+      chart: state.chart,
+      genreName: state.genre === 'all' ? t('rank.allAppsTitle') : genreName(),
+    },
+  open: (w) => {
+    $('#app-input').value = `id${w.app}`;
+    openApp(w.app, { country: w.country, genre: w.genre, chart: w.chart });
+  },
+});
 
 const params = new URLSearchParams(location.search);
 if (params.get('id')) {
