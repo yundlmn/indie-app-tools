@@ -1,0 +1,118 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+        --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        background-color: #0a0b0d;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px);
+        background-size: 30px 30px;
+        color: #e6e8eb;
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      body::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 20% 15%, rgba(61, 220, 151, 0.16), transparent 55%),
+          radial-gradient(ellipse at 95% 110%, rgba(108, 199, 246, 0.1), transparent 50%);
+      }
+      .card {
+        position: absolute;
+        inset: 64px 72px;
+        display: flex;
+        flex-direction: column;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font: 600 26px var(--mono);
+      }
+      .brand img {
+        width: 48px;
+        height: 48px;
+      }
+      .brand b {
+        color: #3ddc97;
+        font-weight: 600;
+      }
+      h1 {
+        margin: auto 0 22px;
+        font: 700 76px/1.06 var(--mono);
+        letter-spacing: -0.045em;
+      }
+      h1 .p {
+        color: #3ddc97;
+      }
+      h1 .hl {
+        color: #3ddc97;
+      }
+      .cursor {
+        display: inline-block;
+        width: 0.5em;
+        height: 0.85em;
+        margin-left: 0.1em;
+        vertical-align: -0.06em;
+        background: #3ddc97;
+      }
+      p {
+        margin: 0 0 auto;
+        max-width: 900px;
+        font-size: 32px;
+        line-height: 1.35;
+        color: #a7aeb8;
+      }
+      .foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 24px;
+        border-top: 2px solid rgba(255, 255, 255, 0.08);
+        font: 24px var(--mono);
+        color: #7f8792;
+      }
+      .foot strong {
+        color: #e6e8eb;
+        font-weight: 500;
+      }
+      .foot span b {
+        color: #3ddc97;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="brand"><img id="logo" alt="" /><span><b>~/</b>indie-app-tools</span></div>
+      <h1 id="title"></h1>
+      <p id="desc"></p>
+      <div class="foot"><strong>indieapptools.com</strong><span><b>●</b> free · open source · no sign-up</span></div>
+    </div>
+    <script>
+      const p = new URLSearchParams(location.search);
+      document.querySelector('#logo').src = p.get('logo');
+      const id = p.get('id');
+      const title = document.querySelector('#title');
+      if (id === 'home') {
+        title.innerHTML = 'Free tools for <span class="hl">indie app</span> developers<span class="cursor"></span>';
+      } else {
+        title.innerHTML = `<span class="p">$</span> ${id}<span class="cursor"></span>`;
+      }
+      document.querySelector('#desc').textContent = p.get('desc');
+    </script>
+  </body>
+</html>
