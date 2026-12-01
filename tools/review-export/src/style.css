@@ -205,3 +205,30 @@
     position: static;
   }
 }
+
+/* App Store / Google Play */
+.platform {
+  margin: 4px 0 12px;
+}
+
+.review .reply {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--accent-soft);
+  font-size: 13px;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+
+.review .reply b {
+  display: block;
+  margin-bottom: 2px;
+  font: 600 11.5px var(--mono);
+  color: var(--accent);
+}
+
+.review-top strong:empty {
+  display: none;
+}

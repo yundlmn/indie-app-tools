@@ -88,7 +88,11 @@
     <main class="tool-page">
       <section class="intro">
         <h1>review-export</h1>
-        <p data-i18n="rev.intro">Paste an App Store link to read, filter and download the app’s reviews, from one country or many.</p>
+        <p data-i18n="rev.intro">Paste an App Store or Google Play link to read, filter and download the app’s reviews, from one country or many.</p>
+        <div class="seg platform" id="platform">
+          <button type="button" data-platform="apple">App Store</button>
+          <button type="button" data-platform="play">Google Play</button>
+        </div>
         <form class="lookup" id="lookup">
           <span class="lookup-prompt" aria-hidden="true">$</span>
           <input id="app-input" type="text" inputmode="url" placeholder="https://apps.apple.com/…/id123456789" autocomplete="off" spellcheck="false" aria-label="App Store link or app ID" data-i18n-attr="aria-label:common.linkLabel" />
@@ -102,7 +106,7 @@
         <div class="app-card" id="app-card"></div>
 
         <div class="controls">
-          <label><span data-i18n="rev.addStore">Add a store</span> <select id="country"></select></label>
+          <label><span id="add-store-label">Add a store</span> <select id="country"></select></label>
           <button class="ghost" id="add-major" type="button" data-i18n="rev.addMajor">+ 30 major stores</button>
           <button class="link" id="add-all" type="button" data-i18n="rev.addAll">+ all ~150 stores</button>
         </div>
@@ -141,7 +145,7 @@
             <button class="ghost more" id="more" type="button" hidden></button>
           </section>
         </div>
-        <p class="hint footnote" data-i18n="rev.footnote">Apple shares each country’s 500 most recent written reviews; older ones, and star ratings without text, aren’t available outside App Store Connect.</p>
+        <p class="hint footnote" id="footnote">Apple shares each country’s 500 most recent written reviews; older ones, and star ratings without text, aren’t available outside App Store Connect.</p>
       </section>
     </main>
     <script type="module" src="./src/main.js"></script>

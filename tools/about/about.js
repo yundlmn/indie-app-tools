@@ -41,7 +41,6 @@ $('#about-apps').replaceChildren(
 );
 
 $('#about-links').replaceChildren(
-  el('li', {}, el('a', { href: APPS.developer.url, target: '_blank', rel: 'noopener' }, `${t('about.appStore')} ↗`)),
   el('li', {}, el('a', { href: DEVELOPER.linkedin, target: '_blank', rel: 'noopener' }, 'LinkedIn ↗')),
   el('li', {}, el('a', { href: DEVELOPER.threads, target: '_blank', rel: 'noopener' }, 'Threads ↗')),
   el('li', {}, el('a', { href: SITE.repo, target: '_blank', rel: 'noopener' }, 'GitHub ↗')),

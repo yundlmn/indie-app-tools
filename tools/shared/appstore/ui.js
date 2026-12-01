@@ -10,14 +10,14 @@ export function errorText(err) {
 }
 
 // "No link handy? Try App Store Connect." with the app name as a link that
-// calls onPick(EXAMPLE) (see EXAMPLE in shared/tools.js).
-export function exampleLine(el, onPick) {
+// calls onPick(example); by default EXAMPLE in shared/tools.js.
+export function exampleLine(el, onPick, example = EXAMPLE) {
   const link = document.createElement('a');
   link.href = '#';
-  link.textContent = EXAMPLE.name;
+  link.textContent = example.name;
   link.addEventListener('click', (e) => {
     e.preventDefault();
-    onPick(EXAMPLE);
+    onPick(example);
   });
   const [before, after = ''] = t('common.example').split('{app}');
   el.replaceChildren(before, link, after);

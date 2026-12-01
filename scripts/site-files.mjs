@@ -129,7 +129,6 @@ ${s('about.tools')}
 
 - [LinkedIn](${DEVELOPER.linkedin})
 - [Threads](${DEVELOPER.threads})
-- [App Store](https://apps.apple.com/developer/id${DEVELOPER.id})
 - [GitHub](${SITE.repo})
 `;
 }
@@ -147,6 +146,8 @@ ${s('privacy.files')}
 ## ${s('privacy.appleTitle')}
 
 ${s('privacy.appleBefore')}[${s('privacy.appleLink')}](https://www.apple.com/legal/privacy/)${s('privacy.appleAfter')}
+
+${s('privacy.play')}
 
 ## ${s('privacy.savedTitle')}
 

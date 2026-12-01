@@ -182,31 +182,15 @@ body {
   color: var(--dim);
 }
 
-.site-links {
-  display: flex;
-  gap: 16px;
-  margin-left: auto;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.site-links a:hover {
-  color: var(--accent);
-}
-
-.site-links a[aria-current='page'] {
-  color: var(--accent);
-}
-
-@media (max-width: 900px) {
+/* Coming-soon tools leave the header first when it gets narrow. */
+@media (max-width: 1240px) {
   .site-nav span {
     display: none;
   }
 }
 
 @media (max-width: 560px) {
-  .site-logo span,
-  .site-links .site-github {
+  .site-logo span {
     display: none;
   }
 }
@@ -310,6 +294,7 @@ body {
 .site-lang {
   position: relative;
   flex: none;
+  margin-left: auto;
 }
 
 .site-lang summary {

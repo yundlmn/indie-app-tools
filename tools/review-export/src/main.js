@@ -3,24 +3,63 @@ import '../../shared/site.js';
 import { fetchReviews, lookupApp, parseAppInput, pool, REVIEW_PAGES } from '../../shared/appstore/apple.js';
 import { ALL, MAJOR, byName, countryName, flag, isAllowed } from '../../shared/appstore/countries.js';
 import { errorText, exampleLine } from '../../shared/appstore/ui.js';
+import { fetchPlayReviews, looksLikePlay, lookupPlayApp, parsePlayInput, PLAY_LANGS, PLAY_MAJOR, PLAY_PAGES } from '../../shared/playstore/google.js';
 import { trackEvent } from '../../shared/stats.js';
 import '../../shared/tool.css';
 import './style.css';
 
 const $ = (s) => document.querySelector(s);
 const PAGE = 50; // reviews shown per "Show more"
-const MAX_PER_COUNTRY = REVIEW_PAGES * 50;
 
-// reviews: every review fetched so far. fetched: country → number of reviews.
-const state = { app: null, reviews: [], fetched: new Map(), stars: new Set(), shown: PAGE };
+// platform: 'apple' or 'play'. A "store" is an App Store country, or a
+// Google Play language (Google Play groups reviews by language).
+// reviews: every review fetched so far. fetched: store → number of reviews.
+const state = { platform: 'apple', app: null, reviews: [], fetched: new Map(), stars: new Set(), shown: PAGE };
 let busy = false;
+const isPlay = () => state.platform === 'play';
+const maxPerStore = () => (isPlay() ? PLAY_PAGES * 100 : REVIEW_PAGES * 50);
+
+const langNames = new Intl.DisplayNames([lang, 'en'], { type: 'language' });
+const langName = (code) => {
+  const name = langNames.of(code) ?? code;
+  return name.charAt(0).toLocaleUpperCase(lang) + name.slice(1);
+};
+// How a store is shown: "🇩🇪 Germany" or "Deutsch"-style language names.
+const storeName = (code) => (isPlay() ? langName(code) : countryName(code));
+const storeLabel = (code) => (isPlay() ? langName(code) : `${flag(code)} ${countryName(code)}`);
+
+// ---------- platform ----------
+function setPlatform(p) {
+  state.platform = p;
+  $('#platform').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.platform === p));
+  $('#app-input').placeholder = p === 'play' ? 'https://play.google.com/store/apps/details?id=com.example.app' : 'https://apps.apple.com/…/id123456789';
+  $('#add-store-label').textContent = t(p === 'play' ? 'rev.addLanguage' : 'rev.addStore');
+  $('#add-major').textContent = t(p === 'play' ? 'rev.addMajorLangs' : 'rev.addMajor');
+  $('#add-all').hidden = p === 'play';
+  $('#footnote').textContent = t(p === 'play' ? 'rev.footnotePlay' : 'rev.footnote');
+  exampleLine($('#example'), pickExample, p === 'play' ? PLAY_EXAMPLE : undefined);
+}
+const PLAY_EXAMPLE = { id: 'com.duolingo', name: 'Duolingo', url: 'https://play.google.com/store/apps/details?id=com.duolingo' };
+function pickExample(ex) {
+  $('#app-input').value = ex.url;
+  if (isPlay()) openApp(ex.id, null);
+  else openApp(ex.id, ex.country);
+}
+$('#platform').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b && !busy) setPlatform(b.dataset.platform);
+});
 
 // ---------- lookup ----------
 $('#lookup').addEventListener('submit', (e) => {
   e.preventDefault();
-  const parsed = parseAppInput($('#app-input').value);
-  if (!parsed) return showError(t('common.pasteError'));
-  openApp(parsed.id, parsed.country);
+  const text = $('#app-input').value;
+  // A Play link or package name switches to Google Play by itself, and an App Store link back.
+  if (looksLikePlay(text)) setPlatform('play');
+  else if (parseAppInput(text)) setPlatform('apple');
+  const parsed = isPlay() ? parsePlayInput(text) : parseAppInput(text);
+  if (!parsed) return showError(t('rev.pasteError'));
+  openApp(parsed.id, parsed.country ?? null);
 });
 
 function showError(msg) {
@@ -28,28 +67,34 @@ function showError(msg) {
   $('#error').hidden = !msg;
 }
 
-async function openApp(id, country) {
+// store: an App Store country, or (Google Play) a language.
+async function openApp(id, store) {
   if (busy) return;
   showError('');
+  const play = isPlay();
   // Stores outside the list (see countries.js) open the US store instead.
-  if (country && !isAllowed(country)) country = null;
+  if (store && !(play ? store in PLAY_LANGS : isAllowed(store))) store = null;
   const btn = $('#lookup-btn');
   btn.disabled = true;
   btn.textContent = t('common.loading');
   try {
-    const app = await lookupApp(id, country ?? 'us');
+    // Google Play: start with the page's language if Google Play has it, else English.
+    const first = play ? (store ?? (lang in PLAY_LANGS ? lang : 'en')) : null;
+    const app = play ? await lookupPlayApp(id, first) : await lookupApp(id, store ?? 'us');
     Object.assign(state, { app, reviews: [], fetched: new Map(), stars: new Set(), shown: PAGE });
-    const store = country ?? (isAllowed(app.store) ? app.store : 'us');
+    if (!play) store = store ?? (isAllowed(app.store) ? app.store : 'us');
+    else store = first;
     renderApp();
-    $('#country').replaceChildren(...byName().map((c) => new Option(`${flag(c)} ${countryName(c)}`, c)));
+    const codes = play ? Object.keys(PLAY_LANGS).sort((a, b) => langName(a).localeCompare(langName(b), lang)) : byName();
+    $('#country').replaceChildren(...codes.map((c) => new Option(storeLabel(c), c)));
     $('#country').value = store;
     $('#search').value = '';
     $('#sort').value = 'newest';
     $('#result').hidden = false;
-    history.replaceState(null, '', `?${new URLSearchParams({ id: app.id, country: store })}`);
+    history.replaceState(null, '', `?${new URLSearchParams(play ? { play: app.id, lang: store } : { id: app.id, country: store })}`);
     await fetchCountries([store]);
   } catch (err) {
-    showError(errorText(err));
+    showError(play ? playErrorText(err) : errorText(err));
   } finally {
     btn.disabled = false;
     btn.textContent = t('rev.get');
@@ -67,7 +112,12 @@ function renderApp() {
   $('#app-card strong').textContent = a.name;
   $('#app-card span').textContent = `${a.developer}${rating}`;
   $('#app-card a').href = a.url;
-  $('#app-card a').textContent = t('common.viewStore');
+  $('#app-card a').textContent = t(isPlay() ? 'rev.viewPlay' : 'common.viewStore');
+}
+
+function playErrorText(err) {
+  if (err?.code === 'notFound') return t('rev.playNotFound');
+  return t('rev.playError', { error: err?.message ?? String(err) });
 }
 
 // ---------- fetching ----------
@@ -84,14 +134,15 @@ async function fetchCountries(codes) {
   const status = () =>
     ($('#fetch-status').textContent =
       todo.length === 1
-        ? t('rev.fetchingOne', { country: countryName(todo[0]), reviews: t('rev.nReviews', { n: found }) })
-        : t('rev.fetchingMany', { done, total: todo.length, reviews: t('rev.nReviews', { n: found }) }));
+        ? t('rev.fetchingOne', { country: storeName(todo[0]), reviews: t('rev.nReviews', { n: found }) })
+        : t(isPlay() ? 'rev.fetchingManyLangs' : 'rev.fetchingMany', { done, total: todo.length, reviews: t('rev.nReviews', { n: found }) }));
   status();
+  const play = isPlay();
   const results = await pool(
     todo,
-    4,
+    play ? 2 : 4,
     async (country) => {
-      const reviews = await fetchReviews(app.id, country, () => status());
+      const reviews = play ? await fetchPlayReviews(app.id, country, () => status()) : await fetchReviews(app.id, country, () => status());
       found += reviews.length;
       return { country, reviews };
     },
@@ -116,8 +167,8 @@ async function fetchCountries(codes) {
   }
   const stores = state.fetched.size;
   $('#fetch-status').textContent =
-    t('rev.fetched', { reviews: t('rev.nReviews', { n: state.reviews.length }), stores: t('rev.nStores', { n: stores }) }) +
-    (failed ? ` · ${t('rev.storesFailed', { n: failed })}` : '');
+    t('rev.fetched', { reviews: t('rev.nReviews', { n: state.reviews.length }), stores: t(play ? 'rev.nLanguages' : 'rev.nStores', { n: stores }) }) +
+    (failed ? ` · ${t(play ? 'rev.langsFailed' : 'rev.storesFailed', { n: failed })}` : '');
   state.shown = PAGE;
   trackEvent('reviews');
   renderFilters();
@@ -129,7 +180,7 @@ function setButtons(on) {
 }
 
 $('#country').addEventListener('change', (e) => fetchCountries([e.target.value]));
-$('#add-major').addEventListener('click', () => fetchCountries(MAJOR));
+$('#add-major').addEventListener('click', () => fetchCountries(isPlay() ? PLAY_MAJOR : MAJOR));
 $('#add-all').addEventListener('click', () => fetchCountries(ALL));
 
 // ---------- filters ----------
@@ -138,10 +189,10 @@ function renderFilters() {
   const fc = $('#f-country');
   const keepCountry = fc.value;
   fc.replaceChildren(
-    new Option(t('rev.allStores', { n: countries.length }), ''),
+    new Option(t(isPlay() ? 'rev.allLanguages' : 'rev.allStores', { n: countries.length }), ''),
     ...countries
-      .sort((a, b) => countryName(a).localeCompare(countryName(b)))
-      .map((c) => new Option(`${flag(c)} ${countryName(c)} (${state.fetched.get(c)})`, c)),
+      .sort((a, b) => storeName(a).localeCompare(storeName(b)))
+      .map((c) => new Option(`${storeLabel(c)} (${state.fetched.get(c)})`, c)),
   );
   fc.value = countries.includes(keepCountry) ? keepCountry : '';
   fc.hidden = countries.length < 2;
@@ -225,9 +276,9 @@ function renderSummary() {
       return b;
     }),
   );
-  const full = [...state.fetched].filter(([, n]) => n >= MAX_PER_COUNTRY).map(([c]) => countryName(c));
+  const full = [...state.fetched].filter(([, n]) => n >= maxPerStore()).map(([c]) => storeName(c));
   $('#summary-note').textContent = full.length
-    ? t('rev.limitNote', { n: MAX_PER_COUNTRY, countries: full.join(', ') })
+    ? t(isPlay() ? 'rev.limitNotePlay' : 'rev.limitNote', { n: maxPerStore(), countries: full.join(', ') })
     : t('rev.clickBar');
 }
 
@@ -249,8 +300,16 @@ function renderList(view) {
       li.querySelector('.stars').textContent = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
       li.querySelector('strong').textContent = r.title;
       li.querySelector('p').textContent = r.text;
-      const meta = [`${flag(r.country)} ${r.author || t('rev.anonymous')}`, r.version && `v${r.version}`, r.date && dateFmt.format(new Date(r.date))];
-      if (r.votes) meta.push(t('rev.helpful', { helpful: r.helpful, votes: r.votes }));
+      const who = isPlay() ? `${langName(r.country)} · ${r.author || t('rev.anonymous')}` : `${flag(r.country)} ${r.author || t('rev.anonymous')}`;
+      const meta = [who, r.version && `v${r.version}`, r.date && dateFmt.format(new Date(r.date))];
+      if (isPlay() && r.votes) meta.push(t('rev.likes', { n: r.votes }));
+      else if (r.votes) meta.push(t('rev.helpful', { helpful: r.helpful, votes: r.votes }));
+      if (r.reply) {
+        const reply = document.createElement('blockquote');
+        reply.className = 'reply';
+        reply.append(Object.assign(document.createElement('b'), { textContent: t('rev.reply') }), r.reply.text);
+        li.append(reply);
+      }
       li.querySelector('.review-meta').textContent = meta.filter(Boolean).join(' · ');
       return li;
     }),
@@ -259,7 +318,11 @@ function renderList(view) {
     const li = document.createElement('li');
     li.className = 'empty';
     li.textContent =
-      state.fetched.size === 1 ? t('rev.emptyOne', { country: countryName([...state.fetched.keys()][0]) }) : t('rev.emptyMany');
+      isPlay()
+        ? t('rev.emptyPlay')
+        : state.fetched.size === 1
+          ? t('rev.emptyOne', { country: countryName([...state.fetched.keys()][0]) })
+          : t('rev.emptyMany');
     $('#reviews').append(li);
   }
   $('#more').hidden = view.length <= state.shown;
@@ -270,8 +333,23 @@ function renderList(view) {
 
 // ---------- export ----------
 // What's in view (filters and sort applied).
-const COLUMNS = ['country', 'date', 'rating', 'title', 'review', 'version', 'author', 'helpful_votes', 'total_votes', 'review_id'];
-const row = (r) => [countryName(r.country), r.date, r.rating, r.title, r.text, r.version, r.author, r.helpful, r.votes, r.id];
+// Google Play rows: language instead of country, likes as votes, plus the developer's reply.
+const COLUMNS = ['store', 'country_or_language', 'date', 'rating', 'title', 'review', 'version', 'author', 'helpful_votes', 'total_votes', 'developer_reply', 'reply_date', 'review_id'];
+const row = (r) => [
+  isPlay() ? 'Google Play' : 'App Store',
+  storeName(r.country),
+  r.date,
+  r.rating,
+  r.title,
+  r.text,
+  r.version,
+  r.author,
+  r.helpful,
+  r.votes,
+  r.reply?.text ?? '',
+  r.reply?.date ?? '',
+  r.id,
+];
 
 // Quotes every field; text starting with = + - @ gets a leading apostrophe so
 // spreadsheet apps don't run it as a formula.
@@ -304,12 +382,11 @@ $('#json').addEventListener('click', () => {
 
 // ---------- links and example ----------
 const params = new URLSearchParams(location.search);
-if (params.get('id')) {
+setPlatform(params.get('play') ? 'play' : 'apple');
+if (params.get('play')) {
+  $('#app-input').value = params.get('play');
+  openApp(params.get('play'), params.get('lang'));
+} else if (params.get('id')) {
   $('#app-input').value = `id${params.get('id')}`;
   openApp(params.get('id'), params.get('country'));
 }
-
-exampleLine($('#example'), (ex) => {
-  $('#app-input').value = ex.url;
-  openApp(ex.id, ex.country);
-});

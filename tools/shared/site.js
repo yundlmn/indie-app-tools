@@ -41,12 +41,8 @@ if (header) {
       return a;
     }),
   );
-  const links = el('div', { className: 'site-links' });
-  const about = el('a', { href: '/about/' }, t('site.about'));
-  if (here === 'about') about.setAttribute('aria-current', 'page');
-  links.append(about);
-  links.append(el('a', { className: 'site-github', href: SITE.repo, target: '_blank', rel: 'noopener' }, 'github ↗'));
-  header.replaceChildren(logo, nav, links, languageMenu());
+  // About and GitHub are in the footer, leaving the header to the tools.
+  header.replaceChildren(logo, nav, languageMenu());
 }
 
 // The language menu: the current code, opening a list of the languages in
