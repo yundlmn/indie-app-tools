@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>App Reveal · Indie App Tools</title>
+    <meta name="description" content="Turn a screen recording into a 3D phone reveal video. Free, open source, runs in your browser." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://indieapptools.com/app-reveal/" />
+    <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Indie App Tools" />
+    <meta property="og:title" content="App Reveal · Indie App Tools" />
+    <meta property="og:description" content="Turn a screen recording into a 3D phone reveal video. Free, open source, runs in your browser." />
+    <meta property="og:url" content="https://indieapptools.com/app-reveal/" />
+    <meta property="og:image" content="https://indieapptools.com/og/app-reveal.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #0a0b0d;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header"></header>
+    <div class="app">
+      <aside class="panel">
+        <header class="brand">
+          <h1>app-reveal</h1>
+          <p>Screen recording in, 3D phone reveal out.</p>
+        </header>
+
+        <section>
+          <h2>Background</h2>
+          <div class="seg" id="bg-pick">
+            <button data-bg="light" class="is-active">Light</button>
+            <button data-bg="dark">Dark</button>
+            <button data-bg="custom" hidden>Yours</button>
+          </div>
+          <label class="drop" id="drop-bg">
+            <input type="file" accept="image/*" hidden />
+            <div class="drop-thumb"></div>
+            <div class="drop-text">
+              <strong>Drop your own image</strong>
+              <span>or click to browse</span>
+            </div>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="bg-blur" checked />
+            <span>Blur background</span>
+          </label>
+        </section>
+
+        <section>
+          <h2>Screen recording</h2>
+          <div class="slots" id="slots"></div>
+        </section>
+
+        <section>
+          <h2>Animation</h2>
+          <div class="presets" id="presets"></div>
+        </section>
+
+        <section>
+          <div class="section-head">
+            <h2>Adjust motion</h2>
+            <button class="link" id="motion-reset">Reset</button>
+          </div>
+          <div class="sliders" id="motion"></div>
+          <p class="hint" id="motion-scope"></p>
+          <p class="hint">Drag the preview to angle the phone, Shift-drag to move it, scroll to resize.</p>
+        </section>
+
+        <section>
+          <h2>Phone</h2>
+          <div class="seg" id="model"></div>
+          <div class="swatches" id="swatches"></div>
+          <p class="hint credit" id="model-credit"></p>
+          <label class="link add-model" id="add-model">
+            <input type="file" accept=".glb,model/gltf-binary" hidden />
+            + Replace with your own .glb
+          </label>
+        </section>
+
+        <section class="export">
+          <h2>Export</h2>
+          <div class="seg" id="format">
+            <button data-format="portrait" class="is-active">Portrait</button>
+            <button data-format="landscape">Landscape</button>
+          </div>
+          <div class="seg" id="count" hidden>
+            <button data-count="1" class="is-active">1 phone</button>
+            <button data-count="2">2 phones</button>
+            <button data-count="3">3 phones</button>
+          </div>
+          <div class="seg" id="fps">
+            <button data-fps="30" class="is-active">30 fps</button>
+            <button data-fps="60">60 fps</button>
+          </div>
+          <button class="primary" id="export">Export MP4</button>
+          <div class="progress" id="progress"><div></div></div>
+          <p class="hint" id="status"></p>
+        </section>
+      </aside>
+
+      <main class="stage">
+        <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
+        <div class="transport">
+          <button id="play" aria-label="Pause">Pause</button>
+          <div class="timeline">
+            <div class="stops" id="stops"></div>
+            <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline" />
+          </div>
+          <span id="time">0:00 / 0:08</span>
+          <button id="stop-toggle" title="Add a stop at the playhead">+ Stop</button>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

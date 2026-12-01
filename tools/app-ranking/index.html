@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>App Ranking · Indie App Tools</title>
+    <meta name="description" content="Paste an App Store link and see where your app ranks in its category, and in which countries it charts. Free, no sign-up." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://indieapptools.com/app-ranking/" />
+    <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Indie App Tools" />
+    <meta property="og:title" content="App Ranking · Indie App Tools" />
+    <meta property="og:description" content="Paste an App Store link and see where your app ranks in its category, and in which countries it charts. Free, no sign-up." />
+    <meta property="og:url" content="https://indieapptools.com/app-ranking/" />
+    <meta property="og:image" content="https://indieapptools.com/og/app-ranking.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #0a0b0d;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header"></header>
+    <main class="tool-page">
+      <section class="intro">
+        <h1>app-ranking</h1>
+        <p>Paste an App Store link to see where your app ranks in its category, and which countries it charts in.</p>
+        <form class="lookup" id="lookup">
+          <span class="lookup-prompt" aria-hidden="true">$</span>
+          <input id="app-input" type="text" inputmode="url" placeholder="https://apps.apple.com/…/id123456789" autocomplete="off" spellcheck="false" aria-label="App Store link or app ID" />
+          <button class="primary" type="submit" id="lookup-btn">Check ranking</button>
+        </form>
+        <p class="hint" id="example"></p>
+        <p class="hint is-error" id="error" hidden></p>
+      </section>
+
+      <section class="result" id="result" hidden>
+        <div class="app-card" id="app-card"></div>
+
+        <div class="controls">
+          <label>Store <select id="country"></select></label>
+          <label>Category <select id="genre"></select></label>
+          <div class="seg" id="chart"></div>
+        </div>
+
+        <div class="rank-panel" id="rank-panel">
+          <div class="rank-big" id="rank-big"></div>
+          <div class="rank-sub" id="rank-sub"></div>
+          <div class="rank-delta" id="rank-delta"></div>
+          <div class="rank-actions">
+            <button class="primary" id="share-btn" hidden>Share this rank</button>
+            <button class="ghost" id="jump-btn" hidden>Show in the list</button>
+          </div>
+        </div>
+
+        <div class="columns">
+          <section class="panel">
+            <div class="panel-head">
+              <h2 id="list-title">Top 100</h2>
+              <span class="hint" id="list-updated"></span>
+            </div>
+            <ol class="chart-list" id="chart-list"></ol>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Other countries</h2>
+            </div>
+            <p class="hint" id="scan-hint">See which App Store countries your app charts in, in this category.</p>
+            <div class="scan-actions">
+              <button class="ghost" id="scan-major">Scan 30 major stores</button>
+              <button class="link" id="scan-all">Scan all ~150 (about 40 MB, a minute)</button>
+            </div>
+            <div class="progress" id="scan-progress"><div></div></div>
+            <table class="scan-table" id="scan-table" hidden>
+              <thead>
+                <tr><th>Store</th><th id="scan-col-sales">Free</th><th>Grossing</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <p class="hint" id="scan-summary"></p>
+          </section>
+        </div>
+        <p class="hint footnote">Apple publishes the top 100 of each chart; the App Store app shows 200, but places 101–200 aren't in any public data. Charts update a few times a day.</p>
+      </section>
+    </main>
+
+    <dialog class="share-dialog" id="share-dialog">
+      <img id="share-preview" alt="Share image preview" />
+      <div class="share-actions">
+        <button class="primary" id="share-native" hidden>Share…</button>
+        <button class="ghost" id="share-download">Download image</button>
+        <button class="ghost" id="share-copy">Copy text</button>
+        <button class="link" id="share-close">Close</button>
+      </div>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

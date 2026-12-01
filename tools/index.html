@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Indie App Tools · Free tools for indie app developers</title>
+    <meta name="description" content="Free, open-source tools for indie app developers: 3D app reveal videos, App Store ranking and more. No sign-up, runs in your browser." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://indieapptools.com/" />
+    <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Indie App Tools" />
+    <meta property="og:title" content="Indie App Tools · Free tools for indie app developers" />
+    <meta property="og:description" content="Free, open-source tools for indie app developers: 3D app reveal videos, App Store ranking and more. No sign-up, runs in your browser." />
+    <meta property="og:url" content="https://indieapptools.com/" />
+    <meta property="og:image" content="https://indieapptools.com/og/home.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #0a0b0d;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header"></header>
+    <main class="home">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pulse"></span>free &amp; open source · no sign-up</p>
+          <h1>Free tools for <span class="hl">indie&nbsp;app</span> developers<span class="cursor" aria-hidden="true"></span></h1>
+          <p class="lede">
+            Make launch videos, check your App Store rankings, polish your store page. Everything runs in your
+            browser, or clone the repo and run it on your machine.
+          </p>
+          <div class="cta">
+            <a class="btn btn-primary" href="/app-reveal/"><span>$</span> open app-reveal</a>
+            <a class="btn btn-ghost" id="repo-cta" target="_blank" rel="noopener">git clone ↗</a>
+          </div>
+        </div>
+
+        <div class="term" aria-hidden="true">
+          <div class="term-bar"><i></i><i></i><i></i><span>~/indie-app-tools — zsh</span></div>
+          <pre class="term-body" id="term"></pre>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h2><span>$</span> ls tools/</h2>
+          <span class="count" id="tool-count"></span>
+        </div>
+        <div class="tool-grid" id="tools"></div>
+      </section>
+
+      <section class="block local">
+        <div class="block-head">
+          <h2><span>$</span> run it locally</h2>
+          <span class="count">node 18+</span>
+        </div>
+        <div class="code">
+          <pre id="clone-code"></pre>
+          <button class="copy" id="copy-clone" type="button">copy</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./home.js"></script>
+  </body>
+</html>

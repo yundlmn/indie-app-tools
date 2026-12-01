@@ -1,0 +1,1088 @@
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createShadow, PHONE } from './phone.js';
+import { createBackground, drawnBackgroundCanvas, placeholderScreenCanvas } from './background.js';
+import { MOTION_DEFAULTS, motionAt, POSE_KEYS, PRESETS } from './presets.js';
+import { customModel, MissingModelError, MODELS, loadGlbPhone } from './glbPhone.js';
+import savedModelFiles from 'virtual:phone-models';
+import { canExport, exportVideo } from './exporter.js';
+import { openFrames } from './frames.js';
+import '../../shared/site.js';
+import './style.css';
+
+// Output size, switched by Portrait / Landscape.
+const FORMATS = { portrait: [1080, 1920], landscape: [1920, 1080] };
+let [OUT_W, OUT_H] = FORMATS.portrait;
+const FALLBACK_DURATION = 8;
+const FOV = 30;
+const PHONE_FILL = 0.7; // phone height as a share of frame height at zoom 1
+
+const $ = (s) => document.querySelector(s);
+const canvas = $('#canvas');
+
+// ---------- renderer & scene ----------
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(OUT_W, OUT_H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.autoClear = false;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const key = new THREE.DirectionalLight(0xffffff, 1.4);
+key.position.set(-12, 22, 30);
+scene.add(key);
+
+const camera = new THREE.PerspectiveCamera(FOV, OUT_W / OUT_H, 1, 500);
+const baseDistance = PHONE.H / PHONE_FILL / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+
+// Phones on stage. Landscape can show up to three, each with its own screen
+// recording ("slot"). Slot 0 is the lead: centre with three phones, left with
+// two. Layout offsets are added to each phone's preset pose; side phones turn
+// in toward the middle.
+const LAYOUTS = {
+  1: [{ x: 0, z: 0, ry: 0 }],
+  2: [
+    { x: -5.2, z: 0, ry: 0.18 },
+    { x: 5.2, z: 0, ry: -0.18 },
+  ],
+  3: [
+    { x: 0, z: 1.5, ry: 0 },
+    { x: -9.5, z: 0, ry: 0.22 },
+    { x: 9.5, z: 0, ry: -0.22 },
+  ],
+};
+const SLOT_LABELS = { 1: [''], 2: ['Left', 'Right'], 3: ['Centre', 'Left', 'Right'] };
+const STAGGER = 0.15; // seconds between phones popping in
+
+const look = { model: 'builtin', variant: 'burgundy' };
+let template = null; // the loaded model; template.instance(i) is phone i
+let phones = [];
+
+const placeholder = new THREE.CanvasTexture(placeholderScreenCanvas());
+placeholder.colorSpace = THREE.SRGBColorSpace;
+
+// A slot: one phone's recording, trim and island setting.
+const slots = [0, 1, 2].map(() => ({
+  video: null,
+  tex: null,
+  trimStart: 0,
+  trimEnd: 0,
+  heal: true,
+  screen: { tex: placeholder, aspect: 600 / 1302, recording: false },
+  el: null,
+}));
+
+const shadows = slots.map(() => {
+  const s = createShadow();
+  scene.add(s);
+  return s;
+});
+
+const phoneCount = () => (state.format === 'landscape' ? state.count : 1);
+
+// Puts phoneCount() phones of the current model on stage.
+function placePhones() {
+  for (const p of phones) scene.remove(p.group);
+  phones = [];
+  if (template) {
+    for (let i = 0; i < phoneCount(); i++) {
+      const p = template.instance(i);
+      scene.add(p.group);
+      applySlot(p, slots[i]);
+      phones.push(p);
+    }
+  }
+  shadows.forEach((s, i) => (s.visible = i < phones.length));
+}
+
+function applySlot(p, slot) {
+  p.setHeal(slot.heal);
+  p.setScreenTexture(slot.screen.tex, slot.screen.aspect, { heal: slot.screen.recording });
+}
+
+function setSlotScreen(i, tex, aspect, recording) {
+  slots[i].screen = { tex, aspect, recording };
+  if (phones[i]) applySlot(phones[i], slots[i]);
+}
+
+const bg = createBackground();
+
+// ---------- state ----------
+const state = {
+  preset: PRESETS[0],
+  fps: 30,
+  playing: true,
+  exporting: false,
+  clockStart: performance.now(),
+  pausedAt: 0,
+  scrubbing: false,
+  format: 'portrait',
+  count: 1, // phones in landscape
+  motion: { ...MOTION_DEFAULTS },
+  stops: [], // [{ t, values }] sorted by t; see motionAt in presets.js
+};
+
+const activeSlots = () => slots.slice(0, phoneCount());
+const slotLength = (s) => Math.max(0.5, s.video.duration - s.trimStart - s.trimEnd);
+
+// The timeline is as long as the longest recording on stage; shorter ones
+// hold their last frame.
+const duration = () => {
+  const lengths = activeSlots()
+    .filter((s) => Number.isFinite(s.video?.duration) && s.video.duration > 0)
+    .map(slotLength);
+  return lengths.length ? Math.max(...lengths) : FALLBACK_DURATION;
+};
+
+// Timeline time t maps to video time t + trimStart, held at the trimmed end.
+const videoTime = (s, t) => Math.min(t + s.trimStart, s.video.duration - s.trimEnd, s.video.duration - 0.001);
+
+// The clock runs the timeline; videos follow it.
+function getTime() {
+  if (!state.playing) return state.pausedAt;
+  return ((performance.now() - state.clockStart) / 1000) % duration();
+}
+
+function setTime(t) {
+  state.pausedAt = t;
+  state.clockStart = performance.now() - t * 1000;
+  syncVideos(t, true);
+}
+
+// Keeps each video on the timeline: playing while the timeline plays, paused
+// on its last frame once past its end, and re-seeked if it drifts.
+function syncVideos(t, exact = false) {
+  for (const s of activeSlots()) {
+    const v = s.video;
+    if (!v || !Number.isFinite(v.duration)) continue;
+    const target = videoTime(s, t);
+    const ended = t + s.trimStart >= v.duration - s.trimEnd;
+    const run = state.playing && !ended;
+    if (run && v.paused) v.play().catch(() => {});
+    if (!run && !v.paused) v.pause();
+    const tolerance = exact || !run ? 0.02 : 0.15;
+    if (!v.seeking && Math.abs(v.currentTime - target) > tolerance) v.currentTime = target;
+  }
+}
+
+function play() {
+  state.clockStart = performance.now() - state.pausedAt * 1000;
+  state.playing = true;
+  syncPlayButton();
+}
+
+function pause() {
+  state.pausedAt = getTime();
+  state.playing = false;
+  for (const s of slots) s.video?.pause();
+  syncPlayButton();
+}
+
+function restart() {
+  setTime(0);
+  play();
+}
+
+// ---------- drawing ----------
+// Phone i runs the preset STAGGER × i seconds late (and finishes on time),
+// so they pop in one after another. The lead phone sets the camera and
+// backdrop moves.
+function draw(t) {
+  const m = motionAt(t, state.motion, state.stops);
+  const D = duration();
+  const rad = THREE.MathUtils.degToRad;
+  const layout = LAYOUTS[phones.length] ?? LAYOUTS[1];
+  const lead = state.preset.at(t, D, m);
+  phones.forEach((p, i) => {
+    const delay = i * STAGGER;
+    const s = i === 0 ? lead : state.preset.at(Math.max(0, t - delay), Math.max(0.5, D - delay), m);
+    const L = layout[i];
+    const px = s.px + m.x + L.x;
+    const py = s.py + m.y;
+    const pz = s.pz + L.z;
+    p.group.position.set(px, py, pz);
+    p.group.rotation.set(s.rx + rad(m.tilt), s.ry + rad(m.turn) + L.ry, s.rz + rad(m.roll));
+    fitShadow(shadows[i], p.group.rotation);
+    shadows[i].position.set(px * 0.9, py - 0.9, pz - 4);
+  });
+  camera.position.set(0, 0, (baseDistance * lead.zoom) / m.size);
+  camera.lookAt(0, 0, 0);
+  bg.update(OUT_W / OUT_H, lead.bgx, lead.bgy);
+
+  renderer.clear();
+  renderer.render(bg.scene, bg.camera);
+  renderer.clearDepth();
+  renderer.render(scene, camera);
+}
+
+// The shadow is a flat soft patch behind the phone. Shape it like the phone's
+// outline as the camera sees it: narrow when the phone turns edge-on, short
+// when it tips forward, and tilted with its roll.
+const axisX = new THREE.Vector3();
+const axisY = new THREE.Vector3();
+function fitShadow(shadow, rotation) {
+  axisX.set(1, 0, 0).applyEuler(rotation);
+  axisY.set(0, 1, 0).applyEuler(rotation);
+  const along = Math.hypot(axisY.x, axisY.y);
+  shadow.scale.set(Math.max(0.12, Math.hypot(axisX.x, axisX.y)), Math.max(0.12, along), 1);
+  shadow.rotation.z = along > 1e-3 ? Math.atan2(-axisY.x, axisY.y) : 0;
+}
+
+function tick() {
+  if (!state.exporting) {
+    const t = getTime();
+    syncVideos(t);
+    draw(t);
+    if (!state.scrubbing) $('#scrub').value = String(Math.round((t / duration()) * 1000));
+    $('#time').textContent = `${fmt(t)} / ${fmt(duration())}`;
+    syncStops(t);
+  }
+  requestAnimationFrame(tick);
+}
+
+const fmt = (sec) => {
+  const s = Math.max(0, Math.floor(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+// ---------- inputs ----------
+function setupDrop(el, onFile) {
+  const input = el.querySelector('input');
+  input.addEventListener('change', () => input.files[0] && onFile(input.files[0]));
+  el.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    el.classList.add('is-over');
+  });
+  el.addEventListener('dragleave', () => el.classList.remove('is-over'));
+  el.addEventListener('drop', (e) => {
+    e.preventDefault();
+    el.classList.remove('is-over');
+    const file = e.dataTransfer.files[0];
+    if (file) onFile(file);
+  });
+}
+
+function setDropText(el, title, sub) {
+  el.querySelector('strong').textContent = title;
+  el.querySelector('span').textContent = sub;
+  el.classList.add('is-filled');
+}
+
+// Backgrounds: drawn Light and Dark, plus "Yours" once an image is added.
+const BACKGROUNDS = { custom: null };
+let bgRequest = 0;
+
+function markBackground(id) {
+  $('#bg-pick')
+    .querySelectorAll('button')
+    .forEach((b) => b.classList.toggle('is-active', b.dataset.bg === id));
+}
+
+function selectBackground(id) {
+  const request = ++bgRequest;
+  if (id !== 'custom') {
+    const c = drawnBackgroundCanvas(id);
+    bg.setTexture(new THREE.CanvasTexture(c), c.width / c.height);
+    markBackground(id);
+    return Promise.resolve(c);
+  }
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      if (request !== bgRequest) return;
+      const tex = new THREE.Texture(img);
+      tex.needsUpdate = true;
+      bg.setTexture(tex, img.naturalWidth / img.naturalHeight);
+      markBackground(id);
+      resolve(img);
+    };
+    img.onerror = () => request === bgRequest && reject(new Error('Unreadable image'));
+    img.src = BACKGROUNDS.custom;
+  });
+}
+
+$('#bg-pick').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || state.exporting) return;
+  selectBackground(b.dataset.bg).catch(() => setStatus('Couldn’t load that background.', true));
+});
+
+setupDrop($('#drop-bg'), (file) => {
+  if (!file.type.startsWith('image/')) return setStatus('That file isn’t an image.', true);
+  if (state.exporting) return;
+  const url = URL.createObjectURL(file);
+  const previous = BACKGROUNDS.custom;
+  BACKGROUNDS.custom = url;
+  selectBackground('custom')
+    .then((img) => {
+      if (previous) URL.revokeObjectURL(previous);
+      $('#bg-pick [data-bg="custom"]').hidden = false;
+      $('#drop-bg .drop-thumb').style.backgroundImage = `url(${url})`;
+      setDropText($('#drop-bg'), file.name, `${img.naturalWidth} × ${img.naturalHeight}`);
+    })
+    .catch(() => {
+      BACKGROUNDS.custom = previous;
+      URL.revokeObjectURL(url);
+      setStatus('Couldn’t read that image.', true);
+    });
+});
+selectBackground('light');
+
+// Screen recordings: one panel block per slot, shown for the phones on stage.
+function buildSlotUi(i) {
+  const el = document.createElement('div');
+  el.className = 'slot';
+  el.innerHTML = `
+    <h3 class="slot-label"></h3>
+    <label class="drop">
+      <input type="file" accept="video/*" hidden />
+      <div class="drop-thumb drop-thumb--video"></div>
+      <div class="drop-text">
+        <strong>Drop a video</strong>
+        <span>MP4 or MOV, portrait</span>
+      </div>
+    </label>
+    <div class="trim">
+      <label>Trim start <input type="number" data-trim="start" min="0" step="0.1" value="0.0" /> s</label>
+      <label>Trim end <input type="number" data-trim="end" min="0" step="0.1" value="0.0" /> s</label>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" data-heal checked />
+      <span>Hide recorded Dynamic Island</span>
+    </label>`;
+  setupDrop(el.querySelector('.drop'), (file) => loadVideoFile(file, i));
+  for (const input of el.querySelectorAll('[data-trim]')) {
+    input.addEventListener('change', () => {
+      setTrim(i, Number(el.querySelector('[data-trim="start"]').value) || 0, Number(el.querySelector('[data-trim="end"]').value) || 0);
+      renderStops();
+      restart();
+    });
+  }
+  el.querySelector('[data-heal]').addEventListener('change', (e) => {
+    slots[i].heal = e.target.checked;
+    phones[i]?.setHeal(slots[i].heal);
+  });
+  $('#slots').append(el);
+  return el;
+}
+slots.forEach((s, i) => (s.el = buildSlotUi(i)));
+
+// Shows one block per phone on stage, labelled by position when there are several.
+function syncSlotUi() {
+  const n = phoneCount();
+  slots.forEach((s, i) => {
+    s.el.hidden = i >= n;
+    const label = s.el.querySelector('.slot-label');
+    label.textContent = SLOT_LABELS[n][i] ?? '';
+    label.hidden = n < 2;
+  });
+}
+
+function loadVideoFile(file, i) {
+  if (!file.type.startsWith('video/') && !/\.(mov|mp4|m4v|webm)$/i.test(file.name)) {
+    return setStatus('That file isn’t a video.', true);
+  }
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'auto';
+  video.src = URL.createObjectURL(file);
+  video.onerror = () =>
+    setStatus('This browser can’t decode that video. Try Chrome, or re-export it as H.264 MP4.', true);
+  video.onloadeddata = () => {
+    const slot = slots[i];
+    if (slot.video) {
+      slot.video.pause();
+      URL.revokeObjectURL(slot.video.src);
+    }
+    slot.tex?.dispose();
+
+    const tex = new THREE.VideoTexture(video);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    slot.video = video;
+    slot.file = file;
+    slot.tex = tex;
+    setSlotScreen(i, tex, video.videoWidth / video.videoHeight, true);
+    // iOS recordings open and close with the expanded recording island.
+    const ios = /^ScreenRecording/i.test(file.name);
+    setTrim(i, ios ? 1 : 0, ios ? 0.6 : 0);
+
+    const drop = slot.el.querySelector('.drop');
+    const thumb = drop.querySelector('.drop-thumb');
+    thumb.replaceChildren();
+    const mini = document.createElement('video');
+    mini.src = video.src;
+    mini.muted = true;
+    mini.playsInline = true;
+    mini.currentTime = 0.5;
+    thumb.append(mini);
+    setDropText(drop, file.name, `${fmt(video.duration)} · ${video.videoWidth} × ${video.videoHeight}`);
+    setStatus(formatLine());
+    renderStops();
+    restart();
+  };
+}
+
+// Trim: the slot plays [trimStart, duration - trimEnd] of its video.
+function setTrim(i, start, end) {
+  const s = slots[i];
+  const d = s.video?.duration ?? 0;
+  s.trimStart = Math.min(Math.max(0, start), Math.max(0, d - 1));
+  s.trimEnd = Math.min(Math.max(0, end), Math.max(0, d - s.trimStart - 1));
+  s.el.querySelector('[data-trim="start"]').value = s.trimStart.toFixed(1);
+  s.el.querySelector('[data-trim="end"]').value = s.trimEnd.toFixed(1);
+}
+
+$('#bg-blur').addEventListener('change', (e) => bg.setBlur(e.target.checked));
+
+// Phone models. The bundled built-in always works; the others appear once
+// their files are in public/app-reveal/models/ or added from disk. Colour ids are
+// shared, so switching models keeps the colour.
+const ALL_MODELS = { ...MODELS };
+const modelFiles = {}; // `${model}/${variant}` → URL of a file we know is there
+const loadedFiles = {}; // URL → loading phone
+let userPickedModel = false;
+
+const modelSeg = $('#model');
+modelSeg.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || state.exporting) return;
+  userPickedModel = true;
+  selectModel(b.dataset.model);
+});
+
+const variantsWithFiles = (id) =>
+  ALL_MODELS[id].bundled
+    ? Object.keys(ALL_MODELS[id].variants)
+    : Object.keys(ALL_MODELS[id].variants).filter((v) => modelFiles[`${id}/${v}`]);
+
+function renderModelSwitch() {
+  const ids = Object.keys(ALL_MODELS).filter((id) => variantsWithFiles(id).length);
+  modelSeg.replaceChildren(
+    ...ids.map((id) => {
+      const b = document.createElement('button');
+      b.dataset.model = id;
+      b.textContent = ALL_MODELS[id].label;
+      b.classList.toggle('is-active', id === look.model);
+      return b;
+    }),
+  );
+  modelSeg.hidden = ids.length < 2;
+}
+
+function selectModel(id) {
+  const spec = ALL_MODELS[id];
+  look.model = id;
+  renderModelSwitch();
+  $('#model-credit').textContent = spec.credit;
+  const ids = variantsWithFiles(id);
+  buildSwatches(spec, ids);
+  if (!ids.length) return; // files not found yet; keep the chosen colour
+  return selectVariant(ids.includes(look.variant) ? look.variant : ids.includes(spec.defaultVariant) ? spec.defaultVariant : ids[0]);
+}
+
+async function selectVariant(id) {
+  look.variant = id;
+  swatchesEl.querySelectorAll('.swatch').forEach((x) => x.classList.toggle('is-active', x.dataset.id === id));
+  const model = look.model;
+  const spec = ALL_MODELS[model];
+  const url = spec.bundled ? spec.variants[id].url : modelFiles[`${model}/${id}`];
+  loadedFiles[url] ??= loadGlbPhone(spec, url);
+  const loading = 'Loading phone model…';
+  const prev = $('#status').textContent;
+  setStatus(loading);
+  try {
+    const p = await loadedFiles[url];
+    if (look.model === model && look.variant === id) {
+      p.setTint(spec.variants[id].tint);
+      if (template !== p) {
+        template = p;
+        placePhones();
+      }
+    }
+    if ($('#status').textContent === loading) setStatus(prev === loading || !prev ? formatLine() : prev);
+  } catch (err) {
+    delete loadedFiles[url];
+    if (err instanceof MissingModelError) return setStatus(`Couldn’t read the phone model file ${spec.variants[id].url}.`, true);
+    console.error(err);
+    setStatus(`Couldn’t load the phone model: ${err.message}`, true);
+  }
+}
+
+// A model file, saved in public/app-reveal/models/ or added from disk. Files named like
+// a known model's colour (iphone-18-pro-max-black.glb) join that model; any
+// other file becomes a model of its own. Returns [model id, colour id].
+function addModelFile(name, url) {
+  for (const [id, spec] of Object.entries(MODELS)) {
+    if (spec.bundled) continue;
+    for (const [v, variant] of Object.entries(spec.variants)) {
+      if (variant.url === `/app-reveal/models/${name}`) {
+        modelFiles[`${id}/${v}`] = url;
+        return [id, v];
+      }
+    }
+  }
+  const id = `file:${name}`;
+  ALL_MODELS[id] = customModel(name);
+  modelFiles[`${id}/default`] = url;
+  return [id, 'default'];
+}
+
+for (const name of savedModelFiles) {
+  if (!Object.values(MODELS).some((m) => m.bundled && Object.values(m.variants).some((v) => v.url === `/app-reveal/models/${name}`))) {
+    addModelFile(name, `/app-reveal/models/${name}`);
+  }
+}
+
+// Prefer a real model as soon as one is available, unless the user chose.
+function modelFilesChanged() {
+  const real = Object.keys(ALL_MODELS).find((id) => !ALL_MODELS[id].bundled && variantsWithFiles(id).length);
+  if (real && !userPickedModel) return selectModel(real);
+  selectModel(look.model);
+}
+
+// "Replace with your own .glb": loads straight from disk and switches to it.
+const addInput = $('#add-model input');
+addInput.addEventListener('change', () => {
+  const [file] = addInput.files;
+  addInput.value = '';
+  if (!file || state.exporting) return;
+  if (!file.name.toLowerCase().endsWith('.glb')) return setStatus('That file isn’t a .glb model.', true);
+  const [id, variant] = addModelFile(file.name, URL.createObjectURL(file));
+  look.variant = variant;
+  userPickedModel = true;
+  selectModel(id);
+});
+
+// Presets
+const presetsEl = $('#presets');
+for (const p of PRESETS) {
+  const b = document.createElement('button');
+  b.className = 'preset';
+  b.dataset.id = p.id;
+  b.innerHTML = `<strong>${p.name}</strong><span>${p.desc}</span>`;
+  b.addEventListener('click', () => {
+    state.preset = p;
+    presetsEl.querySelectorAll('.preset').forEach((x) => x.classList.toggle('is-active', x === b));
+    syncMotionRows();
+    restart();
+  });
+  presetsEl.append(b);
+}
+presetsEl.firstElementChild.classList.add('is-active');
+
+// ---------- adjust motion ----------
+const deg = (v) => `${Math.round(v)}°`;
+const MOTION_CONTROLS = [
+  { key: 'turn', label: 'Turn', min: -45, max: 45, step: 1, fmt: deg },
+  { key: 'tilt', label: 'Tilt', min: -30, max: 30, step: 1, fmt: deg },
+  { key: 'roll', label: 'Roll', min: -20, max: 20, step: 1, fmt: deg },
+  { key: 'x', label: 'Move X', min: -4, max: 4, step: 0.1, fmt: (v) => v.toFixed(1) },
+  { key: 'y', label: 'Move Y', min: -6, max: 6, step: 0.1, fmt: (v) => v.toFixed(1) },
+  { key: 'size', label: 'Size', min: 0.6, max: 1.4, step: 0.01, fmt: (v) => `${Math.round(v * 100)}%` },
+  { key: 'speed', label: 'Intro speed', min: 0.5, max: 2, step: 0.05, fmt: (v) => `${v.toFixed(2)}×` },
+  { key: 'sway', label: 'Sway', min: 0, max: 2, step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
+  { key: 'spins', label: 'Spin turns', min: 0.25, max: 2.25, step: 0.25, fmt: (v) => v.toFixed(2), only: 'spin' },
+];
+// Landscape has room to slide the phone much further sideways.
+const X_RANGE = { portrait: 4, landscape: 14 };
+const MOTION_KEY = 'app-reveal:motion';
+const STOPS_KEY = 'app-reveal:stops';
+const STOP_SNAP = 0.1; // seconds: a playhead this close to a stop is on it
+const motionEl = $('#motion');
+const motionRows = {};
+
+const currentMotion = () => motionAt(getTime(), state.motion, state.stops);
+const stopNear = (t) => state.stops.find((s) => Math.abs(s.t - t) <= STOP_SNAP);
+
+// With stops, a pose change belongs to the stop at the playhead (made there
+// if needed, and playback pauses so it stays put). Without stops, and for
+// speed/sway/spins, it applies to the whole video.
+function setMotion(key, value, save = true) {
+  const c = MOTION_CONTROLS.find((x) => x.key === key);
+  const v = Math.min(c.max, Math.max(c.min, value));
+  if (state.stops.length && POSE_KEYS.includes(key)) {
+    if (state.playing) pause();
+    const now = getTime();
+    let stop = stopNear(now);
+    if (!stop) stop = addStop(now);
+    else if (stop.t !== now) setTime(stop.t);
+    stop.values[key] = v;
+  } else {
+    state.motion[key] = v;
+  }
+  showMotion(key, v);
+  if (save) saveMotion();
+}
+
+function showMotion(key, v) {
+  const c = MOTION_CONTROLS.find((x) => x.key === key);
+  const row = motionRows[key];
+  row.shown = v;
+  row.input.value = String(v);
+  row.out.textContent = c.fmt(v);
+  row.el.classList.toggle('is-changed', v !== MOTION_DEFAULTS[key]);
+}
+
+function saveMotion() {
+  try {
+    localStorage.setItem(MOTION_KEY, JSON.stringify(state.motion));
+    localStorage.setItem(STOPS_KEY, JSON.stringify(state.stops));
+  } catch {}
+}
+
+for (const c of MOTION_CONTROLS) {
+  const el = document.createElement('label');
+  el.className = 'slider';
+  el.title = 'Double-click to reset';
+  el.innerHTML = `<span>${c.label}</span><input type="range" min="${c.min}" max="${c.max}" step="${c.step}" /><output></output>`;
+  const input = el.querySelector('input');
+  const out = el.querySelector('output');
+  input.addEventListener('input', () => setMotion(c.key, Number(input.value)));
+  el.addEventListener('dblclick', () => setMotion(c.key, MOTION_DEFAULTS[c.key]));
+  motionRows[c.key] = { el, input, out };
+  motionEl.append(el);
+}
+
+function syncMotionRows() {
+  for (const c of MOTION_CONTROLS) motionRows[c.key].el.hidden = c.only && c.only !== state.preset.id;
+}
+
+$('#motion-reset').addEventListener('click', () => {
+  state.stops = [];
+  for (const c of MOTION_CONTROLS) setMotion(c.key, MOTION_DEFAULTS[c.key], false);
+  renderStops();
+  saveMotion();
+});
+
+{
+  let saved = null;
+  let stops = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(MOTION_KEY) || 'null');
+    stops = JSON.parse(localStorage.getItem(STOPS_KEY) || 'null');
+  } catch {}
+  for (const c of MOTION_CONTROLS) {
+    const v = Number(saved?.[c.key]);
+    setMotion(c.key, Number.isFinite(v) ? v : MOTION_DEFAULTS[c.key], false);
+  }
+  if (Array.isArray(stops)) {
+    state.stops = stops
+      .filter((s) => Number.isFinite(s?.t) && POSE_KEYS.every((k) => Number.isFinite(s.values?.[k])))
+      .sort((a, b) => a.t - b.t);
+  }
+}
+
+// ---------- stops ----------
+// A stop holds the pose (turn, tilt, roll, x, y, size) at one moment; the
+// phone glides between stops. A new stop starts from the pose at that time.
+function addStop(t) {
+  const m = currentMotion();
+  const stop = { t, values: Object.fromEntries(POSE_KEYS.map((k) => [k, m[k]])) };
+  state.stops.push(stop);
+  state.stops.sort((a, b) => a.t - b.t);
+  renderStops();
+  return stop;
+}
+
+// Removing the last stop keeps its pose as the whole-video setting.
+function removeStop(stop) {
+  if (state.stops.length === 1) Object.assign(state.motion, stop.values);
+  state.stops = state.stops.filter((s) => s !== stop);
+  renderStops();
+}
+
+$('#stop-toggle').addEventListener('click', () => {
+  if (state.exporting) return;
+  pause();
+  const t = getTime();
+  const near = stopNear(t);
+  if (near) removeStop(near);
+  else addStop(t);
+  saveMotion();
+});
+
+function renderStops() {
+  const D = duration();
+  $('#stops').replaceChildren(
+    ...state.stops.map((stop) => {
+      const b = document.createElement('button');
+      b.className = 'stop';
+      b.title = 'Stop: click to jump here, drag to move';
+      b.style.setProperty('--p', Math.min(1, stop.t / D));
+      b.addEventListener('pointerdown', (e) => startStopDrag(e, stop, b));
+      return b;
+    }),
+  );
+  lastStopUi = null;
+}
+
+// Press a stop to jump to it; drag to move it along the timeline.
+function startStopDrag(e, stop, el) {
+  if (state.exporting) return;
+  e.preventDefault();
+  pause();
+  setTime(stop.t);
+  el.setPointerCapture(e.pointerId);
+  const track = $('#stops').getBoundingClientRect();
+  const thumb = parseFloat(getComputedStyle($('.timeline')).getPropertyValue('--thumb'));
+  const move = (ev) => {
+    const p = Math.min(1, Math.max(0, (ev.clientX - track.left - thumb / 2) / (track.width - thumb)));
+    stop.t = p * duration();
+    el.style.setProperty('--p', p);
+    setTime(stop.t);
+  };
+  const end = () => {
+    el.removeEventListener('pointermove', move);
+    state.stops.sort((a, b) => a.t - b.t);
+    saveMotion();
+  };
+  el.addEventListener('pointermove', move);
+  el.addEventListener('pointerup', end, { once: true });
+  el.addEventListener('pointercancel', end, { once: true });
+}
+
+// Per frame: highlight the stop under the playhead, follow the pose on the
+// sliders while stops animate it, and say what an edit will change.
+let lastStopUi = null;
+function syncStops(t) {
+  const m = state.stops.length ? motionAt(t, state.motion, state.stops) : null;
+  if (m) for (const k of POSE_KEYS) if (motionRows[k].shown !== m[k]) showMotion(k, m[k]);
+  const near = stopNear(t);
+  const ui = `${state.stops.length}|${near ? state.stops.indexOf(near) : -1}|${near ? '' : t.toFixed(1)}`;
+  if (ui === lastStopUi) return;
+  lastStopUi = ui;
+  $('#stops')
+    .querySelectorAll('.stop')
+    .forEach((el, i) => el.classList.toggle('is-active', state.stops[i] === near));
+  const btn = $('#stop-toggle');
+  btn.textContent = near ? '− Stop' : '+ Stop';
+  btn.title = near ? 'Remove this stop' : 'Add a stop at the playhead';
+  $('#motion-scope').textContent = !state.stops.length
+    ? 'Applies to the whole video. Add a stop on the timeline to change the pose at a moment.'
+    : near
+      ? `Editing the stop at ${near.t.toFixed(1)}s. Speed, sway and spins apply to the whole video.`
+      : `Changing the pose adds a stop at ${t.toFixed(1)}s.`;
+}
+
+// Direct manipulation on the preview: drag to angle, Shift-drag to move,
+// scroll to resize. Sensitivity is set so the phone roughly follows the cursor.
+const VIEW_H = PHONE.H / PHONE_FILL; // world units visible top-to-bottom at zoom 1
+let drag = null;
+canvas.addEventListener('pointerdown', (e) => {
+  if (state.exporting) return;
+  drag = { x: e.clientX, y: e.clientY, move: e.shiftKey, start: { ...currentMotion() } };
+  canvas.setPointerCapture(e.pointerId);
+  canvas.classList.add('is-dragging');
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const r = canvas.getBoundingClientRect();
+  const dx = (e.clientX - drag.x) / r.width;
+  const dy = (e.clientY - drag.y) / r.height;
+  if (drag.move) {
+    setMotion('x', drag.start.x + (dx * VIEW_H * OUT_W) / OUT_H, false);
+    setMotion('y', drag.start.y - dy * VIEW_H, false);
+  } else {
+    setMotion('turn', drag.start.turn + dx * 120, false);
+    setMotion('tilt', drag.start.tilt + dy * 80, false);
+  }
+});
+const endDrag = () => {
+  if (!drag) return;
+  drag = null;
+  canvas.classList.remove('is-dragging');
+  saveMotion();
+};
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener(
+  'wheel',
+  (e) => {
+    if (state.exporting) return;
+    e.preventDefault();
+    setMotion('size', currentMotion().size * Math.exp(-e.deltaY * 0.0015));
+  },
+  { passive: false },
+);
+
+// Colour swatches for the selected model (only colours it has files for)
+const swatchesEl = $('#swatches');
+function buildSwatches(spec, ids) {
+  swatchesEl.replaceChildren();
+  for (const id of ids) {
+    const v = spec.variants[id];
+    if (v.swatch === undefined) continue; // single-file model, nothing to pick
+    const b = document.createElement('button');
+    b.className = 'swatch';
+    b.dataset.id = id;
+    b.title = v.label;
+    b.style.setProperty('--c', `#${v.swatch.toString(16).padStart(6, '0')}`);
+    b.innerHTML = `<i></i><span>${v.label}</span>`;
+    b.addEventListener('click', () => !state.exporting && selectVariant(id));
+    swatchesEl.append(b);
+  }
+}
+modelFilesChanged();
+
+// FPS
+$('#fps').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || state.exporting) return;
+  state.fps = Number(b.dataset.fps);
+  $('#fps').querySelectorAll('button').forEach((x) => x.classList.toggle('is-active', x === b));
+});
+
+// Portrait / Landscape. Every visit starts in portrait with one phone.
+const formatLine = () => {
+  const n = phoneCount();
+  const phonesNote = n > 1 ? ` · ${n} phones` : '';
+  const hasVideo = activeSlots().some((s) => s.video);
+  return `${OUT_W} × ${OUT_H} · H.264${phonesNote}${hasVideo ? ` · ${fmt(duration())}` : ''}`;
+};
+
+function setFormat(id) {
+  state.format = FORMATS[id] ? id : 'portrait';
+  [OUT_W, OUT_H] = FORMATS[state.format];
+  renderer.setSize(OUT_W, OUT_H, false);
+  camera.aspect = OUT_W / OUT_H;
+  camera.updateProjectionMatrix();
+  $('.canvas-wrap').style.setProperty('--ar', OUT_W / OUT_H);
+  $('#format')
+    .querySelectorAll('button')
+    .forEach((x) => x.classList.toggle('is-active', x.dataset.format === state.format));
+  const x = MOTION_CONTROLS.find((c) => c.key === 'x');
+  x.min = -X_RANGE[state.format];
+  x.max = X_RANGE[state.format];
+  motionRows.x.input.min = x.min;
+  motionRows.x.input.max = x.max;
+  showMotion('x', currentMotion().x);
+  $('#count').hidden = state.format !== 'landscape';
+  stageChanged();
+}
+
+// Phones in landscape: 1, 2 or 3.
+function setCount(n) {
+  state.count = [1, 2, 3].includes(n) ? n : 1;
+  $('#count')
+    .querySelectorAll('button')
+    .forEach((x) => x.classList.toggle('is-active', Number(x.dataset.count) === state.count));
+  stageChanged();
+}
+
+$('#count').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || state.exporting) return;
+  setCount(Number(b.dataset.count));
+});
+
+// After the number of phones on stage changes: phones, recording blocks,
+// timeline length and the size line. Recordings taken off stage stop playing.
+function stageChanged() {
+  placePhones();
+  slots.slice(phoneCount()).forEach((s) => s.video?.pause());
+  syncSlotUi();
+  renderStops();
+  setTime(Math.min(getTime(), duration()));
+  // Refresh the size line, but leave other messages (errors, loading) alone.
+  const status = $('#status').textContent;
+  if (!status || /^\d+ × \d+ ·/.test(status)) setStatus(formatLine());
+}
+
+$('#format').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || state.exporting) return;
+  setFormat(b.dataset.format);
+});
+
+setCount(1);
+setFormat('portrait');
+renderStops();
+
+// Transport
+function syncPlayButton() {
+  const btn = $('#play');
+  btn.textContent = state.playing ? 'Pause' : 'Play';
+  btn.setAttribute('aria-label', btn.textContent);
+}
+$('#play').addEventListener('click', () => (state.playing ? pause() : play()));
+const scrub = $('#scrub');
+scrub.addEventListener('pointerdown', () => {
+  state.scrubbing = true;
+  pause();
+});
+scrub.addEventListener('input', () => setTime((Number(scrub.value) / 1000) * duration()));
+scrub.addEventListener('pointerup', () => (state.scrubbing = false));
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && e.target === document.body) {
+    e.preventDefault();
+    state.playing ? pause() : play();
+  }
+});
+
+// ---------- export ----------
+function setStatus(msg, isError = false) {
+  const el = $('#status');
+  el.textContent = msg;
+  el.classList.toggle('is-error', isError);
+}
+
+function seekVideo(video, t) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    video.addEventListener(
+      'seeked',
+      () => {
+        // Wait for the decoded frame to be presented, with a fallback.
+        if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback(finish);
+        setTimeout(finish, 120);
+      },
+      { once: true },
+    );
+    video.currentTime = t;
+  });
+}
+
+// Export reads each recording with its own decoder (frames.js), drawn into a
+// canvas that stands in as that phone's screen. Recordings it can't read are
+// seeked frame by frame instead, which is much slower but always works.
+async function openDecoders() {
+  return Promise.all(
+    activeSlots().map(async (s, i) => {
+      if (!s.file || !phones[i]) return null;
+      let source;
+      try {
+        source = await openFrames(s.file);
+      } catch (err) {
+        console.warn(`Export: seeking ${s.file.name} frame by frame (${err.message})`);
+        return null;
+      }
+      const c = document.createElement('canvas');
+      c.width = source.width;
+      c.height = source.height;
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      phones[i].setScreenTexture(tex, c.width / c.height, { heal: true });
+      return { source, canvas: c, ctx: c.getContext('2d'), tex, drawn: null };
+    }),
+  );
+}
+
+function closeDecoders(decoded) {
+  decoded.forEach((d, i) => {
+    if (!d) return;
+    d.source.close();
+    d.tex.dispose();
+    if (phones[i]) applySlot(phones[i], slots[i]);
+  });
+}
+
+let abort = null;
+$('#export').addEventListener('click', async () => {
+  if (state.exporting) {
+    abort?.abort();
+    return;
+  }
+  if (!canExport()) return setStatus('This browser can’t encode video. Use a recent Chrome, Edge or Safari.', true);
+  if (!template) return setStatus('The phone model is still loading.', true);
+
+  const btn = $('#export');
+  const bar = $('#progress > div');
+  const wasPlaying = state.playing;
+  const resumeAt = getTime();
+  pause();
+  state.exporting = true;
+  abort = new AbortController();
+  btn.textContent = 'Cancel';
+  btn.classList.add('is-busy');
+  $('#progress').classList.add('is-on');
+  document.body.classList.add('is-exporting');
+  const D = duration();
+  let decoded = [];
+
+  try {
+    setStatus('Preparing export…');
+    decoded = await openDecoders();
+    const blob = await exportVideo({
+      width: OUT_W,
+      height: OUT_H,
+      fps: state.fps,
+      duration: D,
+      signal: abort.signal,
+      renderFrame: async (t) => {
+        await Promise.all(
+          activeSlots().map(async (s, i) => {
+            if (!s.video) return;
+            const d = decoded[i];
+            if (d) {
+              const frame = await d.source.frameAt(videoTime(s, t));
+              if (frame && frame !== d.drawn) {
+                d.ctx.drawImage(frame, 0, 0, d.canvas.width, d.canvas.height);
+                d.tex.needsUpdate = true;
+                d.drawn = frame;
+              }
+            } else {
+              await seekVideo(s.video, videoTime(s, t));
+              s.tex.needsUpdate = true;
+            }
+          }),
+        );
+        draw(t);
+        return canvas;
+      },
+      onProgress: (p) => {
+        bar.style.width = `${(p * 100).toFixed(1)}%`;
+        setStatus(`Rendering… ${Math.round(p * 100)}%`);
+      },
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `app-reveal-${state.preset.id}-${state.format}.mp4`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    setStatus(`Saved ${a.download} · ${(blob.size / 1e6).toFixed(1)} MB`);
+  } catch (err) {
+    if (err.name === 'AbortError') setStatus('Export cancelled.');
+    else {
+      console.error(err);
+      setStatus(`Export failed: ${err.message}`, true);
+    }
+  } finally {
+    closeDecoders(decoded);
+    state.exporting = false;
+    abort = null;
+    btn.textContent = 'Export MP4';
+    btn.classList.remove('is-busy');
+    $('#progress').classList.remove('is-on');
+    bar.style.width = '0%';
+    document.body.classList.remove('is-exporting');
+    setTime(resumeAt);
+    if (wasPlaying) play();
+  }
+});
+
+if (!canExport()) setStatus('Preview works, but this browser can’t export. Use Chrome, Edge or Safari 17+.', true);
+
+// Debug: ?preset=side&model=builtin&finish=glacier&t=1.2 freezes the preview on one frame.
+const params = new URLSearchParams(location.search);
+const urlPreset = PRESETS.find((p) => p.id === params.get('preset'));
+if (urlPreset) presetsEl.querySelector(`[data-id="${urlPreset.id}"]`).click();
+if (params.has('finish')) look.variant = params.get('finish');
+if (params.get('model') in ALL_MODELS) userPickedModel = true;
+selectModel(params.get('model') in ALL_MODELS ? params.get('model') : look.model);
+if (params.has('t')) {
+  pause();
+  setTime(Number(params.get('t')));
+}
+
+syncPlayButton();
+tick();

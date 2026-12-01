@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ASO Keywords · Indie App Tools</title>
+    <meta name="description" content="Check where your app shows up in App Store search for each keyword, in any country, and who you're up against. Free, no sign-up." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://indieapptools.com/app-aso/" />
+    <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Indie App Tools" />
+    <meta property="og:title" content="ASO Keywords · Indie App Tools" />
+    <meta property="og:description" content="Check where your app shows up in App Store search for each keyword, in any country, and who you&#x27;re up against. Free, no sign-up." />
+    <meta property="og:url" content="https://indieapptools.com/app-aso/" />
+    <meta property="og:image" content="https://indieapptools.com/og/app-aso.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #0a0b0d;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header"></header>
+    <main class="tool-page">
+      <section class="intro">
+        <h1>app-aso</h1>
+        <p>Paste an App Store link, add keywords, and see where your app shows up in search for each one, and who ranks above you.</p>
+        <form class="lookup" id="lookup">
+          <span class="lookup-prompt" aria-hidden="true">$</span>
+          <input id="app-input" type="text" inputmode="url" placeholder="https://apps.apple.com/…/id123456789" autocomplete="off" spellcheck="false" aria-label="App Store link or app ID" />
+          <button class="primary" type="submit" id="lookup-btn">Load app</button>
+        </form>
+        <p class="hint" id="example"></p>
+        <p class="hint is-error" id="error" hidden></p>
+      </section>
+
+      <section class="result" id="result" hidden>
+        <div class="app-card" id="app-card"></div>
+
+        <section class="panel">
+          <div class="panel-head"><h2>keywords</h2><span class="hint" id="kw-count"></span></div>
+          <textarea id="keywords" rows="4" spellcheck="false" placeholder="budget tracker, expense manager, money app&#10;one per line or comma-separated"></textarea>
+          <div class="suggest" id="suggest"></div>
+          <div class="controls run-row">
+            <label>Store <select id="country"></select></label>
+            <button class="primary" id="run" type="button">Check keywords</button>
+          </div>
+          <div class="progress" id="progress"><div></div></div>
+        </section>
+
+        <section class="panel" id="results-panel" hidden>
+          <div class="panel-head">
+            <h2 id="results-title">results</h2>
+            <span class="exports">
+              <span class="hint" id="results-meta"></span>
+              <button class="link" id="csv" type="button">CSV</button>
+            </span>
+          </div>
+          <table class="kw-table">
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th>Your position</th>
+                <th class="hide-sm">Change</th>
+                <th>Top results</th>
+                <th class="hide-sm" title="Median number of ratings among the top 10 results: how established the apps you're up against are">Top-10 ratings</th>
+              </tr>
+            </thead>
+            <tbody id="kw-rows"></tbody>
+          </table>
+          <p class="hint">Click a keyword to see its top 10. “Top-10 ratings” is the median rating count of the top 10 apps: higher means more established competition.</p>
+        </section>
+
+        <p class="hint footnote">Positions come from Apple’s public search service, which closely follows App Store search but isn’t guaranteed to match it exactly; it returns the first 200 results. Results are remembered in this browser, so the next check shows how each keyword moved.</p>
+      </section>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

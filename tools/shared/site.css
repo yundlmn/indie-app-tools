@@ -1,0 +1,248 @@
+/* Shared by every page: the terminal look (colours, type, background), the
+   site header and the footer. Tools build on these variables. */
+:root {
+  --bg: #0a0b0d;
+  --panel: #0f1114;
+  --surface: #14171b;
+  --surface-2: #1b1f24;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --text: #e6e8eb;
+  --muted: #7f8792;
+  --dim: #545b65;
+  --accent: #3ddc97; /* prompt green */
+  --accent-ink: #04140c;
+  --accent-soft: rgba(61, 220, 151, 0.12);
+  --cyan: #6cc7f6; /* paths and links */
+  --amber: #ffb454; /* highlights */
+  --danger: #ff6b6b;
+  --radius: 10px;
+  --header-h: 52px;
+  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg);
+  /* Faint dot grid, like graph paper under a terminal. */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+::selection {
+  background: rgba(61, 220, 151, 0.3);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: var(--header-h);
+  padding: 0 18px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(10, 11, 13, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font: 13px/1.4 var(--mono);
+  color: var(--text);
+}
+
+.site-header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.site-logo img {
+  width: 26px;
+  height: 26px;
+}
+
+.site-logo b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.site-nav {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-nav a,
+.site-nav span {
+  padding: 5px 10px;
+  border-radius: 7px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.site-nav a::before {
+  content: './';
+  color: var(--dim);
+}
+
+.site-nav a:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.site-nav a[aria-current='page'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.site-nav a[aria-current='page']::before {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.site-nav span {
+  color: var(--dim);
+  cursor: default;
+}
+
+.site-nav small {
+  margin-left: 6px;
+  font-size: 10.5px;
+  color: var(--dim);
+}
+
+.site-links {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.site-links a:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .site-nav span {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-logo span,
+  .site-links .site-github {
+    display: none;
+  }
+}
+
+/* ---------- footer ---------- */
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 40px 16px 32px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  font: 13px/1.5 var(--mono);
+  color: var(--muted);
+  text-align: center;
+}
+
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-byline::before {
+  content: '// ';
+  color: var(--dim);
+}
+
+.site-byline a {
+  color: var(--text);
+}
+
+.site-byline a:hover,
+.site-legal a:hover {
+  color: var(--accent);
+}
+
+.site-apps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-apps a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px 9px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: left;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+}
+
+.site-apps a:hover {
+  border-color: rgba(61, 220, 151, 0.5);
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+
+.site-apps img {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+}
+
+.site-apps span {
+  display: flex;
+  flex-direction: column;
+}
+
+.site-apps strong {
+  color: var(--text);
+  font: 600 14px/1.3 var(--sans);
+}
+
+.site-apps small {
+  font: 12px/1.3 var(--sans);
+}
+
+.site-legal {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.site-legal b {
+  color: var(--accent);
+  font-weight: 500;
+}

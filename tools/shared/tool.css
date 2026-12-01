@@ -1,0 +1,316 @@
+/* Shared by the App Store tools (App Ranking, Review Export, …): page
+   layout, the intro with its link box, buttons, the app card, controls,
+   panels and the progress bar. Each tool adds its own styles on top. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+.tool-page {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: 0 16px 56px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.hint.is-error {
+  color: var(--danger);
+}
+
+/* ---------- intro and lookup ---------- */
+.intro {
+  padding: 48px 0 28px;
+}
+
+.intro h1 {
+  margin: 0 0 10px;
+  font: 650 clamp(28px, 4vw, 42px) / 1.1 var(--mono);
+  letter-spacing: -0.04em;
+}
+
+.intro h1::before {
+  content: '$ ';
+  color: var(--accent);
+}
+
+.intro > p {
+  margin: 0 0 22px;
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+.lookup {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.lookup-prompt {
+  position: absolute;
+  left: 15px;
+  top: 12px;
+  font: 600 14px/1.5 var(--mono);
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.lookup input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px 12px 34px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font: 14px var(--mono);
+}
+
+.lookup input::placeholder {
+  color: var(--dim);
+}
+
+.lookup input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.primary {
+  padding: 11px 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 14px var(--mono);
+  white-space: nowrap;
+}
+
+.primary:hover:not(:disabled) {
+  background: #5ce6aa;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ghost {
+  padding: 9px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  font: 13px var(--mono);
+}
+
+.ghost:hover:not(:disabled) {
+  border-color: rgba(61, 220, 151, 0.5);
+  color: var(--accent);
+}
+
+.ghost:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 12px var(--mono);
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+#example a {
+  color: var(--cyan);
+}
+
+/* ---------- result ---------- */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.result[hidden] {
+  display: none;
+}
+
+.app-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.app-card img {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  flex: none;
+  background: var(--surface);
+}
+
+.app-card div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.app-card strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.app-card span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.app-card a {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.controls select {
+  max-width: 230px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.seg button {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.seg button.is-active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* The big number. */
+/* ---------- panels ---------- */
+.panel {
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.panel h2 {
+  margin: 0;
+  font: 500 12.5px var(--mono);
+  text-transform: lowercase;
+  color: var(--text);
+}
+
+.panel h2::before {
+  content: '# ';
+  color: var(--accent);
+}
+
+.progress {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.progress.is-on {
+  opacity: 1;
+}
+
+.progress div {
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s;
+}
+
+.footnote {
+  max-width: 80ch;
+}
+
+@media (max-width: 760px) {
+  .lookup {
+    flex-direction: column;
+  }
+  .lookup-prompt {
+    top: 12px;
+  }
+  .app-card {
+    flex-wrap: wrap;
+  }
+}

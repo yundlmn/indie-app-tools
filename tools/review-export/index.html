@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Review Export · Indie App Tools</title>
+    <meta name="description" content="Read, filter and download your App Store reviews as CSV, across countries. Free, no sign-up." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://indieapptools.com/review-export/" />
+    <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Indie App Tools" />
+    <meta property="og:title" content="Review Export · Indie App Tools" />
+    <meta property="og:description" content="Read, filter and download your App Store reviews as CSV, across countries. Free, no sign-up." />
+    <meta property="og:url" content="https://indieapptools.com/review-export/" />
+    <meta property="og:image" content="https://indieapptools.com/og/review-export.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #0a0b0d;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header"></header>
+    <main class="tool-page">
+      <section class="intro">
+        <h1>review-export</h1>
+        <p>Paste an App Store link to read, filter and download the app’s reviews, from one country or many.</p>
+        <form class="lookup" id="lookup">
+          <span class="lookup-prompt" aria-hidden="true">$</span>
+          <input id="app-input" type="text" inputmode="url" placeholder="https://apps.apple.com/…/id123456789" autocomplete="off" spellcheck="false" aria-label="App Store link or app ID" />
+          <button class="primary" type="submit" id="lookup-btn">Get reviews</button>
+        </form>
+        <p class="hint" id="example"></p>
+        <p class="hint is-error" id="error" hidden></p>
+      </section>
+
+      <section class="result" id="result" hidden>
+        <div class="app-card" id="app-card"></div>
+
+        <div class="controls">
+          <label>Add a store <select id="country"></select></label>
+          <button class="ghost" id="add-major" type="button">+ 30 major stores</button>
+          <button class="link" id="add-all" type="button">+ all ~150 stores</button>
+        </div>
+        <div class="progress" id="progress"><div></div></div>
+        <p class="hint" id="fetch-status"></p>
+
+        <div class="columns">
+          <aside class="panel summary">
+            <div class="panel-head"><h2>summary</h2></div>
+            <div class="avg" id="avg"></div>
+            <div class="bars" id="bars"></div>
+            <p class="hint" id="summary-note"></p>
+          </aside>
+
+          <section class="panel">
+            <div class="filters">
+              <input id="search" type="search" placeholder="Search reviews…" aria-label="Search reviews" />
+              <select id="f-country" aria-label="Country"></select>
+              <select id="f-version" aria-label="App version"></select>
+              <select id="sort" aria-label="Sort">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="lowest">Lowest rating</option>
+                <option value="highest">Highest rating</option>
+                <option value="helpful">Most helpful</option>
+              </select>
+            </div>
+            <div class="list-head">
+              <span class="hint" id="count"></span>
+              <span class="exports">
+                <button class="ghost" id="csv" type="button">Download CSV</button>
+                <button class="link" id="json" type="button">JSON</button>
+              </span>
+            </div>
+            <ol class="reviews" id="reviews"></ol>
+            <button class="ghost more" id="more" type="button" hidden>Show more</button>
+          </section>
+        </div>
+        <p class="hint footnote">Apple shares each country’s 500 most recent written reviews; older ones, and star ratings without text, aren’t available outside App Store Connect.</p>
+      </section>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

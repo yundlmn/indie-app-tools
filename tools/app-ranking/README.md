@@ -1,0 +1,40 @@
+# App Ranking
+
+Paste an App Store link and see where the app ranks in its category: the
+store's Top Free or Top Paid chart (whichever matches the app) and Top
+Grossing, for any App Store country, with the full top 100 around it.
+
+- **Other countries:** scans the same category in 30 major stores (about 8 MB,
+  ten seconds) or all ~150 (about 40 MB, a minute) and lists every store the
+  app charts in.
+- **Change since last check:** each check is remembered in the browser, so the
+  next visit shows how the rank moved ("▲ Up 3 since 28 Nov").
+- **Sharing:** for a ranked app, a 1080×1080 image for socials (download, the
+  system share sheet where supported, or copy a text line with a link). A top-10
+  rank gets a little confetti.
+- **Links:** the page URL (`?id=…&country=…&genre=…&chart=…`) opens that exact
+  chart, so results can be bookmarked or shared.
+
+## Data
+
+Everything is fetched straight from the browser from Apple's public endpoints,
+which allow cross-origin requests, so no server is involved:
+
+- `itunes.apple.com/lookup?id=…`: the app's name, icon, categories and price
+- `itunes.apple.com/<country>/rss/<chart>/limit=100/genre=<id>/json`: a chart
+
+Apple publishes the top **100** of each chart. The App Store app shows 200, but
+places 101–200 come from a private API and aren't available here.
+
+## Countries
+
+Russia, Belarus and Iran are deliberately excluded: they're never listed,
+scanned or opened, and links to those stores open the US store instead. The
+list in `tools/shared/appstore/countries.js` is an allow-list; keep them out of it.
+
+## Files
+
+- `../shared/appstore/apple.js`: lookup, charts, link parsing, a small request pool (shared with other tools)
+- `../shared/appstore/countries.js`: App Store countries, names and flags (shared)
+- `src/share.js`: the share image and confetti
+- `src/main.js`: the page

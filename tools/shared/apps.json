@@ -1,0 +1,22 @@
+{
+  "developer": {
+    "name": "Yulii Nudelman",
+    "url": "https://apps.apple.com/developer/id1886838725"
+  },
+  "apps": [
+    {
+      "id": "6760923007",
+      "name": "Oleksa",
+      "tagline": "Shopping Price Tracker",
+      "url": "https://apps.apple.com/app/id6760923007",
+      "icon": "/apps/6760923007.png"
+    },
+    {
+      "id": "6770952176",
+      "name": "STATOK",
+      "tagline": "AI Money Manager",
+      "url": "https://apps.apple.com/app/id6770952176",
+      "icon": "/apps/6770952176.png"
+    }
+  ]
+}

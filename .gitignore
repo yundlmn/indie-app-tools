@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+.wrangler
+debug-probe.html
+debug-probe2.html
+
+# app-reveal: local test files
+public/app-reveal/debug
+
+# app-reveal: phone models you add (e.g. Sketchfab Standard license: usable in
+# videos, not redistributable). Only the bundled CC-BY model is committed.
+public/app-reveal/models/*.glb
+!public/app-reveal/models/builtin-18-pro-max.glb

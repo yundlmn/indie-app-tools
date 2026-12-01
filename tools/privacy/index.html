@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy · Indie App Tools</title>
+    <meta name="description" content="What Indie App Tools does with your data: no accounts, no cookies, no tracking. Your files never leave your device." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://indieapptools.com/privacy/" />
+    <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Indie App Tools" />
+    <meta property="og:title" content="Privacy · Indie App Tools" />
+    <meta property="og:description" content="What Indie App Tools does with your data: no accounts, no cookies, no tracking. Your files never leave your device." />
+    <meta property="og:url" content="https://indieapptools.com/privacy/" />
+    <meta property="og:image" content="https://indieapptools.com/og/home.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #0a0b0d;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header"></header>
+    <main class="home prose">
+      <h1>privacy</h1>
+      <p class="lede">Short version: no accounts, no cookies, no ads, no tracking. Your files never leave your device.</p>
+
+      <h2>Your files stay on your device</h2>
+      <p>
+        App Reveal reads your screen recordings, images and 3D models in your browser and renders the video there.
+        Nothing is uploaded to us or anyone else.
+      </p>
+
+      <h2>App Store data comes straight from Apple</h2>
+      <p>
+        App Ranking, Review Export and ASO Keywords ask Apple’s public App Store services for charts, reviews and
+        search results directly from your browser. Apple receives those requests like any visit to the App Store
+        website, under <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple’s privacy policy</a>.
+        We never see what you look up.
+      </p>
+
+      <h2>What’s saved, and where</h2>
+      <p>
+        To show how rankings and keywords move between visits, and to remember App Reveal’s motion settings, the tools
+        save small notes in your browser’s local storage. They stay on your device; clearing your browser’s site data
+        removes them.
+      </p>
+
+      <h2>No cookies or tracking</h2>
+      <p>
+        There are no cookies, analytics trackers, ad networks or third-party scripts. The site is hosted on Cloudflare,
+        which, like any host, briefly processes connection data (such as IP addresses) to deliver pages and stop abuse.
+      </p>
+
+      <h2>Open source</h2>
+      <p>
+        Everything above can be checked in the <a id="repo" target="_blank" rel="noopener">source code</a>, and you
+        can run the tools on your own machine instead.
+      </p>
+
+      <h2>Questions</h2>
+      <p>Open an issue in the repository on GitHub.</p>
+
+      <p class="updated">Last updated: <span id="updated">December 2026</span></p>
+    </main>
+    <script type="module" src="./privacy.js"></script>
+  </body>
+</html>

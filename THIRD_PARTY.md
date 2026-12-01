@@ -1,0 +1,15 @@
+# Third-party assets
+
+The code in this repository is MIT licensed (see `LICENSE`). These bundled
+assets are not; they keep their own licenses.
+
+| File | Work | Author | License |
+|---|---|---|---|
+| `public/app-reveal/models/builtin-18-pro-max.glb` | [iPhone 18 Pro Max](https://sketchfab.com/3d-models/iphone-18-pro-max-00c7189b1cb84cc79dc4d919400f3f03) (modified: wallpaper removed, normal map downsized) | Ranguel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+Videos made with App Reveal's built-in phone should credit the model's author
+where they're published, for example: "iPhone 18 Pro Max model by Ranguel,
+CC BY 4.0".
+
+Phone models you add yourself in `public/app-reveal/models/` are kept out of
+git by `.gitignore`; check their licenses before sharing them.
