@@ -7,7 +7,7 @@ import { rateLimit } from '../../server/rate-limit.js';
 import { EVENTS, openStore } from '../../server/stats-store.js';
 
 const ONLINE_WINDOW = 150_000; // a tab counts as online for 2.5 min after a ping (they ping every 60 s)
-const MAX_PER_EVENT = { video: 1, icon: 1, screenshots: 1, ranking: 1, reviews: 1, keywords: 30 };
+const MAX_PER_EVENT = { video: 1, icon: 1, screenshots: 1, carousels: 1, niches: 1, ranking: 1, reviews: 1, keywords: 30 };
 
 const limited = rateLimit(30);
 

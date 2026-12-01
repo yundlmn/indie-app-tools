@@ -47,16 +47,16 @@ export const TOOLS = [
     status: 'live',
   },
   {
-    id: 'niche-research',
-    name: 'Niche Research',
-    desc: 'Size up an App Store niche: who leads it, how big and fresh they are, and where there’s room.',
-    status: 'soon',
-  },
-  {
     id: 'carousel-maker',
     name: 'Carousel Maker',
-    desc: 'Instagram, LinkedIn and Threads carousels and stories for your app, from templates.',
-    status: 'soon',
+    desc: 'Instagram, LinkedIn and Threads carousels for your app: text slides, screenshots in device frames, stickers. PNGs or a PDF.',
+    status: 'live',
+  },
+  {
+    id: 'niche-research',
+    name: 'Niche Research',
+    desc: 'Size up an App Store or Google Play niche before you build: who leads it, how big and fresh they are, and how much room there is.',
+    status: 'live',
   },
 ];
 

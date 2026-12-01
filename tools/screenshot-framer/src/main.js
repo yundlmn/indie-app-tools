@@ -3,14 +3,15 @@ import '../../shared/site.js';
 import { trackEvent } from '../../shared/stats.js';
 import { opaquePng, text, zip } from '../../shared/files.js';
 import { DEVICES } from './devices.js';
-import { DEFAULT_POSE, newId, newProject, newSlide, PRESETS } from './presets.js';
+import { CAROUSEL, FORMATS, MAX_SLIDES } from './mode.js';
+import { pdf } from '../../shared/pdf.js';
+import { DEFAULT_POSE, newCarousel, newId, newProject, newSlide, PRESETS } from './presets.js';
 import { FONTS, renderSlide } from './render.js';
 import { EMOJIS, stickerAt, SYMBOLS } from './stickers.js';
 import { store } from './store.js';
 import './style.css';
 
 const $ = (s) => document.querySelector(s);
-const MAX_SLIDES = 10;
 const THUMB_W = 520; // slide previews render at this width (shown at half)
 
 // ---------- state ----------
@@ -120,8 +121,11 @@ function ensure3d() {
 const uses3d = () => project().mode === '3d' && project().device === 'iphone';
 
 // ---------- the slides ----------
+// The size slides are shown and exported at: the carousel format, or the
+// device's first (required) store size.
+const slideSize = () => (CAROUSEL ? FORMATS[project().format] ?? FORMATS.post : DEVICES[project().device].sizes[0]);
 const previewSize = () => {
-  const s = DEVICES[project().device].sizes[0];
+  const s = slideSize();
   return { w: THUMB_W, h: Math.round((THUMB_W * s.h) / s.w) };
 };
 
@@ -140,7 +144,7 @@ function draw() {
     el.querySelector('.num').textContent = i + 1;
     const c = el.querySelector('canvas');
     if (c.width !== w || c.height !== h) Object.assign(c, { width: w, height: h });
-    renderSlide(c, p, s, { images, index: i, phone3d: uses3d() ? phone3d : null, highlight: i === state.selected ? state.sticker : null });
+    renderSlide(c, p, s, { images, index: i, count: p.slides.length, phone3d: uses3d() ? phone3d : null, highlight: i === state.selected ? state.sticker : null });
   });
   strip.lastElementChild.hidden = p.slides.length >= MAX_SLIDES;
 }
@@ -331,7 +335,8 @@ async function addFiles(files) {
   let added = 0;
   let first = null;
   for (const file of list) {
-    let target = p.slides.findIndex((s) => !s.image);
+    // The first empty slide that shows a device (big-text slides don't).
+    let target = p.slides.findIndex((s) => !s.image && (s.layout ?? p.layout) !== 'text');
     if (target < 0) {
       if (p.slides.length >= MAX_SLIDES) break;
       p.slides.push(nextSlide());
@@ -345,7 +350,7 @@ async function addFiles(files) {
       setStatus(t('sf.badImage', { name: file.name }));
     }
   }
-  if (list.length > added && p.slides.length >= MAX_SLIDES) setStatus(t('sf.tooMany', { n: MAX_SLIDES }));
+  if (list.length > added && p.slides.length >= MAX_SLIDES) setStatus(t(CAROUSEL ? 'cm.tooMany' : 'sf.tooMany', { n: MAX_SLIDES }));
   if (first !== null) select(first);
 }
 
@@ -485,6 +490,12 @@ function syncControls() {
     }),
   );
 
+  if (CAROUSEL) {
+    $('#format').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.format === p.format));
+    $('#numbers').checked = !!p.numbers;
+    if (document.activeElement !== $('#handle')) $('#handle').value = p.handle ?? '';
+    return;
+  }
   $('#sizes').replaceChildren(
     ...DEVICES[p.device].sizes.map((size) => {
       const label = document.createElement('label');
@@ -570,7 +581,7 @@ for (const target of [$('#drop'), $('#stage')]) {
 
 $('#reset').addEventListener('click', () => {
   if (!confirm(t('sf.resetConfirm'))) return;
-  state.project = newProject(t);
+  state.project = CAROUSEL ? newCarousel(t) : newProject(t);
   state.selected = 0;
   setStatus('');
   changed({ controls: true });
@@ -584,12 +595,13 @@ async function renderFull(size, s, i) {
   const c = document.createElement('canvas');
   c.width = size.w;
   c.height = size.h;
-  renderSlide(c, project(), s, { images, index: i, phone3d: uses3d() ? state.phone3d : null });
+  renderSlide(c, project(), s, { images, index: i, count: project().slides.length, phone3d: uses3d() ? state.phone3d : null });
   return c;
 }
 
 $('#export-zip').addEventListener('click', async (e) => {
   const p = project();
+  if (CAROUSEL) return exportCarousel(e.currentTarget, 'zip');
   const sizes = DEVICES[p.device].sizes.filter((s) => p.exports[s.id] !== false);
   if (!sizes.length) return setStatus(t('sf.pickSize'));
   const btn = e.currentTarget;
@@ -615,8 +627,51 @@ $('#export-zip').addEventListener('click', async (e) => {
   }
 });
 
+// Carousels: numbered PNGs in a zip, or one PDF (LinkedIn posts carousels as documents).
+async function exportCarousel(btn, kind) {
+  const p = project();
+  const size = slideSize();
+  btn.disabled = true;
+  try {
+    const out = [];
+    for (const [i, s] of p.slides.entries()) {
+      setStatus(t('sf.exporting', { done: i, total: p.slides.length }));
+      const c = await renderFull(size, s, i);
+      if (kind === 'pdf') {
+        const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+        out.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: size.w, h: size.h });
+      } else out.push([fileName(i), await opaquePng(c)]);
+    }
+    download(kind === 'pdf' ? pdf(out) : zip(out), `carousel-${size.id}.${kind}`);
+    setStatus(t('sf.exported', { n: p.slides.length }));
+    trackEvent('carousels');
+  } catch (err) {
+    setStatus(t('sf.exportFailed', { error: err.message }));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+if (CAROUSEL) {
+  $('#export-pdf').addEventListener('click', (e) => exportCarousel(e.currentTarget, 'pdf'));
+  $('#format').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    project().format = b.dataset.format;
+    changed({ controls: true });
+  });
+  $('#numbers').addEventListener('change', (e) => {
+    project().numbers = e.target.checked;
+    changed();
+  });
+  $('#handle').addEventListener('input', (e) => {
+    project().handle = e.target.value.slice(0, 40);
+    changed();
+  });
+}
+
 $('#export-one').addEventListener('click', async () => {
-  const size = DEVICES[project().device].sizes[0];
+  const size = slideSize();
   const c = await renderFull(size, slide(), state.selected);
   download(new Blob([await opaquePng(c)], { type: 'image/png' }), `${size.id}-${fileName(state.selected)}`);
 });
@@ -641,7 +696,7 @@ PNG without transparency, as App Store Connect requires. Upload them in order
 $('#strip').append(addTile());
 renderStickerGrid();
 const saved = await store.loadProject();
-state.project = saved?.version === 1 && saved.slides?.length ? saved : newProject(t);
+state.project = saved?.version === 1 && saved.slides?.length ? saved : CAROUSEL ? newCarousel(t) : newProject(t);
 await Promise.all(imagesInUse(project()).map(loadImage));
 if (uses3d()) ensure3d();
 changed({ persist: false, controls: true });

@@ -2,7 +2,10 @@
 // screenshots themselves, so a reload brings everything back. Nothing leaves
 // the device. If storage isn't available, the tool still works, unsaved.
 
-const DB = 'screenshot-framer';
+import { CAROUSEL } from './mode.js';
+
+// Each tool keeps its own project.
+const DB = CAROUSEL ? 'carousel-maker' : 'screenshot-framer';
 let opening = null;
 
 function open() {

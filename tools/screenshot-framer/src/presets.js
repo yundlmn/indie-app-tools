@@ -39,8 +39,12 @@ export const PRESETS = [
   },
 ];
 
-// Example captions for new slides, from the locale files (sf.sample.0–4.*).
+import { CAROUSEL } from './mode.js';
+
+// Example captions for new slides, from the locale files (sf.sample.0–4.*,
+// or cm.sample.0–4.* for carousels).
 export const SAMPLES = 5;
+const SAMPLE_KEY = CAROUSEL ? 'cm.sample' : 'sf.sample';
 
 let n = 0;
 export const newId = () => `${Date.now().toString(36)}${(n++).toString(36)}`;
@@ -48,7 +52,7 @@ export const newId = () => `${Date.now().toString(36)}${(n++).toString(36)}`;
 // t: the page's translate function.
 export function newSlide(t, i = 0) {
   const k = i % SAMPLES;
-  return { id: newId(), title: t(`sf.sample.${k}.title`), sub: t(`sf.sample.${k}.sub`), image: null };
+  return { id: newId(), title: t(`${SAMPLE_KEY}.${k}.title`), sub: t(`${SAMPLE_KEY}.${k}.sub`), image: null };
 }
 
 // Where the device sits by default (size as a share of the width, degrees).
@@ -69,5 +73,16 @@ export function newProject(t) {
     preset: p.id,
     exports: { 'iphone-6.9': true, 'iphone-6.5': true, 'ipad-13': true, 'play-phone': true },
     slides: [0, 1, 2].map((i) => newSlide(t, i)),
+    // Carousels: format, numbered slides and a handle on every slide; the
+    // first slide is a big-text cover.
+    ...(CAROUSEL && { format: 'post', numbers: true, handle: '', scale: 0.7 }),
   };
+}
+
+export function newCarousel(t) {
+  const p = newProject(t);
+  p.slides = [0, 1, 2, 3].map((i) => newSlide(t, i));
+  p.slides[0].layout = 'text';
+  p.slides[3].layout = 'text';
+  return p;
 }

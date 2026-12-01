@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Niche Research · Indie App Tools</title>
+    <meta name="description" content="Size up an App Store or Google Play niche before you build: who leads it, how many ratings they have, how fresh and well-rated they are, and an opportunity score. Free, no sign-up." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <meta name="author" content="Julius Nudelman" />
+    <link rel="canonical" href="https://indieapptools.com/niche-research/" />
+    <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Indie App Tools" />
+    <meta property="og:title" content="Niche Research · Indie App Tools" />
+    <meta property="og:description" content="Size up an App Store or Google Play niche before you build: who leads it, how many ratings they have, how fresh and well-rated they are, and an opportunity score. Free, no sign-up." />
+    <meta property="og:url" content="https://indieapptools.com/niche-research/" />
+    <meta property="og:image" content="https://indieapptools.com/og/niche-research.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image:alt" content="Niche Research · Indie App Tools" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:image" content="https://indieapptools.com/og/niche-research.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Niche Research",
+  "url": "https://indieapptools.com/niche-research/",
+  "description": "Size up an App Store or Google Play niche: the leading apps, their ratings, freshness and quality, and an opportunity score.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires a modern browser",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Julius Nudelman",
+    "url": "https://indieapptools.com/about/"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Indie App Tools",
+    "url": "https://indieapptools.com/"
+  }
+}
+    </script>
+    <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #0a0b0d;
+      }
+      html.i18n-pending body {
+        visibility: hidden;
+      }
+    </style>
+    <script>
+      // Not English? Stay hidden until shared/i18n.js has translated the page
+      // (mirrors its language choice), so no English text flashes first.
+      (function () {
+        var codes = ['uk', 'de', 'es', 'it', 'fr', 'ro', 'pl', 'cs', 'tr'], l;
+        try {
+          l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('iat:lang');
+        } catch (e) {}
+        if (!l) {
+          var prefs = navigator.languages || [navigator.language];
+          for (var i = 0; i < prefs.length && !l; i++) {
+            var base = String(prefs[i]).toLowerCase().split('-')[0];
+            if (base === 'en' || codes.indexOf(base) >= 0) l = base;
+          }
+        }
+        if (codes.indexOf(l) < 0) return;
+        var html = document.documentElement;
+        html.classList.add('i18n-pending');
+        setTimeout(function () {
+          html.classList.remove('i18n-pending');
+        }, 3000);
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header"></header>
+    <main class="tool-page">
+      <section class="intro">
+        <h1>niche-research</h1>
+        <p data-i18n="nr.intro">Type what your app would do, like “habit tracker”, and see who leads that niche, how big and fresh they are, and how much room there is.</p>
+        <div class="seg platform" id="platform">
+          <button type="button" data-platform="apple">App Store</button>
+          <button type="button" data-platform="play">Google Play</button>
+        </div>
+        <form class="lookup" id="lookup">
+          <span class="lookup-prompt" aria-hidden="true">$</span>
+          <input id="term" type="text" placeholder="habit tracker" autocomplete="off" spellcheck="false" maxlength="80" aria-label="Search term" data-i18n-attr="aria-label:nr.termLabel" />
+          <select id="country" aria-label="Store" data-i18n-attr="aria-label:common.store"></select>
+          <button class="primary" type="submit" id="go" data-i18n="nr.go">Analyze</button>
+        </form>
+        <p class="hint" id="examples"></p>
+        <p class="hint is-error" id="error" hidden></p>
+      </section>
+
+      <section class="result" id="result" hidden>
+        <div class="verdict" id="verdict">
+          <div class="score"><strong id="score"></strong><span>/100</span></div>
+          <div>
+            <h2 id="verdict-title"></h2>
+            <p class="hint" id="verdict-sub"></p>
+          </div>
+        </div>
+        <div class="signals" id="signals"></div>
+        <ul class="insights" id="insights"></ul>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 id="table-title">top apps</h2>
+            <button class="link" id="csv" type="button">CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table class="apps-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th data-i18n="nr.th.app">App</th>
+                  <th class="num" data-i18n="nr.th.rating">Rating</th>
+                  <th class="num" data-i18n="nr.th.ratings">Ratings</th>
+                  <th class="num hide-sm" data-i18n="nr.th.released">Released</th>
+                  <th class="num hide-sm" data-i18n="nr.th.updated">Updated</th>
+                  <th class="num hide-sm" data-i18n="nr.th.price">Price</th>
+                </tr>
+              </thead>
+              <tbody id="apps"></tbody>
+            </table>
+          </div>
+        </section>
+        <p class="hint footnote" id="footnote"></p>
+      </section>
+
+      <section class="panel compare" id="compare" hidden>
+        <div class="panel-head">
+          <h2 data-i18n="nr.compare">your niches</h2>
+          <button class="link" id="clear" type="button" data-i18n="nr.clear">Clear</button>
+        </div>
+        <table class="apps-table">
+          <thead>
+            <tr>
+              <th data-i18n="nr.th.niche">Niche</th>
+              <th class="num" data-i18n="nr.th.score">Score</th>
+              <th class="num hide-sm" data-i18n="nr.th.median">Top-10 median ratings</th>
+              <th class="num hide-sm" data-i18n="nr.th.checked">Checked</th>
+            </tr>
+          </thead>
+          <tbody id="history"></tbody>
+        </table>
+      </section>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

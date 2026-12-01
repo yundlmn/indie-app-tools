@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carousel Maker · Indie App Tools</title>
+    <meta name="description" content="Make Instagram, LinkedIn and Threads carousels for your app: big-text slides, screenshots in device frames, stickers, slide numbers. Export PNGs or a PDF for LinkedIn. Free, no sign-up." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <meta name="author" content="Julius Nudelman" />
+    <link rel="canonical" href="https://indieapptools.com/carousel-maker/" />
+    <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Indie App Tools" />
+    <meta property="og:title" content="Carousel Maker · Indie App Tools" />
+    <meta property="og:description" content="Make Instagram, LinkedIn and Threads carousels for your app: big-text slides, screenshots in device frames, stickers, slide numbers. Export PNGs or a PDF for LinkedIn. Free, no sign-up." />
+    <meta property="og:url" content="https://indieapptools.com/carousel-maker/" />
+    <meta property="og:image" content="https://indieapptools.com/og/carousel-maker.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image:alt" content="Carousel Maker · Indie App Tools" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:image" content="https://indieapptools.com/og/carousel-maker.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Carousel Maker",
+  "url": "https://indieapptools.com/carousel-maker/",
+  "description": "Make social media carousels for an app: text slides, screenshots in device frames, stickers and slide numbers, exported as PNGs or a PDF.",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires a modern browser",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Julius Nudelman",
+    "url": "https://indieapptools.com/about/"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Indie App Tools",
+    "url": "https://indieapptools.com/"
+  }
+}
+    </script>
+    <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #0a0b0d;
+      }
+      html.i18n-pending body {
+        visibility: hidden;
+      }
+    </style>
+    <script>
+      // Not English? Stay hidden until shared/i18n.js has translated the page
+      // (mirrors its language choice), so no English text flashes first.
+      (function () {
+        var codes = ['uk', 'de', 'es', 'it', 'fr', 'ro', 'pl', 'cs', 'tr'], l;
+        try {
+          l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('iat:lang');
+        } catch (e) {}
+        if (!l) {
+          var prefs = navigator.languages || [navigator.language];
+          for (var i = 0; i < prefs.length && !l; i++) {
+            var base = String(prefs[i]).toLowerCase().split('-')[0];
+            if (base === 'en' || codes.indexOf(base) >= 0) l = base;
+          }
+        }
+        if (codes.indexOf(l) < 0) return;
+        var html = document.documentElement;
+        html.classList.add('i18n-pending');
+        setTimeout(function () {
+          html.classList.remove('i18n-pending');
+        }, 3000);
+      })();
+    </script>
+  </head>
+  <body data-mode="carousel">
+    <header class="site-header"></header>
+    <div class="app">
+      <aside class="panel">
+        <header class="brand">
+          <h1>carousel-maker</h1>
+          <p data-i18n="cm.tagline">Carousels for Instagram, LinkedIn and Threads, as PNGs or a PDF.</p>
+        </header>
+
+        <section>
+          <div class="section-head">
+            <h2 data-i18n="sf.screenshots">Screenshots</h2>
+            <button class="link" id="reset" type="button" data-i18n="sf.reset">Start over</button>
+          </div>
+          <label class="drop" id="drop">
+            <input type="file" id="add-files" accept="image/png,image/jpeg,image/webp,image/heic" multiple hidden />
+            <strong data-i18n="sf.add">+ Add screenshots</strong>
+            <span data-i18n="cm.addHint">Drop screenshots here, one per slide (up to 20). They never leave your device.</span>
+          </label>
+        </section>
+
+        <section id="slide-editor">
+          <div class="section-head">
+            <h2 id="slide-title">Slide 1</h2>
+            <div class="slide-actions">
+              <button class="icon-btn" id="slide-left" type="button" title="Move left" data-i18n-attr="title:sf.moveLeft">←</button>
+              <button class="icon-btn" id="slide-right" type="button" title="Move right" data-i18n-attr="title:sf.moveRight">→</button>
+              <button class="icon-btn" id="slide-delete" type="button" title="Delete slide" data-i18n-attr="title:sf.delete">✕</button>
+            </div>
+          </div>
+          <label class="field"><span data-i18n="sf.headline">Headline</span><textarea id="slide-headline" rows="2"></textarea></label>
+          <label class="field"><span data-i18n="sf.subline">Subtitle</span><input type="text" id="slide-sub" /></label>
+          <p class="hint" data-i18n="sf.accentHint">Wrap words in *asterisks* to highlight them.</p>
+          <label class="ghost file-button"><input type="file" id="slide-file" accept="image/png,image/jpeg,image/webp,image/heic" hidden /><span data-i18n="sf.replace">Replace screenshot</span></label>
+        </section>
+
+        <section id="stickers">
+          <h2 data-i18n="sf.stickers">Stickers</h2>
+          <div class="seg seg-small" id="sticker-tab">
+            <button data-tab="emoji">Emoji</button>
+            <button data-tab="symbol" data-i18n="sf.sticker.icons">Icons</button>
+          </div>
+          <div class="sticker-grid" id="sticker-grid"></div>
+          <p class="hint" data-i18n="sf.stickerHint">Click one to add it to this slide, then drag it on the slide.</p>
+          <div class="sticker-editor" id="sticker-editor" hidden>
+            <div class="sticker-chips" id="sticker-chips"></div>
+            <div class="sliders">
+              <label class="slider"><span data-i18n="sf.deviceSize">Size</span><input type="range" id="sticker-size" min="0.04" max="0.45" step="0.01" /><output></output></label>
+              <label class="slider"><span data-i18n="sf.sticker.rotate">Rotate</span><input type="range" id="sticker-rotate" min="-45" max="45" step="1" /><output></output></label>
+            </div>
+            <div class="pose-note">
+              <label class="swatch-input" id="sticker-color-row"><span data-i18n="sf.sticker.color">Colour</span><input type="color" id="sticker-color" /></label>
+              <button class="link" id="sticker-delete" type="button" data-i18n="sf.sticker.delete">Remove sticker</button>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 data-i18n="sf.style">Style</h2>
+          <div class="presets" id="presets"></div>
+          <h3 data-i18n="sf.background">Background</h3>
+          <div class="seg" id="bg-type">
+            <button data-type="solid" data-i18n="sf.bg.solid">Solid</button>
+            <button data-type="linear" data-i18n="sf.bg.linear">Gradient</button>
+            <button data-type="image" data-i18n="sf.bg.image">Image</button>
+          </div>
+          <div class="colors" id="bg-colors">
+            <input type="color" id="bg-a" />
+            <input type="color" id="bg-b" />
+            <label class="ghost bg-file" id="bg-file-row"><input type="file" id="bg-file" accept="image/png,image/jpeg,image/webp" hidden /><span data-i18n="sf.bg.choose">Choose image</span></label>
+          </div>
+          <label class="slider" id="bg-angle-row"><span data-i18n="sf.angle">Angle</span><input type="range" id="bg-angle" min="0" max="360" step="5" /><output></output></label>
+
+          <h3 data-i18n="sf.text">Text</h3>
+          <div class="seg" id="font">
+            <button data-font="sans">Sans</button>
+            <button data-font="rounded" class="font-rounded">Rounded</button>
+            <button data-font="serif" class="font-serif">Serif</button>
+            <button data-font="mono" class="font-mono">Mono</button>
+          </div>
+          <div class="fill-row">
+            <div class="seg seg-small" id="align">
+              <button data-align="center" data-i18n="sf.align.center">Centre</button>
+              <button data-align="left" data-i18n="sf.align.left">Left</button>
+            </div>
+            <div class="colors">
+              <input type="color" id="text-color" title="Headline" data-i18n-attr="title:sf.headline" />
+              <input type="color" id="sub-color" title="Subtitle" data-i18n-attr="title:sf.subline" />
+              <input type="color" id="accent-color" title="Highlight" data-i18n-attr="title:sf.highlight" />
+            </div>
+          </div>
+          <div class="sliders">
+            <label class="slider"><span data-i18n="sf.textSize">Size</span><input type="range" id="text-size" min="0.6" max="1.5" step="0.05" /><output></output></label>
+            <label class="slider"><span data-i18n="sf.weight">Weight</span><input type="range" id="text-weight" min="400" max="900" step="100" /><output></output></label>
+          </div>
+          <div class="pose-note">
+            <p class="hint" data-i18n="sf.styleHint">The style is set per slide.</p>
+            <button class="link" id="style-all" type="button" data-i18n="sf.poseAll">Apply to all slides</button>
+          </div>
+        </section>
+
+        <section>
+          <h2 data-i18n="sf.device">Device</h2>
+          <div class="seg" id="device">
+            <button data-device="iphone">iPhone</button>
+            <button data-device="ipad">iPad</button>
+            <button data-device="android">Android</button>
+          </div>
+          <div class="fill-row">
+            <div class="seg seg-small" id="mode">
+              <button data-mode="flat" data-i18n="sf.mode.flat">Flat</button>
+              <button data-mode="3d">3D</button>
+            </div>
+            <div class="swatches" id="frames"></div>
+          </div>
+          <p class="hint" id="mode-hint" hidden></p>
+          <div class="seg" id="slide-layout">
+            <button data-layout="text" data-i18n="cm.layout.text">Big text</button>
+            <button data-layout="top" data-i18n="sf.layout.top">Text on top</button>
+            <button data-layout="bottom" data-i18n="sf.layout.bottom">Text below</button>
+            <button data-layout="device" data-i18n="sf.layout.device">No text</button>
+          </div>
+          <div class="sliders">
+            <label class="slider"><span data-i18n="sf.deviceSize">Size</span><input type="range" id="scale" min="0.5" max="1.05" step="0.01" /><output></output></label>
+            <label class="slider"><span data-i18n="sf.tilt">Tilt</span><input type="range" id="tilt" min="-20" max="20" step="1" /><output></output></label>
+            <label class="slider" id="yaw-row"><span data-i18n="sf.yaw">Turn</span><input type="range" id="yaw" min="-45" max="45" step="1" /><output></output></label>
+            <label class="slider" id="pitch-row"><span data-i18n="sf.pitch">Lean</span><input type="range" id="pitch" min="-25" max="25" step="1" /><output></output></label>
+            <label class="slider"><span data-i18n="sf.shadow">Shadow</span><input type="range" id="shadow" min="0" max="1" step="0.05" /><output></output></label>
+          </div>
+          <div class="pose-note">
+            <p class="hint" data-i18n="sf.poseHint">Layout, size, tilt, turn and lean are set per slide.</p>
+            <span class="note-actions">
+              <button class="link" id="pose-reset" type="button" data-i18n="sf.poseReset">Reset</button>
+              <button class="link" id="pose-all" type="button" data-i18n="sf.poseAll">Apply to all slides</button>
+            </span>
+          </div>
+        </section>
+
+        <section class="export">
+          <h2 data-i18n="sf.export">Export</h2>
+          <div class="seg" id="format">
+            <button data-format="post" data-i18n="cm.format.post">Post 4:5</button>
+            <button data-format="square" data-i18n="cm.format.square">Square</button>
+            <button data-format="story" data-i18n="cm.format.story">Story 9:16</button>
+          </div>
+          <label class="field"><span data-i18n="cm.handle">Handle on every slide</span><input type="text" id="handle" maxlength="40" placeholder="@yourapp" /></label>
+          <label class="toggle"><input type="checkbox" id="numbers" /><span data-i18n="cm.numbers">Slide numbers (1/6 →)</span></label>
+          <button class="primary" id="export-zip" data-i18n="cm.exportZip">Download PNGs (.zip)</button>
+          <div class="export-two">
+            <button class="ghost" id="export-pdf" data-i18n="cm.exportPdf">PDF for LinkedIn</button>
+            <button class="ghost" id="export-one" data-i18n="sf.exportOne">PNG of this slide</button>
+          </div>
+          <p class="hint" id="status"></p>
+        </section>
+      </aside>
+
+      <main class="stage" id="stage">
+        <div class="strip" id="strip"></div>
+        <p class="hint stage-hint" data-i18n="sf.stageHint">Click a slide to edit it. Drop a screenshot on a slide to replace it.</p>
+      </main>
+    </div>
+    <script type="module" src="../screenshot-framer/src/main.js"></script>
+  </body>
+</html>

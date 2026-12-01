@@ -148,8 +148,9 @@ async function pageReviews(id, country) {
 }
 
 // Apps found by a search term in a country, in result order (up to 200):
-// [{ id, name, developer, icon, rating, ratings }]. Apple asks for gentle use
-// of this endpoint, so refusals (403/429) are retried after a pause.
+// [{ id, name, developer, icon, url, rating, ratings, released, updated,
+//    price, free, genre }]. Apple asks for gentle use of this endpoint, so
+// refusals (403/429) are retried after a pause.
 export const SEARCH_LIMIT = 200;
 export async function searchApps(term, country) {
   const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=software&country=${country}&limit=${SEARCH_LIMIT}`;
@@ -161,8 +162,14 @@ export async function searchApps(term, country) {
         name: r.trackName,
         developer: r.sellerName ?? r.artistName,
         icon: r.artworkUrl100 ?? r.artworkUrl60,
+        url: r.trackViewUrl,
         rating: r.averageUserRating ?? null,
         ratings: r.userRatingCount ?? 0,
+        released: r.releaseDate ?? null,
+        updated: r.currentVersionReleaseDate ?? null,
+        price: r.formattedPrice ?? '',
+        free: !r.price,
+        genre: r.primaryGenreName ?? '',
       }));
     } catch (err) {
       if (![403, 429].includes(err.status) || attempt >= 3) throw err;

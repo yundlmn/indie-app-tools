@@ -632,3 +632,10 @@ textarea:focus {
 .slide.is-selected canvas {
   touch-action: none;
 }
+
+/* Carousel Maker */
+.export-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}

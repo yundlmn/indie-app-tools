@@ -16,7 +16,8 @@ export const FONTS = {
   mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
 };
 
-export const LAYOUTS = ['top', 'bottom', 'device'];
+// 'text' (carousels): big text in the middle, no device.
+export const LAYOUTS = ['top', 'bottom', 'device', 'text'];
 
 const placeholders = new Map();
 function placeholderFor(device, n) {
@@ -61,11 +62,11 @@ function wrap(ctx, text, maxWidth) {
 
 // Measures (and with draw = true, draws) the title and subtitle from `top`.
 // Returns the height used.
-function caption(ctx, slide, t, W, top, draw) {
+function caption(ctx, slide, t, W, top, draw, k = 1) {
   const margin = W * 0.08;
   const maxWidth = W - 2 * margin;
-  const titlePx = W * 0.082 * t.size;
-  const subPx = W * 0.044 * t.size;
+  const titlePx = W * 0.082 * t.size * k;
+  const subPx = W * 0.044 * t.size * k;
   let y = top;
   const block = (text, px, weight, lineHeight, color, accent) => {
     if (!text?.trim()) return false;
@@ -110,10 +111,35 @@ function background(ctx, bg, W, H, bgImage) {
 
 // ---------- the slide ----------
 // opts: { images: Map(id → bitmap), index, phone3d: the 3D renderer or null,
-//         highlight: id of the sticker to outline (editor only) }
+//         highlight: id of the sticker to outline (editor only),
+//         count: number of slides (carousels: for the slide number) }
 export function renderSlide(canvas, project, slide, opts = {}) {
   drawSlide(canvas, project, slide, opts);
-  drawStickers(canvas.getContext('2d'), slide.stickers, canvas.width, canvas.height, opts.highlight);
+  const ctx = canvas.getContext('2d');
+  if (project.format) drawCarouselMarks(ctx, project, slide, opts.index ?? 0, opts.count ?? 1, canvas.width, canvas.height);
+  drawStickers(ctx, slide.stickers, canvas.width, canvas.height, opts.highlight);
+}
+
+// Carousels: the handle bottom left, "2/6 →" bottom right (no arrow on the last).
+function drawCarouselMarks(ctx, project, slide, index, count, W, H) {
+  const t = slide.text ?? project.text;
+  const px = W * 0.032;
+  const y = H - W * 0.06;
+  ctx.save();
+  ctx.font = `600 ${px}px ${FONTS.mono}`;
+  ctx.fillStyle = t.subColor ?? t.color;
+  ctx.globalAlpha = 0.85;
+  ctx.textBaseline = 'alphabetic';
+  const handle = project.handle?.trim();
+  if (handle) {
+    ctx.textAlign = 'left';
+    ctx.fillText(handle, W * 0.07, y);
+  }
+  if (project.numbers && count > 1) {
+    ctx.textAlign = 'right';
+    ctx.fillText(`${index + 1}/${count}${index < count - 1 ? '  →' : ''}`, W * 0.93, y);
+  }
+  ctx.restore();
 }
 
 function drawSlide(canvas, project, slide, opts) {
@@ -126,6 +152,14 @@ function drawSlide(canvas, project, slide, opts) {
   const t = slide.text ?? project.text;
   const bg = slide.bg ?? project.bg;
   background(ctx, bg, W, H, opts.images?.get(bg.image));
+
+  // Big-text slide: the caption, larger, in the middle; no device.
+  if (layout === 'text') {
+    const k = 1.45;
+    const h = caption(ctx, slide, t, W, 0, false, k);
+    caption(ctx, slide, t, W, (H - h) / 2 - H * 0.02, true, k);
+    return;
+  }
 
   // Caption first (measured), so the device can take the space that's left.
   const pad = H * 0.055;
