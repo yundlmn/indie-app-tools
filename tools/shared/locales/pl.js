@@ -524,11 +524,12 @@ export default {
   "rev.viewPlay": "Zobacz w Google Play",
   "rev.playError": "Nie udało się pobrać danych Google Play ({error}). Spróbuj ponownie za chwilę.",
   "rev.playNotFound": "Nie znaleziono aplikacji w Google Play. Sprawdź link lub nazwę pakietu.",
-  "privacy.play": "Google Play nie przyjmuje zapytań z innych stron, więc recenzje Google Play w Review Export przechodzą przez tę stronę: przekazuje tylko aplikację i język, o które pytasz, trzyma odpowiedź Google Play przez kilka minut, aby powtórne zapytania były szybkie, i nie zapisuje nic o Tobie.",
+  "privacy.play": "Google Play nie przyjmuje zapytań z innych stron, więc recenzje Google Play w Review Export przechodzą przez tę stronę, podobnie jak recenzje App Store, dopóki kanał recenzji Apple jest pusty (wtedy są czytane z publicznej strony App Store). Strona przekazuje tylko aplikację i kraj lub język, o które pytasz, krótko przechowuje odpowiedź sklepu, aby powtórne zapytania były szybkie, i nie zapisuje nic o Tobie.",
   "rank.footnotePlay": "Rankingi Google Play pokazują top 200 i są pobierane przez tę stronę (Google Play nie przyjmuje zapytań z innych stron); nic nie jest zapisywane. Alerty pozycji działają na razie tylko dla App Store.",
   "rank.scanHintPlay": "Sprawdź, w których krajach Google Play Twoja aplikacja jest w rankingach tej kategorii.",
   "rank.scanAllPlay": "Skanuj wszystkie ~150 (kilka minut)",
   "rank.card.storePlay": "Google Play · {country}",
   "rank.shareTextPlay": "{app} jest na miejscu #{rank} w {genre} ({chart}) w Google Play {flag} {country}!",
   "aso.footnotePlay": "Pozycje w Google Play pochodzą z jego wyszukiwarki internetowej i są pobierane przez tę stronę (Google Play nie przyjmuje zapytań z innych stron); nic nie jest zapisywane. Pokazuje ona pierwsze 20–30 aplikacji dla frazy, bez liczby ocen, więc nie ma pozycji dalej ani kolumny „Oceny top 10”. Wyniki są zapamiętywane w tej przeglądarce, więc kolejne sprawdzenie pokaże, jak zmieniło się każde słowo kluczowe.",
+  "rev.feedNote": "Kanał recenzji Apple nie zwraca teraz recenzji dla niektórych krajów. Dla nich używane są recenzje ze strony App Store: około 10 na kraj, wybór Apple, a nie najnowsze.",
 };

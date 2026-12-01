@@ -31,15 +31,15 @@ const storeLabel = (code) => (isPlay() ? langName(code) : `${flag(code)} ${count
 // ---------- platform ----------
 function setPlatform(p) {
   state.platform = p;
+  $('#feed-note').hidden = true;
   $('#platform').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.platform === p));
   $('#app-input').placeholder = p === 'play' ? 'https://play.google.com/store/apps/details?id=com.example.app' : 'https://apps.apple.com/…/id123456789';
   $('#add-store-label').textContent = t(p === 'play' ? 'rev.addLanguage' : 'rev.addStore');
   $('#add-major').textContent = t(p === 'play' ? 'rev.addMajorLangs' : 'rev.addMajor');
   $('#add-all').hidden = p === 'play';
   $('#footnote').textContent = t(p === 'play' ? 'rev.footnotePlay' : 'rev.footnote');
-  exampleLine($('#example'), pickExample, p === 'play' ? PLAY_EXAMPLE : undefined);
+  exampleLine($('#example'), pickExample, p === 'play');
 }
-const PLAY_EXAMPLE = { id: 'com.duolingo', name: 'Duolingo', url: 'https://play.google.com/store/apps/details?id=com.duolingo' };
 function pickExample(ex) {
   $('#app-input').value = ex.url;
   if (isPlay()) openApp(ex.id, null);
@@ -169,6 +169,8 @@ async function fetchCountries(codes) {
   $('#fetch-status').textContent =
     t('rev.fetched', { reviews: t('rev.nReviews', { n: state.reviews.length }), stores: t(play ? 'rev.nLanguages' : 'rev.nStores', { n: stores }) }) +
     (failed ? ` · ${t(play ? 'rev.langsFailed' : 'rev.storesFailed', { n: failed })}` : '');
+  // Apple's review feed came back empty, so these came from the App Store pages.
+  $('#feed-note').hidden = !state.reviews.some((r) => r.source === 'page');
   state.shown = PAGE;
   trackEvent('reviews');
   renderFilters();
@@ -276,7 +278,7 @@ function renderSummary() {
       return b;
     }),
   );
-  const full = [...state.fetched].filter(([, n]) => n >= maxPerStore()).map(([c]) => storeName(c));
+  const full = [...state.fetched].filter(([c, n]) => n >= maxPerStore() && !state.reviews.some((r) => r.country === c && r.source === 'page')).map(([c]) => storeName(c));
   $('#summary-note').textContent = full.length
     ? t(isPlay() ? 'rev.limitNotePlay' : 'rev.limitNote', { n: maxPerStore(), countries: full.join(', ') })
     : t('rev.clickBar');

@@ -76,12 +76,21 @@ export const DEVELOPER = {
   apps: {},
 };
 
-// The "No link handy? Try …" example in the App Store tools: an app every
-// developer knows, which ranks, has plenty of reviews and clear keywords.
+// The "No link handy? Try …" example in the store tools: a well-known app on
+// both stores that ranks, has plenty of reviews and clear keywords.
 export const EXAMPLE = {
-  id: '1234793120',
-  name: 'App Store Connect',
-  url: 'https://apps.apple.com/us/app/app-store-connect/id1234793120',
+  id: '570060128',
+  name: 'Duolingo',
+  url: 'https://apps.apple.com/us/app/duolingo-learn-languages/id570060128',
   country: 'us',
-  keywords: ['app store connect', 'testflight', 'app analytics', 'developer'],
+  keywords: ['learn spanish', 'language learning', 'learn english', 'duolingo'],
+};
+
+// The same app on Google Play, so switching stores shows the same example.
+export const EXAMPLE_PLAY = {
+  id: 'com.duolingo',
+  name: 'Duolingo',
+  url: 'https://play.google.com/store/apps/details?id=com.duolingo',
+  country: 'us',
+  keywords: EXAMPLE.keywords,
 };

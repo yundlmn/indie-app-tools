@@ -522,11 +522,12 @@ export default {
   "rev.viewPlay": "Vedi su Google Play",
   "rev.playError": "Impossibile caricare i dati di Google Play ({error}). Riprova tra un momento.",
   "rev.playNotFound": "App non trovata su Google Play. Controlla il link o il nome del pacchetto.",
-  "privacy.play": "Google Play non accetta richieste da altri siti, quindi le recensioni di Google Play in Review Export passano da questo sito: inoltra solo l’app e la lingua richieste, conserva la risposta di Google Play per qualche minuto così le richieste ripetute sono veloci, e non salva nulla su di te.",
+  "privacy.play": "Google Play non accetta richieste da altri siti, quindi le recensioni di Google Play in Review Export passano da questo sito, come quelle dell’App Store finché il feed delle recensioni di Apple è vuoto (vengono allora lette dalla pagina pubblica dell’App Store). Il sito inoltra solo l’app e il paese o la lingua richiesti, conserva brevemente la risposta dello store così le richieste ripetute sono veloci, e non salva nulla su di te.",
   "rank.footnotePlay": "Le classifiche di Google Play mostrano la top 200 e si caricano tramite questo sito (Google Play non accetta richieste da altri siti); nulla viene salvato. Gli avvisi di classifica per ora valgono solo per l’App Store.",
   "rank.scanHintPlay": "Scopri in quali paesi di Google Play la tua app è in classifica in questa categoria.",
   "rank.scanAllPlay": "Scansiona tutti i ~150 (qualche minuto)",
   "rank.card.storePlay": "Google Play · {country}",
   "rank.shareTextPlay": "{app} è #{rank} in {genre} ({chart}) su Google Play {flag} {country}!",
   "aso.footnotePlay": "Le posizioni su Google Play vengono dalla sua ricerca web e si caricano tramite questo sito (Google Play non accetta richieste da altri siti); nulla viene salvato. Mostra le prime 20–30 app per termine, senza numero di valutazioni, quindi non ci sono posizioni oltre né la colonna «Valutazioni top 10». I risultati restano in questo browser, così il controllo successivo mostra come si è mossa ogni parola chiave.",
+  "rev.feedNote": "Il feed delle recensioni di Apple al momento non restituisce recensioni per alcuni paesi. Per quelli si usano le recensioni della pagina dell’App Store: circa 10 per paese, scelte da Apple e non le più recenti.",
 };

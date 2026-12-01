@@ -522,11 +522,12 @@ export default {
   "rev.viewPlay": "Voir sur Google Play",
   "rev.playError": "Impossible de charger les données Google Play ({error}). Réessayez dans un instant.",
   "rev.playNotFound": "App introuvable sur Google Play. Vérifiez le lien ou le nom du paquet.",
-  "privacy.play": "Google Play n’accepte pas les requêtes d’autres sites, donc les avis Google Play de Review Export passent par ce site : il ne transmet que l’app et la langue demandées, garde la réponse de Google Play quelques minutes pour que les demandes répétées soient rapides, et n’enregistre rien sur vous.",
+  "privacy.play": "Google Play n’accepte pas les requêtes d’autres sites, donc les avis Google Play de Review Export passent par ce site, tout comme les avis App Store tant que le flux d’avis d’Apple est vide (ils sont alors lus sur la page publique de l’App Store). Le site ne transmet que l’app et le pays ou la langue demandés, garde brièvement la réponse du store pour que les demandes répétées soient rapides, et n’enregistre rien sur vous.",
   "rank.footnotePlay": "Les classements Google Play listent le top 200 et sont chargés via ce site (Google Play n’accepte pas les requêtes d’autres sites) ; rien n’est enregistré. Les alertes de classement ne concernent que l’App Store pour l’instant.",
   "rank.scanHintPlay": "Voyez dans quels pays Google Play votre app est classée dans cette catégorie.",
   "rank.scanAllPlay": "Analyser les ~150 (quelques minutes)",
   "rank.card.storePlay": "Google Play · {country}",
   "rank.shareTextPlay": "{app} est n°{rank} dans {genre} ({chart}) sur Google Play {flag} {country} !",
   "aso.footnotePlay": "Les positions Google Play viennent de sa recherche web, chargée via ce site (Google Play n’accepte pas les requêtes d’autres sites) ; rien n’est enregistré. Elle montre les 20 à 30 premières apps par terme, sans nombre de notes, donc pas de positions au-delà ni de colonne « Notes du top 10 ». Les résultats sont gardés dans ce navigateur, pour que la vérification suivante montre l’évolution de chaque mot-clé.",
+  "rev.feedNote": "Le flux d’avis d’Apple ne renvoie aucun avis pour certains pays en ce moment. Pour ceux-là, ce sont les avis de la page App Store : environ 10 par pays, choisis par Apple plutôt que les plus récents.",
 };

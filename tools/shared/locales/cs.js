@@ -524,11 +524,12 @@ export default {
   "rev.viewPlay": "Zobrazit na Google Play",
   "rev.playError": "Data z Google Play se nepodařilo načíst ({error}). Zkuste to za chvíli znovu.",
   "rev.playNotFound": "Aplikace na Google Play nenalezena. Zkontrolujte odkaz nebo název balíčku.",
-  "privacy.play": "Google Play nepřijímá požadavky z jiných webů, proto recenze z Google Play v Review Export jdou přes tento web: předá jen aplikaci a jazyk, na které se ptáte, odpověď Google Play si pár minut ponechá, aby opakované dotazy byly rychlé, a nic o vás neukládá.",
+  "privacy.play": "Google Play nepřijímá požadavky z jiných webů, proto recenze z Google Play v Review Export jdou přes tento web, stejně jako recenze z App Store, dokud je kanál recenzí Apple prázdný (pak se čtou z veřejné stránky App Store). Web předá jen aplikaci a zemi či jazyk, na které se ptáte, odpověď obchodu si krátce ponechá, aby opakované dotazy byly rychlé, a nic o vás neukládá.",
   "rank.footnotePlay": "Žebříčky Google Play ukazují top 200 a načítají se přes tento web (Google Play nepřijímá požadavky z jiných webů); nic se neukládá. Upozornění na pozice zatím fungují jen pro App Store.",
   "rank.scanHintPlay": "Zjistěte, ve kterých zemích Google Play je vaše aplikace v žebříčcích této kategorie.",
   "rank.scanAllPlay": "Projít všech ~150 (pár minut)",
   "rank.card.storePlay": "Google Play · {country}",
   "rank.shareTextPlay": "{app} je na #{rank}. místě v {genre} ({chart}) na Google Play {flag} {country}!",
   "aso.footnotePlay": "Pozice v Google Play pocházejí z jeho webového vyhledávání a načítají se přes tento web (Google Play nepřijímá požadavky z jiných webů); nic se neukládá. Ukazuje prvních 20–30 aplikací pro výraz, bez počtu hodnocení, takže pozice dál ani sloupec „Hodnocení top 10“ nejsou k dispozici. Výsledky se pamatují v tomto prohlížeči, takže další kontrola ukáže, jak se každé klíčové slovo posunulo.",
+  "rev.feedNote": "Kanál recenzí Apple teď pro některé země nevrací žádné recenze. Pro ně se použijí recenze ze stránky App Store: asi 10 na zemi, výběr Apple, ne nejnovější.",
 };

@@ -5,7 +5,10 @@
 //           the top 100 of a category, the most Apple publishes (the App Store
 //           app shows 200, but places 101–200 aren't in any public feed)
 //   reviews itunes.apple.com/<country>/rss/customerreviews/page=<n>/id=<id>/…:
-//           the 500 most recent written reviews per country, 50 a page
+//           the 500 most recent written reviews per country, 50 a page. Since
+//           December 2026 it has returned none; then the ~10 reviews on the
+//           app's App Store page are used, through the site's relay
+//           (functions/api/appstore/reviews.js), marked source: 'page'.
 //   search  itunes.apple.com/search: the apps a keyword finds, in order (close
 //           to, but not guaranteed identical to, App Store search)
 
@@ -116,7 +119,32 @@ export async function fetchReviews(id, country, onPage) {
     onPage?.(reviews.length);
     if (entries.length < 50) break;
   }
+  if (!reviews.length) return pageReviews(id, country);
   return reviews;
+}
+
+// The reviews on the app's public App Store page (Apple's pick, not the newest).
+async function pageReviews(id, country) {
+  try {
+    const res = await fetch(`/api/appstore/reviews?${new URLSearchParams({ id, country })}`);
+    if (!res.ok || !(res.headers.get('content-type') ?? '').includes('application/json')) return [];
+    const data = await res.json();
+    return (data.reviews ?? []).map((r) => ({
+      id: r.id,
+      country,
+      date: r.date,
+      rating: r.rating,
+      title: r.title,
+      text: r.text,
+      version: '',
+      author: r.author,
+      votes: 0,
+      helpful: 0,
+      source: 'page',
+    }));
+  } catch {
+    return [];
+  }
 }
 
 // Apps found by a search term in a country, in result order (up to 200):

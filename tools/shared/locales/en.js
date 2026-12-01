@@ -530,11 +530,12 @@ export default {
   "rev.viewPlay": "View on Google Play",
   "rev.playError": "Couldn’t load Google Play data ({error}). Try again in a moment.",
   "rev.playNotFound": "App not found on Google Play. Check the link or package name.",
-  "privacy.play": "Google Play doesn’t accept requests from other websites, so Google Play reviews in Review Export go through this site: it passes on only the app and language you asked about, keeps Google Play’s answer for a few minutes so repeat requests are quick, and stores nothing about you.",
+  "privacy.play": "Google Play doesn’t accept requests from other websites, so Google Play reviews in Review Export go through this site, and so do App Store reviews while Apple’s review feed is empty (they’re then read from the public App Store page). The site passes on only the app and country or language you asked about, keeps the store’s answer briefly so repeat requests are quick, and stores nothing about you.",
   "rank.footnotePlay": "Google Play’s charts list the top 200, loaded through this site (Google Play doesn’t accept requests from other websites); nothing is stored. Rank alerts are for the App Store only, for now.",
   "rank.scanHintPlay": "See which Google Play countries your app charts in, in this category.",
   "rank.scanAllPlay": "Scan all ~150 (a few minutes)",
   "rank.card.storePlay": "Google Play · {country}",
   "rank.shareTextPlay": "{app} is #{rank} in {genre} ({chart}) on Google Play {flag} {country}!",
   "aso.footnotePlay": "Google Play positions come from its web search, loaded through this site (Google Play doesn’t accept requests from other websites); nothing is stored. It shows the first 20–30 apps for a term, without rating counts, so positions beyond that and the “Top-10 ratings” column aren’t available. Results are remembered in this browser, so the next check shows how each keyword moved.",
+  "rev.feedNote": "Apple’s review feed is returning no reviews for some stores right now. For those, the reviews shown on the App Store page are used instead: about 10 per country, Apple’s pick rather than the newest.",
 };

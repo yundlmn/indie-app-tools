@@ -232,3 +232,11 @@
 .review-top strong:empty {
   display: none;
 }
+
+.feed-note {
+  max-width: 72ch;
+  padding: 8px 12px;
+  border-left: 2px solid var(--amber, #e0a84e);
+  border-radius: 0 8px 8px 0;
+  background: rgba(224, 168, 78, 0.08);
+}

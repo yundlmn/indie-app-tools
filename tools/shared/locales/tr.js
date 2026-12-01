@@ -514,11 +514,12 @@ export default {
   "rev.viewPlay": "Google Play’de görüntüle",
   "rev.playError": "Google Play verileri yüklenemedi ({error}). Birazdan tekrar deneyin.",
   "rev.playNotFound": "Uygulama Google Play’de bulunamadı. Bağlantıyı veya paket adını kontrol edin.",
-  "privacy.play": "Google Play başka sitelerden gelen istekleri kabul etmez, bu yüzden Review Export’taki Google Play yorumları bu siteden geçer: yalnızca sorduğunuz uygulamayı ve dili iletir, tekrar eden istekler hızlı olsun diye Google Play’in yanıtını birkaç dakika tutar ve sizinle ilgili hiçbir şey saklamaz.",
+  "privacy.play": "Google Play başka sitelerden gelen istekleri kabul etmez, bu yüzden Review Export’taki Google Play yorumları bu siteden geçer; Apple’ın yorum akışı boş olduğu sürece App Store yorumları da öyle (o zaman herkese açık App Store sayfasından okunur). Site yalnızca sorduğunuz uygulamayı ve ülkeyi ya da dili iletir, tekrar eden istekler hızlı olsun diye mağazanın yanıtını kısa süre tutar ve sizinle ilgili hiçbir şey saklamaz.",
   "rank.footnotePlay": "Google Play listeleri ilk 200’ü gösterir ve bu site üzerinden yüklenir (Google Play başka sitelerden gelen istekleri kabul etmez); hiçbir şey saklanmaz. Sıralama bildirimleri şimdilik yalnızca App Store için.",
   "rank.scanHintPlay": "Uygulamanızın bu kategoride hangi Google Play ülkelerinde listelere girdiğini görün.",
   "rank.scanAllPlay": "~150’sini tara (birkaç dakika)",
   "rank.card.storePlay": "Google Play · {country}",
   "rank.shareTextPlay": "{app}, Google Play {flag} {country} mağazasında {genre} ({chart}) listesinde #{rank} sırada!",
   "aso.footnotePlay": "Google Play konumları web aramasından gelir ve bu site üzerinden yüklenir (Google Play başka sitelerden gelen istekleri kabul etmez); hiçbir şey saklanmaz. Bir terim için ilk 20–30 uygulamayı, puan sayısı olmadan gösterir; bu yüzden daha ötesindeki konumlar ve “İlk 10 puanları” sütunu yoktur. Sonuçlar bu tarayıcıda hatırlanır, böylece sonraki kontrol her anahtar kelimenin nasıl değiştiğini gösterir.",
+  "rev.feedNote": "Apple’ın yorum akışı şu anda bazı ülkeler için yorum döndürmüyor. Bunlar için App Store sayfasındaki yorumlar kullanılır: ülke başına yaklaşık 10, en yeniler değil Apple’ın seçtikleri.",
 };

@@ -1,6 +1,6 @@
 // Bits of interface shared by the App Store tools.
 import { t } from '../i18n.js';
-import { EXAMPLE } from '../tools.js';
+import { EXAMPLE, EXAMPLE_PLAY } from '../tools.js';
 
 // A readable, translated message for a failed lookup or request.
 export function errorText(err) {
@@ -9,9 +9,10 @@ export function errorText(err) {
   return err?.message ?? String(err);
 }
 
-// "No link handy? Try App Store Connect." with the app name as a link that
-// calls onPick(example); by default EXAMPLE in shared/tools.js.
-export function exampleLine(el, onPick, example = EXAMPLE) {
+// "No link handy? Try Duolingo." with the app name as a link that calls
+// onPick(example): EXAMPLE or, for Google Play, EXAMPLE_PLAY (shared/tools.js).
+export function exampleLine(el, onPick, play = false) {
+  const example = play ? EXAMPLE_PLAY : EXAMPLE;
   const link = document.createElement('a');
   link.href = '#';
   link.textContent = example.name;

@@ -21,13 +21,6 @@ const isPlay = () => state.platform === 'play';
 const reach = (r) => (isPlay() ? r.apps.length : SEARCH_LIMIT);
 
 // ---------- platform ----------
-const PLAY_EXAMPLE = {
-  id: 'com.duolingo',
-  name: 'Duolingo',
-  url: 'https://play.google.com/store/apps/details?id=com.duolingo',
-  country: 'us',
-  keywords: ['learn spanish', 'language learning', 'learn english', 'duolingo'],
-};
 function setPlatform(p) {
   state.platform = p;
   $('#platform').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.platform === p));
@@ -39,7 +32,7 @@ function setPlatform(p) {
       $('#app-input').value = ex.url;
       openApp(ex.id, ex.country, { keywords: ex.keywords.join('\n'), run: true });
     },
-    p === 'play' ? PLAY_EXAMPLE : undefined,
+    p === 'play',
   );
 }
 $('#platform').addEventListener('click', (e) => {

@@ -514,11 +514,12 @@ export default {
   "rev.viewPlay": "Bei Google Play ansehen",
   "rev.playError": "Google-Play-Daten konnten nicht geladen werden ({error}). Versuche es gleich noch einmal.",
   "rev.playNotFound": "App bei Google Play nicht gefunden. Prüfe den Link oder Paketnamen.",
-  "privacy.play": "Google Play nimmt keine Anfragen anderer Websites an, daher laufen Google-Play-Bewertungen in Review Export über diese Website: Sie gibt nur die App und Sprache weiter, nach denen du fragst, behält die Antwort von Google Play ein paar Minuten, damit Wiederholungen schnell gehen, und speichert nichts über dich.",
+  "privacy.play": "Google Play nimmt keine Anfragen anderer Websites an, daher laufen Google-Play-Bewertungen in Review Export über diese Website – ebenso App-Store-Bewertungen, solange Apples Bewertungs-Feed leer ist (sie werden dann von der öffentlichen App-Store-Seite gelesen). Die Website gibt nur die App und das Land oder die Sprache weiter, nach denen du fragst, behält die Antwort des Stores kurz, damit Wiederholungen schnell gehen, und speichert nichts über dich.",
   "rank.footnotePlay": "Die Charts von Google Play zeigen die Top 200 und werden über diese Website geladen (Google Play nimmt keine Anfragen anderer Websites an); nichts wird gespeichert. Rang-Benachrichtigungen gibt es vorerst nur für den App Store.",
   "rank.scanHintPlay": "Sieh, in welchen Google-Play-Ländern deine App in dieser Kategorie in den Charts ist.",
   "rank.scanAllPlay": "Alle ~150 scannen (ein paar Minuten)",
   "rank.card.storePlay": "Google Play {country}",
   "rank.shareTextPlay": "{app} ist auf Platz #{rank} in {genre} ({chart}) bei Google Play {flag} {country}!",
   "aso.footnotePlay": "Google-Play-Positionen stammen aus der Websuche von Google Play und werden über diese Website geladen (Google Play nimmt keine Anfragen anderer Websites an); nichts wird gespeichert. Sie zeigt die ersten 20–30 Apps pro Begriff, ohne Anzahl der Bewertungen, daher gibt es keine Positionen darüber hinaus und keine Spalte „Top-10-Bewertungen“. Ergebnisse werden in diesem Browser gespeichert, damit die nächste Prüfung zeigt, wie sich jedes Keyword bewegt hat.",
+  "rev.feedNote": "Apples Bewertungs-Feed liefert für manche Länder gerade keine Bewertungen. Für diese werden die Bewertungen von der App-Store-Seite genutzt: etwa 10 pro Land, Apples Auswahl statt der neuesten.",
 };

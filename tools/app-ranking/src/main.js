@@ -26,7 +26,6 @@ const getChart = (country, chart, genre) =>
   isPlay() ? fetchPlayChart(country, chart, genre === 'all' ? playOverall(state.app.primaryGenre) : genre) : fetchChart(country, chart, genre);
 
 // ---------- platform ----------
-const PLAY_EXAMPLE = { id: 'com.duolingo', name: 'Duolingo', url: 'https://play.google.com/store/apps/details?id=com.duolingo', country: 'us' };
 function setPlatform(p) {
   state.platform = p;
   $('#platform').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.platform === p));
@@ -40,7 +39,7 @@ function setPlatform(p) {
       $('#app-input').value = ex.url;
       openApp(ex.id, { country: ex.country });
     },
-    p === 'play' ? PLAY_EXAMPLE : undefined,
+    p === 'play',
   );
 }
 $('#platform').addEventListener('click', (e) => {

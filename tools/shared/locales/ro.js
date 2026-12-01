@@ -522,11 +522,12 @@ export default {
   "rev.viewPlay": "Vezi pe Google Play",
   "rev.playError": "Datele Google Play nu au putut fi încărcate ({error}). Încearcă din nou imediat.",
   "rev.playNotFound": "Aplicația nu a fost găsită pe Google Play. Verifică linkul sau numele pachetului.",
-  "privacy.play": "Google Play nu acceptă cereri de la alte site-uri, așa că recenziile Google Play din Review Export trec prin acest site: transmite doar aplicația și limba cerute, păstrează răspunsul Google Play câteva minute ca cererile repetate să fie rapide și nu păstrează nimic despre tine.",
+  "privacy.play": "Google Play nu acceptă cereri de la alte site-uri, așa că recenziile Google Play din Review Export trec prin acest site, la fel și cele din App Store cât timp fluxul de recenzii Apple e gol (atunci sunt citite de pe pagina publică din App Store). Site-ul transmite doar aplicația și țara sau limba cerute, păstrează scurt răspunsul magazinului ca cererile repetate să fie rapide și nu păstrează nimic despre tine.",
   "rank.footnotePlay": "Clasamentele Google Play arată top 200 și se încarcă prin acest site (Google Play nu acceptă cereri de la alte site-uri); nu se păstrează nimic. Alertele de clasament sunt deocamdată doar pentru App Store.",
   "rank.scanHintPlay": "Vezi în ce țări Google Play apare aplicația ta în clasamentele acestei categorii.",
   "rank.scanAllPlay": "Scanează toate ~150 (câteva minute)",
   "rank.card.storePlay": "Google Play · {country}",
   "rank.shareTextPlay": "{app} e pe locul #{rank} în {genre} ({chart}) pe Google Play {flag} {country}!",
   "aso.footnotePlay": "Pozițiile din Google Play vin din căutarea sa web și se încarcă prin acest site (Google Play nu acceptă cereri de la alte site-uri); nu se păstrează nimic. Arată primele 20–30 de aplicații pe termen, fără numărul de evaluări, deci nu există poziții mai departe și nici coloana „Evaluări top 10”. Rezultatele sunt ținute minte în acest browser, ca următoarea verificare să arate cum s-a mișcat fiecare cuvânt cheie.",
+  "rev.feedNote": "Fluxul de recenzii Apple nu returnează acum recenzii pentru unele țări. Pentru acestea se folosesc recenziile de pe pagina din App Store: cam 10 pe țară, alese de Apple, nu cele mai noi.",
 };
