@@ -78,7 +78,8 @@ function languageMenu() {
 // "Brought to you by", the apps (icon, name, tagline) and the repo link.
 const footer = el('footer', { className: 'site-footer', id: 'site-footer' });
 const byline = el('p', { className: 'site-byline' }, `${t('site.broughtBy')} `);
-byline.append(el('a', { href: '/about/' }, DEVELOPER.name || APPS.developer.name || t('site.someone')));
+// The name as written in the page's language (about.name; Ukrainian: Юлій Нудельман).
+byline.append(el('a', { href: '/about/' }, (DEVELOPER.name && t('about.name')) || APPS.developer.name || t('site.someone')));
 footer.append(byline);
 if (APPS.apps.length) {
   footer.append(
@@ -112,3 +113,18 @@ footer.append(
   ),
 );
 document.body.append(footer);
+
+// An app icon that fails to load (stores sometimes refuse when many are asked
+// for at once) becomes a plain tile instead of a broken-image symbol.
+const ICON_FALLBACK =
+  'data:image/svg+xml,' +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1c1f24"/><rect x="20" y="20" width="24" height="24" rx="6" fill="#2c3037"/></svg>');
+document.addEventListener(
+  'error',
+  (e) => {
+    const img = e.target;
+    if (img instanceof HTMLImageElement && img.src !== ICON_FALLBACK && /mzstatic\.com|googleusercontent\.com/.test(img.src)) img.src = ICON_FALLBACK;
+  },
+  true,
+);
+

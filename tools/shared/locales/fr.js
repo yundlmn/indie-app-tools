@@ -10,9 +10,9 @@ export default {
   'site.source': 'code sur github ↗',
 
   'tool.app-reveal': 'Transformez un enregistrement d’écran en vidéo 3D avec un smartphone.',
-  'tool.app-ranking': "Collez un lien App Store, voyez la place de votre app dans sa catégorie et soyez prévenu quand elle bouge.",
-  'tool.app-aso': 'Voyez où votre app apparaît dans la recherche App Store pour chaque mot-clé, et qui vous devance.',
-  'tool.review-export': 'Lisez, filtrez et téléchargez en CSV les avis App Store de plusieurs pays.',
+  "tool.app-ranking": "Collez un lien App Store ou Google Play, voyez la place de votre app dans sa catégorie et soyez prévenu quand elle bouge.",
+  "tool.app-aso": "Voyez où votre app apparaît dans la recherche App Store et Google Play pour chaque mot-clé, et qui est devant vous.",
+  "tool.review-export": "Lisez, filtrez et téléchargez en CSV les avis App Store et Google Play, de plusieurs pays et langues.",
   'tool.icon-maker': 'Créez l’icône de votre app dans le navigateur et exportez toutes les tailles.',
   "tool.screenshot-framer": "Captures App Store et Google Play avec textes et cadres d’appareil, toutes les tailles dans un zip.",
 
@@ -21,8 +21,7 @@ export default {
   'home.before': 'Des outils gratuits pour les ',
   'home.after': ' d’*apps indé*',
   'home.who': 'développeurs,créateurs,makers,designers,vibe coders,ingénieurs,fondateurs,rêveurs',
-  'home.lede':
-    'Créez des vidéos de lancement, suivez votre classement sur l’App Store, soignez votre fiche. Tout fonctionne dans le navigateur, ou clonez le dépôt et lancez-le sur votre machine.',
+  'home.lede': "Créez des vidéos de lancement, suivez votre classement sur l’App Store et Google Play, soignez votre fiche. Tout fonctionne dans le navigateur, ou clonez le dépôt et lancez-le sur votre machine.",
   'home.toolCount': '{live} disponibles · {soon} en préparation',
   'home.live': '● disponible',
   'home.soon': '○ bientôt',
@@ -159,7 +158,7 @@ export default {
   'ar.err.modelLoading': 'Le modèle de téléphone est encore en cours de chargement.',
   'ar.err.previewOnly': 'L’aperçu fonctionne, mais ce navigateur ne peut pas exporter. Utilisez Chrome, Edge ou Safari 17+.',
 
-  'rank.intro': 'Collez un lien App Store pour voir la place de votre app dans sa catégorie, et dans quels pays elle est classée.',
+  "rank.intro": "Collez un lien App Store ou Google Play pour voir la place de votre app dans sa catégorie, et dans quels pays elle est classée.",
   'rank.check': 'Voir le classement',
   'rank.checking': 'Vérification…',
   'rank.category': 'Catégorie',
@@ -256,7 +255,7 @@ export default {
   'rev.anonymous': 'Anonyme',
   'rev.helpful': '{helpful} sur {votes} l’ont trouvé utile',
 
-  'aso.intro': 'Collez un lien App Store, ajoutez des mots-clés et voyez où votre app apparaît dans la recherche pour chacun, et qui vous devance.',
+  "aso.intro": "Collez un lien App Store ou Google Play, ajoutez des mots-clés et voyez où votre app apparaît dans la recherche pour chacun, et qui est devant vous.",
   'aso.load': 'Charger l’app',
   'aso.keywords': 'mots-clés',
   'aso.placeholder': 'suivi budget, gestion dépenses, finances\nun par ligne ou séparés par des virgules',
@@ -286,7 +285,8 @@ export default {
   // ---------- about ----------
   "site.about": "à propos",
   "about.photoAlt": "Julius Nudelman",
-  "about.role": "Fondateur et développeur d’apps indé",
+  "about.name": "Julius Nudelman",
+  "about.role": "Fondateur et développeur d’apps indé venu d’Ukraine 🇺🇦",
   "about.lede": "Je crée des apps qui résolvent des problèmes que j’ai moi-même, et les outils de ce site pour les lancer.",
   "about.bio": "Après 15 ans dans l’e-commerce, le lancement de mes propres produits et des postes de direction dans des startups rachetées, je crée aujourd’hui mes propres apps : STATOK, un coach financier à l’IA, et Oleksa, un suivi de prix.",
   "about.backgroundTitle": "Parcours",
@@ -523,4 +523,10 @@ export default {
   "rev.playError": "Impossible de charger les données Google Play ({error}). Réessayez dans un instant.",
   "rev.playNotFound": "App introuvable sur Google Play. Vérifiez le lien ou le nom du paquet.",
   "privacy.play": "Google Play n’accepte pas les requêtes d’autres sites, donc les avis Google Play de Review Export passent par ce site : il ne transmet que l’app et la langue demandées, garde la réponse de Google Play quelques minutes pour que les demandes répétées soient rapides, et n’enregistre rien sur vous.",
+  "rank.footnotePlay": "Les classements Google Play listent le top 200 et sont chargés via ce site (Google Play n’accepte pas les requêtes d’autres sites) ; rien n’est enregistré. Les alertes de classement ne concernent que l’App Store pour l’instant.",
+  "rank.scanHintPlay": "Voyez dans quels pays Google Play votre app est classée dans cette catégorie.",
+  "rank.scanAllPlay": "Analyser les ~150 (quelques minutes)",
+  "rank.card.storePlay": "Google Play · {country}",
+  "rank.shareTextPlay": "{app} est n°{rank} dans {genre} ({chart}) sur Google Play {flag} {country} !",
+  "aso.footnotePlay": "Les positions Google Play viennent de sa recherche web, chargée via ce site (Google Play n’accepte pas les requêtes d’autres sites) ; rien n’est enregistré. Elle montre les 20 à 30 premières apps par terme, sans nombre de notes, donc pas de positions au-delà ni de colonne « Notes du top 10 ». Les résultats sont gardés dans ce navigateur, pour que la vérification suivante montre l’évolution de chaque mot-clé.",
 };

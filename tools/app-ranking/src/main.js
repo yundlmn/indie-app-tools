@@ -2,6 +2,7 @@ import { lang, t } from '../../shared/i18n.js';
 import { SITE } from '../../shared/tools.js';
 import '../../shared/site.js';
 import { CHART_SIZE, fetchChart, lookupApp, parseAppInput, pool } from '../../shared/appstore/apple.js';
+import { fetchPlayChart, looksLikePlay, lookupPlayApp, parsePlayInput, PLAY_CHART_SIZE, playCategoryName, playOverall } from '../../shared/playstore/google.js';
 import { ALL, MAJOR, byName, countryName, flag, isAllowed } from '../../shared/appstore/countries.js';
 import { errorText, exampleLine } from '../../shared/appstore/ui.js';
 import { trackEvent } from '../../shared/stats.js';
@@ -15,16 +16,55 @@ const chartLabel = (id) => t(`rank.chart.${id}`);
 
 // app: from lookupApp. chart: 'free' | 'paid' | 'grossing'. sales: the app's
 // own sales chart ('free' or 'paid'). scan: country → { sales, grossing } ranks.
-const state = { app: null, country: 'us', genre: 'all', chart: 'free', sales: 'free', rank: null, scan: new Map() };
+// platform: 'apple' or 'play' (Google Play: charts of 200, read through the site's relay).
+const state = { platform: 'apple', app: null, country: 'us', genre: 'all', chart: 'free', sales: 'free', rank: null, scan: new Map() };
 let loadId = 0;
+const isPlay = () => state.platform === 'play';
+const chartSize = () => (isPlay() ? PLAY_CHART_SIZE : CHART_SIZE);
+// A chart on either store; for Google Play, "all" is the overall apps (or games) chart.
+const getChart = (country, chart, genre) =>
+  isPlay() ? fetchPlayChart(country, chart, genre === 'all' ? playOverall(state.app.primaryGenre) : genre) : fetchChart(country, chart, genre);
+
+// ---------- platform ----------
+const PLAY_EXAMPLE = { id: 'com.duolingo', name: 'Duolingo', url: 'https://play.google.com/store/apps/details?id=com.duolingo', country: 'us' };
+function setPlatform(p) {
+  state.platform = p;
+  $('#platform').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.platform === p));
+  $('#app-input').placeholder = p === 'play' ? 'https://play.google.com/store/apps/details?id=com.example.app' : 'https://apps.apple.com/…/id123456789';
+  $('#footnote').textContent = t(p === 'play' ? 'rank.footnotePlay' : 'rank.footnote');
+  $('#scan-hint').textContent = t(p === 'play' ? 'rank.scanHintPlay' : 'rank.scanHint');
+  $('#scan-all').textContent = t(p === 'play' ? 'rank.scanAllPlay' : 'rank.scanAll');
+  exampleLine(
+    $('#example'),
+    (ex) => {
+      $('#app-input').value = ex.url;
+      openApp(ex.id, { country: ex.country });
+    },
+    p === 'play' ? PLAY_EXAMPLE : undefined,
+  );
+}
+$('#platform').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) setPlatform(b.dataset.platform);
+});
 
 // ---------- lookup ----------
 $('#lookup').addEventListener('submit', (e) => {
   e.preventDefault();
-  const parsed = parseAppInput($('#app-input').value);
-  if (!parsed) return showError(t('common.pasteError'));
-  openApp(parsed.id, { country: parsed.country });
+  const text = $('#app-input').value;
+  // A Play link or package name switches to Google Play by itself, and an App Store link back.
+  if (looksLikePlay(text)) setPlatform('play');
+  else if (parseAppInput(text)) setPlatform('apple');
+  const parsed = isPlay() ? parsePlayInput(text) : parseAppInput(text);
+  if (!parsed) return showError(t('rev.pasteError'));
+  openApp(parsed.id, { country: parsed.country ?? null });
 });
+
+// Google Play's app details, shaped like Apple's (see lookupApp in apple.js).
+async function lookupPlay(id) {
+  const p = await lookupPlayApp(id, 'en');
+  return { ...p, price: '', genres: [{ id: p.genre, name: playCategoryName(p.genre) }], primaryGenre: p.genre, store: 'us', description: '' };
+}
 
 async function openApp(id, { country = null, genre = null, chart = null } = {}) {
   showError('');
@@ -34,7 +74,7 @@ async function openApp(id, { country = null, genre = null, chart = null } = {}) 
   btn.disabled = true;
   btn.textContent = t('rank.checking');
   try {
-    const app = await lookupApp(id, country ?? 'us');
+    const app = isPlay() ? await lookupPlay(id) : await lookupApp(id, country ?? 'us');
     state.app = app;
     state.country = country ?? (isAllowed(app.store) ? app.store : 'us');
     state.genre = genre && (genre === 'all' || app.genres.some((g) => g.id === genre)) ? genre : app.primaryGenre;
@@ -47,7 +87,7 @@ async function openApp(id, { country = null, genre = null, chart = null } = {}) 
     $('#result').hidden = false;
     await loadChart();
   } catch (err) {
-    showError(errorText(err));
+    showError(!isPlay() ? errorText(err) : err?.code === 'notFound' ? t('rev.playNotFound') : t('rev.playError', { error: err?.message ?? err }));
   } finally {
     btn.disabled = false;
     btn.textContent = t('rank.check');
@@ -70,7 +110,7 @@ function renderApp() {
   $('#app-card strong').textContent = a.name;
   $('#app-card span').textContent = `${a.developer} · ${a.free ? t('common.free') : a.price}${rating}`;
   $('#app-card a').href = a.url;
-  $('#app-card a').textContent = t('common.viewStore');
+  $('#app-card a').textContent = t(isPlay() ? 'rev.viewPlay' : 'common.viewStore');
 }
 
 // ---------- controls ----------
@@ -127,7 +167,7 @@ async function loadChart() {
   syncUrl();
   $('#rank-panel').classList.add('is-loading');
   try {
-    const data = await fetchChart(country, chart, genre);
+    const data = await getChart(country, chart, genre);
     if (id !== loadId) return;
     const index = data.apps.findIndex((a) => a.id === app.id);
     state.rank = index >= 0 ? index + 1 : null;
@@ -154,7 +194,7 @@ function renderRank(data) {
   const where = t('rank.where', { genre: genreName(), chart: chartLabel(state.chart), country: `${flag(state.country)} ${countryName(state.country)}` });
   $('#rank-panel').classList.toggle('is-ranked', !!rank);
   $('#rank-panel').classList.toggle('is-top', !!rank && rank <= 10);
-  $('#rank-big').textContent = rank ? `#${rank}` : t('rank.notInTop', { n: CHART_SIZE });
+  $('#rank-big').textContent = rank ? `#${rank}` : t('rank.notInTop', { n: chartSize() });
   $('#rank-sub').textContent = rank ? where : t('rank.notRankedHint', { where });
   $('#rank-delta').textContent = describeChange(recordHistory(rank));
   $('#share-btn').hidden = !rank;
@@ -232,9 +272,9 @@ function describeChange(before) {
   const date = new Date(before.t).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
   const { rank } = state;
   const was = before.rank;
-  if (!was && !rank) return t('rank.history.alsoNot', { n: CHART_SIZE, date });
-  if (!was) return t('rank.history.new', { n: CHART_SIZE, date });
-  if (!rank) return t('rank.history.out', { n: CHART_SIZE, date, was });
+  if (!was && !rank) return t('rank.history.alsoNot', { n: chartSize(), date });
+  if (!was) return t('rank.history.new', { n: chartSize(), date });
+  if (!rank) return t('rank.history.out', { n: chartSize(), date, was });
   if (rank === was) return t('rank.history.same', { date });
   return rank < was ? t('rank.history.up', { d: was - rank, date, was }) : t('rank.history.down', { d: rank - was, date, was });
 }
@@ -266,7 +306,7 @@ async function scan(codes) {
     jobs,
     6,
     async ([country, kind, chart]) => {
-      const data = await fetchChart(country, chart, genre);
+      const data = await getChart(country, chart, genre);
       const i = data.apps.findIndex((a) => a.id === app.id);
       const entry = ranks.get(country) ?? {};
       entry[kind] = i >= 0 ? i + 1 : null;
@@ -311,7 +351,7 @@ function renderScan(failed) {
   $('#scan-summary').textContent =
     (ranked.length
       ? t('rank.scanSummary', { ranked: ranked.length, checked, genre: genreName() })
-      : t('rank.scanNone', { n: CHART_SIZE, genre: genreName(), checked })) + skipped;
+      : t('rank.scanNone', { n: chartSize(), genre: genreName(), checked })) + skipped;
 }
 
 $('#scan-major').addEventListener('click', () => scan(MAJOR));
@@ -326,6 +366,7 @@ $('#share-btn').addEventListener('click', async () => {
     .filter((o) => o.rank)
     .sort((a, b) => a.rank - b.rank);
   const result = {
+    platform: state.platform,
     app: state.app,
     rank: state.rank,
     chartLabel: chartLabel(state.chart),
@@ -376,14 +417,16 @@ $('#share-dialog').addEventListener('click', (e) => {
 // ?id=…&country=…&genre=…&chart=… opens that chart directly, so a result can
 // be bookmarked or shared.
 function syncUrl() {
-  const p = new URLSearchParams({ id: state.app.id, country: state.country, genre: state.genre, chart: state.chart });
+  const p = new URLSearchParams({ [isPlay() ? 'play' : 'id']: state.app.id, country: state.country, genre: state.genre, chart: state.chart });
   history.replaceState(null, '', `?${p}`);
 }
 
 // ---------- rank alerts ----------
+// Alerts watch App Store charts only, for now.
 initAlerts({
   current: () =>
-    state.app && {
+    state.app &&
+    !isPlay() && {
       app: state.app.id,
       name: state.app.name,
       icon: state.app.icon,
@@ -399,12 +442,9 @@ initAlerts({
 });
 
 const params = new URLSearchParams(location.search);
-if (params.get('id')) {
-  $('#app-input').value = `id${params.get('id')}`;
-  openApp(params.get('id'), { country: params.get('country'), genre: params.get('genre'), chart: params.get('chart') });
+const linked = params.get('play') ?? params.get('id');
+setPlatform(params.get('play') ? 'play' : 'apple');
+if (linked) {
+  $('#app-input').value = params.get('play') ?? `id${linked}`;
+  openApp(linked, { country: params.get('country'), genre: params.get('genre'), chart: params.get('chart') });
 }
-
-exampleLine($('#example'), (ex) => {
-  $('#app-input').value = ex.url;
-  openApp(ex.id, { country: ex.country });
-});

@@ -10,9 +10,9 @@ export default {
   'site.source': 'cod pe github ↗',
 
   'tool.app-reveal': 'Transformă o înregistrare de ecran într-un videoclip 3D cu telefon.',
-  'tool.app-ranking': "Lipește un link din App Store, vezi pe ce loc e aplicația ta în categoria ei și primește o notificare când se schimbă.",
-  'tool.app-aso': 'Vezi unde apare aplicația ta în căutarea din App Store pentru fiecare cuvânt cheie și cine e înaintea ta.',
-  'tool.review-export': 'Citește, filtrează și descarcă recenziile din App Store în CSV, din mai multe țări.',
+  "tool.app-ranking": "Lipește un link din App Store sau Google Play, vezi pe ce loc e aplicația ta în categoria ei și primește o notificare când se schimbă.",
+  "tool.app-aso": "Vezi unde apare aplicația ta în căutarea din App Store și Google Play pentru fiecare cuvânt cheie și cine e deasupra.",
+  "tool.review-export": "Citește, filtrează și descarcă recenzii din App Store și Google Play ca CSV, din mai multe țări și limbi.",
   'tool.icon-maker': 'Creează iconița aplicației în browser și exportă toate dimensiunile.',
   "tool.screenshot-framer": "Capturi pentru App Store și Google Play cu texte și rame de dispozitiv, toate mărimile într-un zip.",
 
@@ -21,8 +21,7 @@ export default {
   'home.before': 'Unelte gratuite pentru ',
   'home.after': ' de *aplicații indie*',
   'home.who': 'dezvoltatori,creatori,makeri,designeri,vibe coderi,ingineri,fondatori,visători',
-  'home.lede':
-    'Creează videoclipuri de lansare, verifică-ți clasamentele în App Store, îmbunătățește-ți pagina. Totul rulează în browser, sau clonează repo-ul și rulează-l pe calculatorul tău.',
+  'home.lede': "Creează videoclipuri de lansare, verifică-ți clasamentele în App Store și Google Play, îmbunătățește-ți pagina. Totul rulează în browser, sau clonează repo-ul și rulează-l pe calculatorul tău.",
   'home.toolCount': '{live} disponibile · {soon} în lucru',
   'home.live': '● disponibil',
   'home.soon': '○ în curând',
@@ -159,7 +158,7 @@ export default {
   'ar.err.modelLoading': 'Modelul de telefon încă se încarcă.',
   'ar.err.previewOnly': 'Previzualizarea funcționează, dar acest browser nu poate exporta. Folosește Chrome, Edge sau Safari 17+.',
 
-  'rank.intro': 'Lipește un link din App Store ca să vezi pe ce loc e aplicația ta în categoria ei și în ce țări apare în clasamente.',
+  "rank.intro": "Lipește un link din App Store sau Google Play ca să vezi pe ce loc e aplicația ta în categoria ei și în ce țări apare în clasamente.",
   'rank.check': 'Verifică poziția',
   'rank.checking': 'Se verifică…',
   'rank.category': 'Categorie',
@@ -256,7 +255,7 @@ export default {
   'rev.anonymous': 'Anonim',
   'rev.helpful': '{helpful} din {votes} au găsit-o utilă',
 
-  'aso.intro': 'Lipește un link din App Store, adaugă cuvinte cheie și vezi unde apare aplicația ta în căutare pentru fiecare și cine e înaintea ta.',
+  "aso.intro": "Lipește un link din App Store sau Google Play, adaugă cuvinte cheie și vezi unde apare aplicația ta în căutare pentru fiecare și cine e deasupra.",
   'aso.load': 'Încarcă aplicația',
   'aso.keywords': 'cuvinte cheie',
   'aso.placeholder': 'buget personal, cheltuieli, finanțe\ncâte unul pe rând sau separate prin virgulă',
@@ -286,7 +285,8 @@ export default {
   // ---------- about ----------
   "site.about": "despre mine",
   "about.photoAlt": "Julius Nudelman",
-  "about.role": "Fondator și dezvoltator de aplicații indie",
+  "about.name": "Julius Nudelman",
+  "about.role": "Fondator și dezvoltator de aplicații indie din Ucraina 🇺🇦",
   "about.lede": "Construiesc aplicații care rezolvă probleme pe care le am chiar eu, și uneltele de pe acest site ca să le lansez.",
   "about.bio": "După 15 ani în e-commerce, lansarea propriilor produse și roluri de conducere în startup-uri achiziționate, acum îmi construiesc propriile aplicații: STATOK, un coach financiar cu AI, și Oleksa, un monitor de prețuri.",
   "about.backgroundTitle": "Experiență",
@@ -523,4 +523,10 @@ export default {
   "rev.playError": "Datele Google Play nu au putut fi încărcate ({error}). Încearcă din nou imediat.",
   "rev.playNotFound": "Aplicația nu a fost găsită pe Google Play. Verifică linkul sau numele pachetului.",
   "privacy.play": "Google Play nu acceptă cereri de la alte site-uri, așa că recenziile Google Play din Review Export trec prin acest site: transmite doar aplicația și limba cerute, păstrează răspunsul Google Play câteva minute ca cererile repetate să fie rapide și nu păstrează nimic despre tine.",
+  "rank.footnotePlay": "Clasamentele Google Play arată top 200 și se încarcă prin acest site (Google Play nu acceptă cereri de la alte site-uri); nu se păstrează nimic. Alertele de clasament sunt deocamdată doar pentru App Store.",
+  "rank.scanHintPlay": "Vezi în ce țări Google Play apare aplicația ta în clasamentele acestei categorii.",
+  "rank.scanAllPlay": "Scanează toate ~150 (câteva minute)",
+  "rank.card.storePlay": "Google Play · {country}",
+  "rank.shareTextPlay": "{app} e pe locul #{rank} în {genre} ({chart}) pe Google Play {flag} {country}!",
+  "aso.footnotePlay": "Pozițiile din Google Play vin din căutarea sa web și se încarcă prin acest site (Google Play nu acceptă cereri de la alte site-uri); nu se păstrează nimic. Arată primele 20–30 de aplicații pe termen, fără numărul de evaluări, deci nu există poziții mai departe și nici coloana „Evaluări top 10”. Rezultatele sunt ținute minte în acest browser, ca următoarea verificare să arate cum s-a mișcat fiecare cuvânt cheie.",
 };

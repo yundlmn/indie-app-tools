@@ -10,9 +10,9 @@ export default {
   'site.source': 'kód na githubu ↗',
 
   'tool.app-reveal': 'Udělejte ze záznamu obrazovky 3D video s telefonem.',
-  'tool.app-ranking': "Vložte odkaz z App Store, zjistěte pozici aplikace v její kategorii a dostávejte upozornění, když se změní.",
-  'tool.app-aso': 'Zjistěte, kde se vaše aplikace zobrazuje ve vyhledávání App Store pro každé klíčové slovo a kdo je před vámi.',
-  'tool.review-export': 'Čtěte, filtrujte a stahujte recenze z App Store jako CSV, z více zemí.',
+  "tool.app-ranking": "Vložte odkaz z App Store nebo Google Play, zjistěte pozici aplikace v její kategorii a dostávejte upozornění, když se změní.",
+  "tool.app-aso": "Zjistěte, kde se vaše aplikace zobrazuje ve vyhledávání App Store a Google Play u každého klíčového slova a kdo je výš.",
+  "tool.review-export": "Čtěte, filtrujte a stahujte recenze z App Store a Google Play jako CSV, z více zemí a jazyků.",
   'tool.icon-maker': 'Navrhněte ikonu aplikace v prohlížeči a exportujte všechny velikosti.',
   "tool.screenshot-framer": "Snímky obrazovky pro App Store a Google Play s popisky a rámečky zařízení, všechny velikosti v jednom zipu.",
 
@@ -21,8 +21,7 @@ export default {
   'home.before': 'Nástroje zdarma pro ',
   'home.after': ' *indie aplikací*',
   'home.who': 'vývojáře,tvůrce,makery,designéry,vibe kodéry,inženýry,zakladatele,snílky',
-  'home.lede':
-    'Vytvářejte videa k vydání, sledujte pozice v App Store, vylepšete stránku aplikace. Vše běží v prohlížeči, nebo si repozitář naklonujte a spusťte u sebe.',
+  'home.lede': "Vytvářejte videa k vydání, sledujte pozice v App Store a Google Play, vylepšete stránku aplikace. Vše běží v prohlížeči, nebo si repozitář naklonujte a spusťte u sebe.",
   'home.toolCount': '{live} dostupné · {soon} v přípravě',
   'home.live': '● dostupné',
   'home.soon': '○ brzy',
@@ -159,7 +158,7 @@ export default {
   'ar.err.modelLoading': 'Model telefonu se ještě načítá.',
   'ar.err.previewOnly': 'Náhled funguje, ale tento prohlížeč neumí exportovat. Použijte Chrome, Edge nebo Safari 17+.',
 
-  'rank.intro': 'Vložte odkaz z App Store a zjistěte, na kolikátém místě je aplikace ve své kategorii a ve kterých zemích je v žebříčcích.',
+  "rank.intro": "Vložte odkaz z App Store nebo Google Play a zjistěte, na kolikátém místě je aplikace ve své kategorii a ve kterých zemích je v žebříčcích.",
   'rank.check': 'Zjistit pozici',
   'rank.checking': 'Ověřování…',
   'rank.category': 'Kategorie',
@@ -258,7 +257,7 @@ export default {
   'rev.anonymous': 'Anonym',
   'rev.helpful': '{helpful} z {votes} považuje za užitečné',
 
-  'aso.intro': 'Vložte odkaz z App Store, přidejte klíčová slova a zjistěte, kde se vaše aplikace zobrazuje ve vyhledávání pro každé z nich a kdo je před vámi.',
+  "aso.intro": "Vložte odkaz z App Store nebo Google Play, přidejte klíčová slova a zjistěte, kde se vaše aplikace u každého z nich zobrazuje ve vyhledávání a kdo je výš.",
   'aso.load': 'Načíst aplikaci',
   'aso.keywords': 'klíčová slova',
   'aso.placeholder': 'rozpočet, výdaje, osobní finance\njedno na řádek nebo oddělená čárkami',
@@ -288,7 +287,8 @@ export default {
   // ---------- about ----------
   "site.about": "o mně",
   "about.photoAlt": "Julius Nudelman",
-  "about.role": "Zakladatel a nezávislý vývojář aplikací",
+  "about.name": "Julius Nudelman",
+  "about.role": "Zakladatel a nezávislý vývojář aplikací z Ukrajiny 🇺🇦",
   "about.lede": "Vytvářím aplikace, které řeší problémy, jež mám sám, a nástroje na tomto webu, které mi je pomáhají vydávat.",
   "about.bio": "Po 15 letech v e-commerce, vydávání vlastních produktů a manažerských rolích ve startupech, které prošly akvizicí, dnes vytvářím vlastní aplikace: STATOK, finančního AI kouče, a Oleksu, sledovač cen.",
   "about.backgroundTitle": "Zkušenosti",
@@ -525,4 +525,10 @@ export default {
   "rev.playError": "Data z Google Play se nepodařilo načíst ({error}). Zkuste to za chvíli znovu.",
   "rev.playNotFound": "Aplikace na Google Play nenalezena. Zkontrolujte odkaz nebo název balíčku.",
   "privacy.play": "Google Play nepřijímá požadavky z jiných webů, proto recenze z Google Play v Review Export jdou přes tento web: předá jen aplikaci a jazyk, na které se ptáte, odpověď Google Play si pár minut ponechá, aby opakované dotazy byly rychlé, a nic o vás neukládá.",
+  "rank.footnotePlay": "Žebříčky Google Play ukazují top 200 a načítají se přes tento web (Google Play nepřijímá požadavky z jiných webů); nic se neukládá. Upozornění na pozice zatím fungují jen pro App Store.",
+  "rank.scanHintPlay": "Zjistěte, ve kterých zemích Google Play je vaše aplikace v žebříčcích této kategorie.",
+  "rank.scanAllPlay": "Projít všech ~150 (pár minut)",
+  "rank.card.storePlay": "Google Play · {country}",
+  "rank.shareTextPlay": "{app} je na #{rank}. místě v {genre} ({chart}) na Google Play {flag} {country}!",
+  "aso.footnotePlay": "Pozice v Google Play pocházejí z jeho webového vyhledávání a načítají se přes tento web (Google Play nepřijímá požadavky z jiných webů); nic se neukládá. Ukazuje prvních 20–30 aplikací pro výraz, bez počtu hodnocení, takže pozice dál ani sloupec „Hodnocení top 10“ nejsou k dispozici. Výsledky se pamatují v tomto prohlížeči, takže další kontrola ukáže, jak se každé klíčové slovo posunulo.",
 };

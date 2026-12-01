@@ -14,9 +14,9 @@ export default {
 
   // Tool descriptions (tool names stay as they are).
   'tool.app-reveal': 'Turn a screen recording into a 3D phone reveal video.',
-  'tool.app-ranking': "Paste an App Store link, see where your app ranks in its category, and get notified when it moves.",
-  'tool.app-aso': 'See where your app shows up in App Store search for each keyword, and who ranks above you.',
-  'tool.review-export': 'Read, filter and download App Store reviews as CSV, across countries.',
+  "tool.app-ranking": "Paste an App Store or Google Play link, see where your app ranks in its category, and get notified when it moves.",
+  "tool.app-aso": "See where your app shows up in App Store and Google Play search for each keyword, and who ranks above you.",
+  "tool.review-export": "Read, filter and download App Store and Google Play reviews as CSV, across countries and languages.",
   'tool.icon-maker': 'Design an app icon in your browser and export every size.',
   "tool.screenshot-framer": "App Store and Google Play screenshots with captions and device frames, every size in one zip.",
 
@@ -29,8 +29,7 @@ export default {
   'home.before': 'Free tools for *indie app* ',
   'home.after': '',
   'home.who': 'developers,builders,makers,designers,vibe coders,engineers,founders,dreamers',
-  'home.lede':
-    'Make launch videos, check your App Store rankings, polish your store page. Everything runs in your browser, or clone the repo and run it on your machine.',
+  'home.lede': "Make launch videos, check your App Store and Google Play rankings, polish your store page. Everything runs in your browser, or clone the repo and run it on your machine.",
   'home.toolCount': '{live} live · {soon} in progress',
   'home.live': '● live',
   'home.soon': '○ soon',
@@ -172,7 +171,7 @@ export default {
   'ar.err.previewOnly': 'Preview works, but this browser can’t export. Use Chrome, Edge or Safari 17+.',
 
   // ---------- App Ranking ----------
-  'rank.intro': 'Paste an App Store link to see where your app ranks in its category, and which countries it charts in.',
+  "rank.intro": "Paste an App Store or Google Play link to see where your app ranks in its category, and which countries it charts in.",
   'rank.check': 'Check ranking',
   'rank.checking': 'Checking…',
   'rank.category': 'Category',
@@ -263,7 +262,7 @@ export default {
   'rev.helpful': '{helpful} of {votes} found helpful',
 
   // ---------- ASO Keywords ----------
-  'aso.intro': 'Paste an App Store link, add keywords, and see where your app shows up in search for each one, and who ranks above you.',
+  "aso.intro": "Paste an App Store or Google Play link, add keywords, and see where your app shows up in search for each one, and who ranks above you.",
   'aso.load': 'Load app',
   'aso.keywords': 'keywords',
   'aso.placeholder': 'budget tracker, expense manager, money app\none per line or comma-separated',
@@ -294,7 +293,8 @@ export default {
   // ---------- about ----------
   "site.about": "about",
   "about.photoAlt": "Julius Nudelman",
-  "about.role": "Founder & indie app developer",
+  "about.name": "Julius Nudelman",
+  "about.role": "Founder & indie app developer from Ukraine 🇺🇦",
   "about.lede": "I build apps that solve problems I have myself, and the tools on this site to help launch them.",
   "about.bio": "After 15 years in e-commerce, launching my own products and helping manage startups through acquisitions, I now build my own apps: STATOK, an AI money coach, and Oleksa, a price tracker.",
   "about.backgroundTitle": "Background",
@@ -531,4 +531,10 @@ export default {
   "rev.playError": "Couldn’t load Google Play data ({error}). Try again in a moment.",
   "rev.playNotFound": "App not found on Google Play. Check the link or package name.",
   "privacy.play": "Google Play doesn’t accept requests from other websites, so Google Play reviews in Review Export go through this site: it passes on only the app and language you asked about, keeps Google Play’s answer for a few minutes so repeat requests are quick, and stores nothing about you.",
+  "rank.footnotePlay": "Google Play’s charts list the top 200, loaded through this site (Google Play doesn’t accept requests from other websites); nothing is stored. Rank alerts are for the App Store only, for now.",
+  "rank.scanHintPlay": "See which Google Play countries your app charts in, in this category.",
+  "rank.scanAllPlay": "Scan all ~150 (a few minutes)",
+  "rank.card.storePlay": "Google Play · {country}",
+  "rank.shareTextPlay": "{app} is #{rank} in {genre} ({chart}) on Google Play {flag} {country}!",
+  "aso.footnotePlay": "Google Play positions come from its web search, loaded through this site (Google Play doesn’t accept requests from other websites); nothing is stored. It shows the first 20–30 apps for a term, without rating counts, so positions beyond that and the “Top-10 ratings” column aren’t available. Results are remembered in this browser, so the next check shows how each keyword moved.",
 };

@@ -242,3 +242,8 @@
     display: none;
   }
 }
+
+/* App Store / Google Play */
+.platform {
+  margin: 4px 0 12px;
+}

@@ -10,9 +10,9 @@ export default {
   'site.source': 'kod na githubie ↗',
 
   'tool.app-reveal': 'Zamień nagranie ekranu w film 3D z telefonem.',
-  'tool.app-ranking': "Wklej link do App Store, sprawdź miejsce aplikacji w jej kategorii i dostawaj powiadomienia, gdy się zmieni.",
-  'tool.app-aso': 'Sprawdź, gdzie Twoja aplikacja pojawia się w wyszukiwarce App Store dla każdego słowa kluczowego i kto jest wyżej.',
-  'tool.review-export': 'Czytaj, filtruj i pobieraj recenzje z App Store jako CSV, z wielu krajów.',
+  "tool.app-ranking": "Wklej link do App Store lub Google Play, sprawdź miejsce aplikacji w jej kategorii i dostawaj powiadomienia, gdy się zmieni.",
+  "tool.app-aso": "Zobacz, gdzie Twoja aplikacja pojawia się w wyszukiwaniu App Store i Google Play dla każdego słowa kluczowego i kto jest wyżej.",
+  "tool.review-export": "Czytaj, filtruj i pobieraj recenzje z App Store i Google Play jako CSV, z wielu krajów i języków.",
   'tool.icon-maker': 'Zaprojektuj ikonę aplikacji w przeglądarce i wyeksportuj wszystkie rozmiary.',
   "tool.screenshot-framer": "Zrzuty ekranu do App Store i Google Play z podpisami i ramkami urządzeń, wszystkie rozmiary w jednym zipie.",
 
@@ -21,8 +21,7 @@ export default {
   'home.before': 'Darmowe narzędzia dla ',
   'home.after': ' *aplikacji indie*',
   'home.who': 'programistów,twórców,makerów,projektantów,vibe koderów,inżynierów,założycieli,marzycieli',
-  'home.lede':
-    'Twórz filmy na premierę, sprawdzaj pozycje w App Store, dopracuj stronę aplikacji. Wszystko działa w przeglądarce, albo sklonuj repozytorium i uruchom je u siebie.',
+  'home.lede': "Twórz filmy na premierę, sprawdzaj pozycje w App Store i Google Play, dopracuj stronę aplikacji. Wszystko działa w przeglądarce, albo sklonuj repozytorium i uruchom je u siebie.",
   'home.toolCount': '{live} dostępne · {soon} w przygotowaniu',
   'home.live': '● dostępne',
   'home.soon': '○ wkrótce',
@@ -159,7 +158,7 @@ export default {
   'ar.err.modelLoading': 'Model telefonu wciąż się ładuje.',
   'ar.err.previewOnly': 'Podgląd działa, ale ta przeglądarka nie potrafi eksportować. Użyj Chrome, Edge lub Safari 17+.',
 
-  'rank.intro': 'Wklej link do App Store, aby sprawdzić miejsce aplikacji w jej kategorii i to, w których krajach jest w rankingach.',
+  "rank.intro": "Wklej link do App Store lub Google Play, aby sprawdzić miejsce aplikacji w jej kategorii i to, w których krajach jest w rankingach.",
   'rank.check': 'Sprawdź pozycję',
   'rank.checking': 'Sprawdzanie…',
   'rank.category': 'Kategoria',
@@ -258,7 +257,7 @@ export default {
   'rev.anonymous': 'Anonim',
   'rev.helpful': '{helpful} z {votes} uznało za pomocne',
 
-  'aso.intro': 'Wklej link do App Store, dodaj słowa kluczowe i sprawdź, gdzie Twoja aplikacja pojawia się w wyszukiwarce dla każdego z nich i kto jest wyżej.',
+  "aso.intro": "Wklej link do App Store lub Google Play, dodaj słowa kluczowe i zobacz, gdzie Twoja aplikacja pojawia się w wyszukiwaniu każdego z nich i kto jest wyżej.",
   'aso.load': 'Wczytaj aplikację',
   'aso.keywords': 'słowa kluczowe',
   'aso.placeholder': 'budżet domowy, kontrola wydatków, finanse\njedno w wierszu albo oddzielone przecinkami',
@@ -288,7 +287,8 @@ export default {
   // ---------- about ----------
   "site.about": "o mnie",
   "about.photoAlt": "Julius Nudelman",
-  "about.role": "Założyciel i niezależny twórca aplikacji",
+  "about.name": "Julius Nudelman",
+  "about.role": "Założyciel i niezależny twórca aplikacji z Ukrainy 🇺🇦",
   "about.lede": "Tworzę aplikacje, które rozwiązują problemy, z jakimi sam się mierzę, oraz narzędzia na tej stronie, które pomagają je wprowadzać na rynek.",
   "about.bio": "Po 15 latach w e-commerce, wprowadzaniu własnych produktów i rolach kierowniczych w przejętych startupach tworzę dziś własne aplikacje: STATOK, finansowego coacha AI, oraz Oleksę, tracker cen.",
   "about.backgroundTitle": "Doświadczenie",
@@ -525,4 +525,10 @@ export default {
   "rev.playError": "Nie udało się pobrać danych Google Play ({error}). Spróbuj ponownie za chwilę.",
   "rev.playNotFound": "Nie znaleziono aplikacji w Google Play. Sprawdź link lub nazwę pakietu.",
   "privacy.play": "Google Play nie przyjmuje zapytań z innych stron, więc recenzje Google Play w Review Export przechodzą przez tę stronę: przekazuje tylko aplikację i język, o które pytasz, trzyma odpowiedź Google Play przez kilka minut, aby powtórne zapytania były szybkie, i nie zapisuje nic o Tobie.",
+  "rank.footnotePlay": "Rankingi Google Play pokazują top 200 i są pobierane przez tę stronę (Google Play nie przyjmuje zapytań z innych stron); nic nie jest zapisywane. Alerty pozycji działają na razie tylko dla App Store.",
+  "rank.scanHintPlay": "Sprawdź, w których krajach Google Play Twoja aplikacja jest w rankingach tej kategorii.",
+  "rank.scanAllPlay": "Skanuj wszystkie ~150 (kilka minut)",
+  "rank.card.storePlay": "Google Play · {country}",
+  "rank.shareTextPlay": "{app} jest na miejscu #{rank} w {genre} ({chart}) w Google Play {flag} {country}!",
+  "aso.footnotePlay": "Pozycje w Google Play pochodzą z jego wyszukiwarki internetowej i są pobierane przez tę stronę (Google Play nie przyjmuje zapytań z innych stron); nic nie jest zapisywane. Pokazuje ona pierwsze 20–30 aplikacji dla frazy, bez liczby ocen, więc nie ma pozycji dalej ani kolumny „Oceny top 10”. Wyniki są zapamiętywane w tej przeglądarce, więc kolejne sprawdzenie pokaże, jak zmieniło się każde słowo kluczowe.",
 };

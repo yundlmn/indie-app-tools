@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
+import { devFunctions } from './scripts/dev-functions.mjs';
 import { siteFiles } from './scripts/site-files.mjs';
 
 // One site, one page per tool: tools/index.html is the home page and
@@ -44,7 +45,7 @@ function phoneModels() {
 export default defineConfig({
   root: resolve('tools'),
   publicDir: resolve('public'),
-  plugins: [phoneModels(), siteFiles()],
+  plugins: [phoneModels(), siteFiles(), devFunctions()],
   build: {
     // i18n.js waits for the chosen language before pages render
     // (top-level await); every browser the tools support has it.

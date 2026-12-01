@@ -10,9 +10,9 @@ export default {
   'site.source': 'github’da kaynak kod ↗',
 
   'tool.app-reveal': 'Ekran kaydını telefonlu bir 3D tanıtım videosuna dönüştürün.',
-  'tool.app-ranking': "Bir App Store bağlantısı yapıştırın, uygulamanızın kategorisindeki sırasını görün ve değiştiğinde bildirim alın.",
-  'tool.app-aso': 'Uygulamanızın her anahtar kelime için App Store aramasında nerede çıktığını ve kimlerin önünüzde olduğunu görün.',
-  'tool.review-export': 'App Store yorumlarını birçok ülkeden okuyun, filtreleyin ve CSV olarak indirin.',
+  "tool.app-ranking": "Bir App Store ya da Google Play bağlantısı yapıştırın, uygulamanızın kategorisindeki sırasını görün ve değiştiğinde bildirim alın.",
+  "tool.app-aso": "Uygulamanızın her anahtar kelime için App Store ve Google Play aramasında nerede çıktığını ve kimlerin önünüzde olduğunu görün.",
+  "tool.review-export": "App Store ve Google Play yorumlarını birçok ülke ve dilde okuyun, filtreleyin ve CSV olarak indirin.",
   'tool.icon-maker': 'Tarayıcıda uygulama simgesi tasarlayın ve tüm boyutları dışa aktarın.',
   "tool.screenshot-framer": "Yazı ve cihaz çerçeveli App Store ve Google Play ekran görüntüleri, tüm boyutlar tek zip’te.",
 
@@ -21,8 +21,7 @@ export default {
   'home.before': '*Indie uygulama* ',
   'home.after': ' için ücretsiz araçlar',
   'home.who': 'geliştiricileri,yapımcıları,üreticileri,tasarımcıları,vibe coder’ları,mühendisleri,kurucuları,hayalperestleri',
-  'home.lede':
-    'Lansman videoları hazırlayın, App Store sıralamalarınızı kontrol edin, mağaza sayfanızı iyileştirin. Her şey tarayıcıda çalışır; isterseniz depoyu klonlayıp kendi bilgisayarınızda çalıştırın.',
+  'home.lede': "Lansman videoları hazırlayın, App Store ve Google Play sıralamalarınızı kontrol edin, mağaza sayfanızı iyileştirin. Her şey tarayıcıda çalışır; isterseniz depoyu klonlayıp kendi bilgisayarınızda çalıştırın.",
   'home.toolCount': '{live} hazır · {soon} yolda',
   'home.live': '● hazır',
   'home.soon': '○ yakında',
@@ -159,7 +158,7 @@ export default {
   'ar.err.modelLoading': 'Telefon modeli hâlâ yükleniyor.',
   'ar.err.previewOnly': 'Önizleme çalışıyor ama bu tarayıcı dışa aktaramıyor. Chrome, Edge ya da Safari 17+ kullanın.',
 
-  'rank.intro': 'Uygulamanızın kategorisinde kaçıncı sırada olduğunu ve hangi ülkelerde listelere girdiğini görmek için bir App Store bağlantısı yapıştırın.',
+  "rank.intro": "Uygulamanızın kategorisinde kaçıncı sırada olduğunu ve hangi ülkelerde listelere girdiğini görmek için bir App Store ya da Google Play bağlantısı yapıştırın.",
   'rank.check': 'Sıralamayı gör',
   'rank.checking': 'Kontrol ediliyor…',
   'rank.category': 'Kategori',
@@ -248,7 +247,7 @@ export default {
   'rev.anonymous': 'Anonim',
   'rev.helpful': '{votes} kişiden {helpful} tanesi faydalı buldu',
 
-  'aso.intro': 'Bir App Store bağlantısı yapıştırın, anahtar kelimeler ekleyin ve uygulamanızın her biri için aramada nerede çıktığını ve kimlerin önünüzde olduğunu görün.',
+  "aso.intro": "Bir App Store ya da Google Play bağlantısı yapıştırın, anahtar kelimeler ekleyin ve uygulamanızın her biri için aramada nerede çıktığını ve kimlerin önünüzde olduğunu görün.",
   'aso.load': 'Uygulamayı yükle',
   'aso.keywords': 'anahtar kelimeler',
   'aso.placeholder': 'bütçe takibi, harcama yönetimi, finans\nher satıra bir tane ya da virgülle ayırın',
@@ -278,7 +277,8 @@ export default {
   // ---------- about ----------
   "site.about": "hakkımda",
   "about.photoAlt": "Julius Nudelman",
-  "about.role": "Kurucu ve bağımsız uygulama geliştiricisi",
+  "about.name": "Julius Nudelman",
+  "about.role": "Ukraynalı kurucu ve bağımsız uygulama geliştiricisi 🇺🇦",
   "about.lede": "Kendi yaşadığım sorunları çözen uygulamalar, onları yayınlamak için de bu sitedeki araçları geliştiriyorum.",
   "about.bio": "E-ticarette 15 yıl, kendi ürünlerimi piyasaya sürmek ve satın alınan girişimlerde yöneticilik yaptıktan sonra artık kendi uygulamalarımı geliştiriyorum: yapay zekâ destekli finans koçu STATOK ve fiyat takipçisi Oleksa.",
   "about.backgroundTitle": "Geçmiş",
@@ -515,4 +515,10 @@ export default {
   "rev.playError": "Google Play verileri yüklenemedi ({error}). Birazdan tekrar deneyin.",
   "rev.playNotFound": "Uygulama Google Play’de bulunamadı. Bağlantıyı veya paket adını kontrol edin.",
   "privacy.play": "Google Play başka sitelerden gelen istekleri kabul etmez, bu yüzden Review Export’taki Google Play yorumları bu siteden geçer: yalnızca sorduğunuz uygulamayı ve dili iletir, tekrar eden istekler hızlı olsun diye Google Play’in yanıtını birkaç dakika tutar ve sizinle ilgili hiçbir şey saklamaz.",
+  "rank.footnotePlay": "Google Play listeleri ilk 200’ü gösterir ve bu site üzerinden yüklenir (Google Play başka sitelerden gelen istekleri kabul etmez); hiçbir şey saklanmaz. Sıralama bildirimleri şimdilik yalnızca App Store için.",
+  "rank.scanHintPlay": "Uygulamanızın bu kategoride hangi Google Play ülkelerinde listelere girdiğini görün.",
+  "rank.scanAllPlay": "~150’sini tara (birkaç dakika)",
+  "rank.card.storePlay": "Google Play · {country}",
+  "rank.shareTextPlay": "{app}, Google Play {flag} {country} mağazasında {genre} ({chart}) listesinde #{rank} sırada!",
+  "aso.footnotePlay": "Google Play konumları web aramasından gelir ve bu site üzerinden yüklenir (Google Play başka sitelerden gelen istekleri kabul etmez); hiçbir şey saklanmaz. Bir terim için ilk 20–30 uygulamayı, puan sayısı olmadan gösterir; bu yüzden daha ötesindeki konumlar ve “İlk 10 puanları” sütunu yoktur. Sonuçlar bu tarayıcıda hatırlanır, böylece sonraki kontrol her anahtar kelimenin nasıl değiştiğini gösterir.",
 };

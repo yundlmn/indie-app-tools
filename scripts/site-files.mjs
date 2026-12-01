@@ -48,7 +48,7 @@ const toolList = () => live.map((t) => `- [${t.name}](${SITE_URL}/${t.id}/): ${e
 function llmsTxt() {
   return `# ${SITE.name}
 
-> Free, open-source tools for indie app developers, made by ${DEVELOPER.name}. Everything runs in the browser, with no sign-up: make 3D launch videos from screen recordings, check App Store rankings and keyword positions, export App Store reviews, and design app icons.
+> Free, open-source tools for indie app developers, made by ${DEVELOPER.name}. Everything runs in the browser, with no sign-up: make 3D launch videos from screen recordings, check App Store and Google Play rankings and keyword positions, export reviews from both stores, design app icons, and make store screenshots.
 
 ## Tools
 

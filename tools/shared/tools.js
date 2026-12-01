@@ -19,19 +19,19 @@ export const TOOLS = [
   {
     id: 'app-ranking',
     name: 'App Ranking',
-    desc: 'Paste an App Store link and see where your app ranks in its category.',
+    desc: 'Paste an App Store or Google Play link, see where your app ranks in its category, and get notified when it moves.',
     status: 'live',
   },
   {
     id: 'app-aso',
     name: 'ASO Keywords',
-    desc: 'See where your app shows up in App Store search for each keyword, and who ranks above you.',
+    desc: 'See where your app shows up in App Store and Google Play search for each keyword, and who ranks above you.',
     status: 'live',
   },
   {
     id: 'review-export',
     name: 'Review Export',
-    desc: 'Read, filter and download App Store reviews as CSV, across countries.',
+    desc: 'Read, filter and download App Store and Google Play reviews as CSV, across countries and languages.',
     status: 'live',
   },
   {

@@ -91,7 +91,11 @@
     <main class="tool-page">
       <section class="intro">
         <h1>app-ranking</h1>
-        <p data-i18n="rank.intro">Paste an App Store link to see where your app ranks in its category, and which countries it charts in.</p>
+        <p data-i18n="rank.intro">Paste an App Store or Google Play link to see where your app ranks in its category, and which countries it charts in.</p>
+        <div class="seg platform" id="platform">
+          <button type="button" data-platform="apple">App Store</button>
+          <button type="button" data-platform="play">Google Play</button>
+        </div>
         <form class="lookup" id="lookup">
           <span class="lookup-prompt" aria-hidden="true">$</span>
           <input id="app-input" type="text" inputmode="url" placeholder="https://apps.apple.com/…/id123456789" autocomplete="off" spellcheck="false" aria-label="App Store link or app ID" data-i18n-attr="aria-label:common.linkLabel" />
@@ -140,10 +144,10 @@
             <div class="panel-head">
               <h2 data-i18n="rank.otherCountries">other countries</h2>
             </div>
-            <p class="hint" id="scan-hint" data-i18n="rank.scanHint">See which App Store countries your app charts in, in this category.</p>
+            <p class="hint" id="scan-hint">See which App Store countries your app charts in, in this category.</p>
             <div class="scan-actions">
               <button class="ghost" id="scan-major" data-i18n="rank.scanMajor">Scan 30 major stores</button>
-              <button class="link" id="scan-all" data-i18n="rank.scanAll">Scan all ~150 (about 40 MB, a minute)</button>
+              <button class="link" id="scan-all">Scan all ~150 (about 40 MB, a minute)</button>
             </div>
             <div class="progress" id="scan-progress"><div></div></div>
             <table class="scan-table" id="scan-table" hidden>
@@ -155,7 +159,7 @@
             <p class="hint" id="scan-summary"></p>
           </section>
         </div>
-        <p class="hint footnote" data-i18n="rank.footnote">Apple publishes the top 100 of each chart; the App Store app shows 200, but places 101–200 aren't in any public data. Charts update a few times a day.</p>
+        <p class="hint footnote" id="footnote">Apple publishes the top 100 of each chart; the App Store app shows 200, but places 101–200 aren't in any public data. Charts update a few times a day.</p>
       </section>
     </main>
 

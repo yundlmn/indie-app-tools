@@ -10,9 +10,9 @@ export default {
   'site.source': 'Quellcode auf GitHub ↗',
 
   'tool.app-reveal': 'Mach aus einer Bildschirmaufnahme ein 3D-Reveal-Video mit Smartphone.',
-  'tool.app-ranking': "App-Store-Link einfügen, Platz deiner App in ihrer Kategorie sehen und benachrichtigt werden, wenn er sich ändert.",
-  'tool.app-aso': 'Sieh, wo deine App für jedes Keyword in der App-Store-Suche erscheint und wer vor dir liegt.',
-  'tool.review-export': 'App-Store-Bewertungen aus vielen Ländern lesen, filtern und als CSV herunterladen.',
+  "tool.app-ranking": "App-Store- oder Google-Play-Link einfügen, Platz deiner App in ihrer Kategorie sehen und benachrichtigt werden, wenn er sich ändert.",
+  "tool.app-aso": "Sieh, wo deine App in der Suche von App Store und Google Play für jedes Keyword erscheint und wer vor dir liegt.",
+  "tool.review-export": "Bewertungen aus App Store und Google Play lesen, filtern und als CSV herunterladen, über Länder und Sprachen hinweg.",
   'tool.icon-maker': 'Gestalte ein App-Icon im Browser und exportiere alle Größen.',
   "tool.screenshot-framer": "App-Store- und Google-Play-Screenshots mit Texten und Geräterahmen, alle Größen in einer ZIP-Datei.",
 
@@ -21,8 +21,7 @@ export default {
   'home.before': 'Kostenlose Tools für *Indie-App*-',
   'home.after': '',
   'home.who': 'Entwickler,Macher,Bastler,Designer,Vibecoder,Ingenieure,Gründer,Träumer',
-  'home.lede':
-    'Erstelle Launch-Videos, prüfe deine App-Store-Rankings, verbessere deine Store-Seite. Alles läuft im Browser – oder klone das Repo und starte es auf deinem Rechner.',
+  'home.lede': "Erstelle Launch-Videos, prüfe deine Rankings in App Store und Google Play, verbessere deine Store-Seite. Alles läuft im Browser – oder klone das Repo und starte es auf deinem Rechner.",
   'home.toolCount': '{live} verfügbar · {soon} in Arbeit',
   'home.live': '● verfügbar',
   'home.soon': '○ bald',
@@ -159,7 +158,7 @@ export default {
   'ar.err.modelLoading': 'Das Telefonmodell wird noch geladen.',
   'ar.err.previewOnly': 'Die Vorschau funktioniert, aber dieser Browser kann nicht exportieren. Nutze Chrome, Edge oder Safari 17+.',
 
-  'rank.intro': 'Füge einen App-Store-Link ein und sieh, auf welchem Platz deine App in ihrer Kategorie steht und in welchen Ländern sie in den Charts ist.',
+  "rank.intro": "Füge einen App-Store- oder Google-Play-Link ein und sieh, auf welchem Platz deine App in ihrer Kategorie steht und in welchen Ländern sie in den Charts ist.",
   'rank.check': 'Ranking prüfen',
   'rank.checking': 'Wird geprüft…',
   'rank.category': 'Kategorie',
@@ -248,7 +247,7 @@ export default {
   'rev.anonymous': 'Anonym',
   'rev.helpful': '{helpful} von {votes} fanden das hilfreich',
 
-  'aso.intro': 'Füge einen App-Store-Link ein, ergänze Keywords und sieh, wo deine App für jedes davon in der Suche erscheint und wer vor dir liegt.',
+  "aso.intro": "Füge einen App-Store- oder Google-Play-Link ein, gib Keywords an und sieh, wo deine App in der Suche für jedes erscheint und wer vor dir liegt.",
   'aso.load': 'App laden',
   'aso.keywords': 'Keywords',
   'aso.placeholder': 'Budget-Tracker, Ausgaben-Manager, Finanz-App\neins pro Zeile oder durch Kommas getrennt',
@@ -278,7 +277,8 @@ export default {
   // ---------- about ----------
   "site.about": "über mich",
   "about.photoAlt": "Julius Nudelman",
-  "about.role": "Gründer & Indie-App-Entwickler",
+  "about.name": "Julius Nudelman",
+  "about.role": "Gründer & Indie-App-Entwickler aus der Ukraine 🇺🇦",
   "about.lede": "Ich baue Apps, die Probleme lösen, die ich selbst habe – und die Tools auf dieser Seite, um sie zu launchen.",
   "about.bio": "Nach 15 Jahren im E-Commerce, eigenen Produkt-Launches und Führungsrollen in Start-ups, die übernommen wurden, baue ich heute meine eigenen Apps: STATOK, einen KI-Finanzcoach, und Oleksa, einen Preis-Tracker.",
   "about.backgroundTitle": "Hintergrund",
@@ -515,4 +515,10 @@ export default {
   "rev.playError": "Google-Play-Daten konnten nicht geladen werden ({error}). Versuche es gleich noch einmal.",
   "rev.playNotFound": "App bei Google Play nicht gefunden. Prüfe den Link oder Paketnamen.",
   "privacy.play": "Google Play nimmt keine Anfragen anderer Websites an, daher laufen Google-Play-Bewertungen in Review Export über diese Website: Sie gibt nur die App und Sprache weiter, nach denen du fragst, behält die Antwort von Google Play ein paar Minuten, damit Wiederholungen schnell gehen, und speichert nichts über dich.",
+  "rank.footnotePlay": "Die Charts von Google Play zeigen die Top 200 und werden über diese Website geladen (Google Play nimmt keine Anfragen anderer Websites an); nichts wird gespeichert. Rang-Benachrichtigungen gibt es vorerst nur für den App Store.",
+  "rank.scanHintPlay": "Sieh, in welchen Google-Play-Ländern deine App in dieser Kategorie in den Charts ist.",
+  "rank.scanAllPlay": "Alle ~150 scannen (ein paar Minuten)",
+  "rank.card.storePlay": "Google Play {country}",
+  "rank.shareTextPlay": "{app} ist auf Platz #{rank} in {genre} ({chart}) bei Google Play {flag} {country}!",
+  "aso.footnotePlay": "Google-Play-Positionen stammen aus der Websuche von Google Play und werden über diese Website geladen (Google Play nimmt keine Anfragen anderer Websites an); nichts wird gespeichert. Sie zeigt die ersten 20–30 Apps pro Begriff, ohne Anzahl der Bewertungen, daher gibt es keine Positionen darüber hinaus und keine Spalte „Top-10-Bewertungen“. Ergebnisse werden in diesem Browser gespeichert, damit die nächste Prüfung zeigt, wie sich jedes Keyword bewegt hat.",
 };

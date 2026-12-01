@@ -3,6 +3,7 @@ import '../../shared/site.js';
 import { lookupApp, parseAppInput, pool, SEARCH_LIMIT, searchApps } from '../../shared/appstore/apple.js';
 import { byName, countryName, flag, isAllowed } from '../../shared/appstore/countries.js';
 import { errorText, exampleLine } from '../../shared/appstore/ui.js';
+import { looksLikePlay, lookupPlayApp, parsePlayInput, playCategoryName, searchPlay } from '../../shared/playstore/google.js';
 import { trackEvent } from '../../shared/stats.js';
 import '../../shared/tool.css';
 import './style.css';
@@ -11,16 +12,58 @@ const $ = (s) => document.querySelector(s);
 const MAX_KEYWORDS = 30;
 
 // results: [{ keyword, position (1-based or null), apps (search results), before }]
-const state = { app: null, country: 'us', results: [], open: new Set() };
+// platform: 'apple' or 'play'. Google Play's web search shows only its first
+// 20–30 results (and no rating counts), so positions there stop at that.
+const state = { platform: 'apple', app: null, country: 'us', results: [], open: new Set() };
 let busy = false;
+const isPlay = () => state.platform === 'play';
+// How far a keyword's results were checked: Apple's 200, or what Google Play returned.
+const reach = (r) => (isPlay() ? r.apps.length : SEARCH_LIMIT);
+
+// ---------- platform ----------
+const PLAY_EXAMPLE = {
+  id: 'com.duolingo',
+  name: 'Duolingo',
+  url: 'https://play.google.com/store/apps/details?id=com.duolingo',
+  country: 'us',
+  keywords: ['learn spanish', 'language learning', 'learn english', 'duolingo'],
+};
+function setPlatform(p) {
+  state.platform = p;
+  $('#platform').querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b.dataset.platform === p));
+  $('#app-input').placeholder = p === 'play' ? 'https://play.google.com/store/apps/details?id=com.example.app' : 'https://apps.apple.com/…/id123456789';
+  $('#footnote').textContent = t(p === 'play' ? 'aso.footnotePlay' : 'aso.footnote');
+  exampleLine(
+    $('#example'),
+    (ex) => {
+      $('#app-input').value = ex.url;
+      openApp(ex.id, ex.country, { keywords: ex.keywords.join('\n'), run: true });
+    },
+    p === 'play' ? PLAY_EXAMPLE : undefined,
+  );
+}
+$('#platform').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b && !busy) setPlatform(b.dataset.platform);
+});
 
 // ---------- lookup ----------
 $('#lookup').addEventListener('submit', (e) => {
   e.preventDefault();
-  const parsed = parseAppInput($('#app-input').value);
-  if (!parsed) return showError(t('common.pasteError'));
-  openApp(parsed.id, parsed.country);
+  const text = $('#app-input').value;
+  // A Play link or package name switches to Google Play by itself, and an App Store link back.
+  if (looksLikePlay(text)) setPlatform('play');
+  else if (parseAppInput(text)) setPlatform('apple');
+  const parsed = isPlay() ? parsePlayInput(text) : parseAppInput(text);
+  if (!parsed) return showError(t('rev.pasteError'));
+  openApp(parsed.id, parsed.country ?? null);
 });
+
+// Google Play's app details, shaped like Apple's (see lookupApp in apple.js).
+async function lookupPlay(id) {
+  const p = await lookupPlayApp(id, 'en');
+  return { ...p, genres: [{ id: p.genre, name: playCategoryName(p.genre) }], store: 'us' };
+}
 
 function showError(msg) {
   $('#error').textContent = msg;
@@ -35,7 +78,7 @@ async function openApp(id, country, { keywords = null, run = false } = {}) {
   btn.disabled = true;
   btn.textContent = t('common.loading');
   try {
-    const app = await lookupApp(id, country ?? 'us');
+    const app = isPlay() ? await lookupPlay(id) : await lookupApp(id, country ?? 'us');
     state.app = app;
     state.results = [];
     state.open = new Set();
@@ -50,7 +93,7 @@ async function openApp(id, country, { keywords = null, run = false } = {}) {
     $('#result').hidden = false;
     if (run && parseKeywords().length) await check();
   } catch (err) {
-    showError(errorText(err));
+    showError(!isPlay() ? errorText(err) : err?.code === 'notFound' ? t('rev.playNotFound') : t('rev.playError', { error: err?.message ?? err }));
   } finally {
     btn.disabled = false;
     btn.textContent = t('aso.load');
@@ -68,7 +111,7 @@ function renderApp() {
   $('#app-card strong').textContent = a.name;
   $('#app-card span').textContent = `${a.developer} · ${a.genres.map((g) => g.name).join(', ')}${rating}`;
   $('#app-card a').href = a.url;
-  $('#app-card a').textContent = t('common.viewStore');
+  $('#app-card a').textContent = t(isPlay() ? 'rev.viewPlay' : 'common.viewStore');
 }
 
 // ---------- keywords ----------
@@ -156,11 +199,12 @@ async function check() {
   const bar = $('#progress');
   bar.classList.add('is-on');
   bar.firstElementChild.style.width = '0%';
+  const play = isPlay();
   const results = await pool(
     keywords,
-    4,
+    play ? 2 : 4,
     async (keyword) => {
-      const apps = await searchApps(keyword, country);
+      const apps = play ? await searchPlay(keyword, country) : await searchApps(keyword, country);
       const i = apps.findIndex((a) => a.id === app.id);
       return { keyword, position: i >= 0 ? i + 1 : null, apps };
     },
@@ -201,10 +245,11 @@ function record(id, country, { keyword, position }) {
   return before;
 }
 
-function change({ position, before }) {
+function change(r) {
+  const { position, before } = r;
   if (!before) return { text: t('aso.new'), cls: 'flat' };
   if (!before.position && !position) return { text: '—', cls: 'flat' };
-  if (!before.position) return { text: t('aso.inTop', { n: SEARCH_LIMIT }), cls: 'up' };
+  if (!before.position) return { text: t('aso.inTop', { n: reach(r) }), cls: 'up' };
   if (!position) return { text: t('aso.out', { was: before.position }), cls: 'down' };
   if (position === before.position) return { text: '=', cls: 'flat' };
   const d = before.position - position;
@@ -215,7 +260,9 @@ function change({ position, before }) {
 const compact = new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 });
 
 // Median rating count of the top 10: how established the competition is.
+// (Google Play's search results don't include rating counts.)
 function competition(apps) {
+  if (apps.some((a) => a.ratings == null)) return null;
   const counts = apps
     .slice(0, 10)
     .map((a) => a.ratings)
@@ -255,7 +302,7 @@ function renderResults() {
       <td><span class="tops"></span></td>
       <td class="hide-sm num"></td>`;
     tr.querySelector('.kw').textContent = r.keyword;
-    tr.querySelector('.pos').textContent = r.position ? `#${r.position}` : `>${SEARCH_LIMIT}`;
+    tr.querySelector('.pos').textContent = r.position ? `#${r.position}` : `>${reach(r)}`;
     tr.querySelector('.delta').textContent = c.text;
     tr.querySelector('.tops').append(
       ...r.apps.slice(0, 3).map((a) => {
@@ -299,14 +346,15 @@ function detailRow(r) {
     li.querySelector('.n').textContent = i + 1;
     li.querySelector('img').src = a.icon;
     li.querySelector('strong').textContent = a.name;
-    li.querySelector('small').textContent = `${a.developer} · ${a.ratings ? t('aso.ratings', { n: a.ratings, count: compact.format(a.ratings) }) : t('aso.noRatings')}`;
+    const rated = a.ratings != null ? (a.ratings ? t('aso.ratings', { n: a.ratings, count: compact.format(a.ratings) }) : t('aso.noRatings')) : a.score ? `★ ${a.score.toFixed(1)}` : '';
+    li.querySelector('small').textContent = [a.developer, rated].filter(Boolean).join(' · ');
     ol.append(li);
   }
   td.append(ol);
   if (r.position && r.position > 10) {
     td.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: t('aso.yourPos', { pos: r.position, kw: r.keyword }) }));
   } else if (!r.position) {
-    td.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: t('aso.notIn', { n: SEARCH_LIMIT, kw: r.keyword }) }));
+    td.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: t('aso.notIn', { n: reach(r), kw: r.keyword }) }));
   }
   tr.append(td);
   return tr;
@@ -319,7 +367,7 @@ $('#csv').addEventListener('click', () => {
     ['keyword', 'position', 'change', 'top_1', 'top_2', 'top_3', 'top10_median_ratings'].join(','),
     ...state.results
       .filter((r) => !r.error)
-      .map((r) => [r.keyword, r.position ?? `>${SEARCH_LIMIT}`, change(r).text, ...[0, 1, 2].map((i) => r.apps[i]?.name ?? ''), competition(r.apps) ?? ''].map(cell).join(',')),
+      .map((r) => [r.keyword, r.position ?? `>${reach(r)}`, change(r).text, ...[0, 1, 2].map((i) => r.apps[i]?.name ?? ''), competition(r.apps) ?? ''].map(cell).join(',')),
   ];
   const url = URL.createObjectURL(new Blob([`﻿${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
@@ -331,17 +379,14 @@ $('#csv').addEventListener('click', () => {
 
 // ?id=…&country=…&kw=a,b,c opens the app with those keywords and checks them.
 function syncUrl(keywords, country) {
-  history.replaceState(null, '', `?${new URLSearchParams({ id: state.app.id, country, kw: keywords.join(',') })}`);
+  history.replaceState(null, '', `?${new URLSearchParams({ [isPlay() ? 'play' : 'id']: state.app.id, country, kw: keywords.join(',') })}`);
 }
 
 const params = new URLSearchParams(location.search);
-if (params.get('id')) {
-  $('#app-input').value = `id${params.get('id')}`;
+const linked = params.get('play') ?? params.get('id');
+setPlatform(params.get('play') ? 'play' : 'apple');
+if (linked) {
+  $('#app-input').value = params.get('play') ?? `id${linked}`;
   const kw = params.get('kw');
-  openApp(params.get('id'), params.get('country'), { keywords: kw ? kw.split(',').join('\n') : null, run: !!kw });
+  openApp(linked, params.get('country'), { keywords: kw ? kw.split(',').join('\n') : null, run: !!kw });
 }
-
-exampleLine($('#example'), (ex) => {
-  $('#app-input').value = ex.url;
-  openApp(ex.id, ex.country, { keywords: ex.keywords.join('\n'), run: true });
-});

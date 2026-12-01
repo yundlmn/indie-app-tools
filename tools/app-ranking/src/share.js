@@ -137,8 +137,9 @@ export async function drawShareCard(result) {
   fitText(ctx, where, `600 {s}px ${SANS}`, 42, ww - 112);
   ctx.fillText(where, x, 726);
   ctx.fillStyle = C.muted;
-  fitText(ctx, `${flag(result.country)}  ${t('rank.card.store', { country: countryName(result.country) })}`, `500 {s}px ${SANS}`, 34, ww - 112);
-  ctx.fillText(`${flag(result.country)}  ${t('rank.card.store', { country: countryName(result.country) })}`, x, 782);
+  const storeLine = `${flag(result.country)}  ${t(result.platform === 'play' ? 'rank.card.storePlay' : 'rank.card.store', { country: countryName(result.country) })}`;
+  fitText(ctx, storeLine, `500 {s}px ${SANS}`, 34, ww - 112);
+  ctx.fillText(storeLine, x, 782);
 
   // Other countries it charts in.
   const others = (result.others ?? []).filter((o) => o.country !== result.country).slice(0, 4);
@@ -163,7 +164,7 @@ export async function drawShareCard(result) {
 
 export function shareText(result) {
   const name = result.app.name.split(':')[0];
-  return t('rank.shareText', { app: name, rank: result.rank, genre: result.genreName, chart: result.chartLabel, flag: flag(result.country), country: countryName(result.country) });
+  return t(result.platform === 'play' ? 'rank.shareTextPlay' : 'rank.shareText', { app: name, rank: result.rank, genre: result.genreName, chart: result.chartLabel, flag: flag(result.country), country: countryName(result.country) });
 }
 
 // A short burst of confetti over the page.

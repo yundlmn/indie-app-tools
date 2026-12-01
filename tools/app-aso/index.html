@@ -88,7 +88,11 @@
     <main class="tool-page">
       <section class="intro">
         <h1>app-aso</h1>
-        <p data-i18n="aso.intro">Paste an App Store link, add keywords, and see where your app shows up in search for each one, and who ranks above you.</p>
+        <p data-i18n="aso.intro">Paste an App Store or Google Play link, add keywords, and see where your app shows up in search for each one, and who ranks above you.</p>
+        <div class="seg platform" id="platform">
+          <button type="button" data-platform="apple">App Store</button>
+          <button type="button" data-platform="play">Google Play</button>
+        </div>
         <form class="lookup" id="lookup">
           <span class="lookup-prompt" aria-hidden="true">$</span>
           <input id="app-input" type="text" inputmode="url" placeholder="https://apps.apple.com/…/id123456789" autocomplete="off" spellcheck="false" aria-label="App Store link or app ID" data-i18n-attr="aria-label:common.linkLabel" />
@@ -135,7 +139,7 @@
           <p class="hint" data-i18n="aso.clickHint">Click a keyword to see its top 10. “Top-10 ratings” is the median rating count of the top 10 apps: higher means more established competition.</p>
         </section>
 
-        <p class="hint footnote" data-i18n="aso.footnote">Positions come from Apple’s public search service, which closely follows App Store search but isn’t guaranteed to match it exactly; it returns the first 200 results. Results are remembered in this browser, so the next check shows how each keyword moved.</p>
+        <p class="hint footnote" id="footnote">Positions come from Apple’s public search service, which closely follows App Store search but isn’t guaranteed to match it exactly; it returns the first 200 results. Results are remembered in this browser, so the next check shows how each keyword moved.</p>
       </section>
     </main>
     <script type="module" src="./src/main.js"></script>
