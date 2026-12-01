@@ -12,7 +12,7 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS presence_seen ON presence (seen)',
 ];
 
-export const EVENTS = ['video', 'ranking', 'reviews', 'keywords'];
+export const EVENTS = ['video', 'icon', 'ranking', 'reviews', 'keywords'];
 
 let ready = null;
 

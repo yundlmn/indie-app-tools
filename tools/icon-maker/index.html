@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Icon Maker · Indie App Tools</title>
+    <meta name="description" content="Design an app icon in your browser: layers, glass effects, dark and tinted versions, and every size for iOS, Android and the web. Free, no sign-up." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://indieapptools.com/icon-maker/" />
+    <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Indie App Tools" />
+    <meta property="og:title" content="Icon Maker · Indie App Tools" />
+    <meta property="og:description" content="Design an app icon in your browser: layers, glass effects, dark and tinted versions, and every size for iOS, Android and the web. Free, no sign-up." />
+    <meta property="og:url" content="https://indieapptools.com/icon-maker/" />
+    <meta property="og:image" content="https://indieapptools.com/og/icon-maker.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #0a0b0d;
+      }
+      html.i18n-pending body {
+        visibility: hidden;
+      }
+    </style>
+    <script>
+      // Not English? Stay hidden until shared/i18n.js has translated the page
+      // (mirrors its language choice), so no English text flashes first.
+      (function () {
+        var codes = ['uk', 'de', 'es', 'it', 'fr', 'ro', 'pl', 'cs', 'tr'], l;
+        try {
+          l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('iat:lang');
+        } catch (e) {}
+        if (!l) {
+          var prefs = navigator.languages || [navigator.language];
+          for (var i = 0; i < prefs.length && !l; i++) {
+            var base = String(prefs[i]).toLowerCase().split('-')[0];
+            if (base === 'en' || codes.indexOf(base) >= 0) l = base;
+          }
+        }
+        if (codes.indexOf(l) < 0) return;
+        var html = document.documentElement;
+        html.classList.add('i18n-pending');
+        setTimeout(function () {
+          html.classList.remove('i18n-pending');
+        }, 3000);
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header"></header>
+    <div class="app">
+      <aside class="panel">
+        <header class="brand">
+          <h1>icon-maker</h1>
+          <p data-i18n="im.tagline">Design an app icon, export every size.</p>
+        </header>
+
+        <section>
+          <div class="section-head">
+            <h2 data-i18n="im.templates">Start from</h2>
+            <button class="link" id="reset" type="button" data-i18n="im.reset">Reset</button>
+          </div>
+          <div class="templates" id="templates"></div>
+        </section>
+
+        <section>
+          <h2 data-i18n="im.background">Background</h2>
+          <div class="seg" id="bg-type">
+            <button data-type="solid" data-i18n="im.bg.solid">Solid</button>
+            <button data-type="linear" data-i18n="im.bg.linear">Linear</button>
+            <button data-type="radial" data-i18n="im.bg.radial">Radial</button>
+            <button data-type="mesh" data-i18n="im.bg.mesh">Mesh</button>
+          </div>
+          <div class="colors" id="bg-colors"></div>
+          <label class="slider" id="bg-angle-row"><span data-i18n="im.angle">Angle</span><input type="range" id="bg-angle" min="0" max="360" step="5" /><output></output></label>
+        </section>
+
+        <section>
+          <div class="section-head">
+            <h2 data-i18n="im.layers">Layers</h2>
+          </div>
+          <ol class="layer-list" id="layer-list"></ol>
+          <div class="add-layer">
+            <button type="button" data-add="symbol" data-i18n="im.add.symbol">+ Symbol</button>
+            <button type="button" data-add="shape" data-i18n="im.add.shape">+ Shape</button>
+            <button type="button" data-add="emoji" data-i18n="im.add.emoji">+ Emoji</button>
+            <button type="button" data-add="text" data-i18n="im.add.text">+ Text</button>
+            <label class="add-image"><input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden /><span data-i18n="im.add.image">+ Image</span></label>
+          </div>
+        </section>
+
+        <section id="layer-editor" hidden></section>
+
+        <section class="export">
+          <h2 data-i18n="im.export">Export</h2>
+          <label class="field"><span data-i18n="im.appName">App name</span><input type="text" id="app-name" maxlength="24" /></label>
+          <button class="primary" id="export-zip" data-i18n="im.exportZip">Download all sizes (.zip)</button>
+          <div class="export-more">
+            <button class="ghost" id="export-png" data-i18n="im.exportPng">PNG 1024</button>
+            <button class="ghost" id="save-project" data-i18n="im.save">Save project</button>
+            <label class="ghost open-project"><input type="file" accept="application/json,.json" hidden /><span data-i18n="im.open">Open project</span></label>
+          </div>
+          <p class="hint" id="status"></p>
+        </section>
+      </aside>
+
+      <main class="stage">
+        <div class="stage-bar">
+          <div class="seg" id="appearance">
+            <button data-appearance="default" class="is-active" data-i18n="im.look.default">Default</button>
+            <button data-appearance="dark" data-i18n="im.look.dark">Dark</button>
+            <button data-appearance="tinted" data-i18n="im.look.tinted">Tinted</button>
+          </div>
+          <label class="swatch-input" id="dark-bg-row" hidden><span data-i18n="im.darkBg">Backdrop</span><input type="color" id="dark-bg" /></label>
+          <label class="swatch-input" id="tint-row" hidden><span data-i18n="im.tint">Tint</span><input type="color" id="tint" /></label>
+          <div class="seg seg-small" id="mask">
+            <button data-mask="squircle" class="is-active" title="iOS">iOS</button>
+            <button data-mask="circle" title="Android">Android</button>
+          </div>
+        </div>
+        <div class="preview-wrap">
+          <canvas id="preview" width="1024" height="1024"></canvas>
+        </div>
+        <p class="hint stage-hint" data-i18n="im.dragHint">Drag the icon to move the selected layer, scroll to resize it.</p>
+        <div class="previews">
+          <div class="home" id="home"></div>
+          <div class="sizes" id="sizes"></div>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

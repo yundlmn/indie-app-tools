@@ -6,7 +6,7 @@
 import { EVENTS, openStore } from '../../server/stats-store.js';
 
 const ONLINE_WINDOW = 150_000; // a tab counts as online for 2.5 min after a ping (they ping every 60 s)
-const MAX_PER_EVENT = { video: 1, ranking: 1, reviews: 1, keywords: 30 };
+const MAX_PER_EVENT = { video: 1, icon: 1, ranking: 1, reviews: 1, keywords: 30 };
 
 // Basic flood guard: requests per minute per connection, kept in memory only
 // (per worker instance; nothing is stored).

@@ -502,11 +502,20 @@ a.tool-card:hover {
 }
 
 .stat-grid {
-  display: grid;
-  /* All seven in one row on desktop; they wrap on narrower screens. */
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  /* Tiles share the row and grow to fit their label; labels never wrap. */
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin: 0;
+}
+
+.stat-grid .stat {
+  flex: 1 1 auto;
+  min-width: 112px;
+}
+
+.stat dt {
+  white-space: nowrap;
 }
 
 .stat {

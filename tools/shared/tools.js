@@ -38,7 +38,7 @@ export const TOOLS = [
     id: 'icon-maker',
     name: 'Icon Maker',
     desc: 'Design an app icon in your browser and export every size.',
-    status: 'soon',
+    status: 'live',
   },
   {
     id: 'screenshot-framer',

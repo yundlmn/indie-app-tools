@@ -189,6 +189,7 @@ const STATS = [
   ['online', (d) => d.online],
   ['countries', (d) => d.countries],
   ['video', (d) => d.events.video],
+  ['icon', (d) => d.events.icon ?? 0],
   ['ranking', (d) => d.events.ranking],
   ['reviews', (d) => d.events.reviews],
   ['keywords', (d) => d.events.keywords],
