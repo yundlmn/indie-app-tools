@@ -10,7 +10,7 @@ export default {
   'site.source': 'Quellcode auf GitHub ↗',
 
   'tool.app-reveal': 'Mach aus einer Bildschirmaufnahme ein 3D-Reveal-Video mit Smartphone.',
-  'tool.app-ranking': 'App-Store-Link einfügen und sehen, auf welchem Platz deine App in ihrer Kategorie steht.',
+  'tool.app-ranking': "App-Store-Link einfügen, Platz deiner App in ihrer Kategorie sehen und benachrichtigt werden, wenn er sich ändert.",
   'tool.app-aso': 'Sieh, wo deine App für jedes Keyword in der App-Store-Suche erscheint und wer vor dir liegt.',
   'tool.review-export': 'App-Store-Bewertungen aus vielen Ländern lesen, filtern und als CSV herunterladen.',
   'tool.icon-maker': 'Gestalte ein App-Icon im Browser und exportiere alle Größen.',

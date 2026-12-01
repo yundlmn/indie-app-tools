@@ -10,7 +10,7 @@ export default {
   'site.source': 'github’da kaynak kod ↗',
 
   'tool.app-reveal': 'Ekran kaydını telefonlu bir 3D tanıtım videosuna dönüştürün.',
-  'tool.app-ranking': 'Bir App Store bağlantısı yapıştırın, uygulamanızın kategorisinde kaçıncı sırada olduğunu görün.',
+  'tool.app-ranking': "Bir App Store bağlantısı yapıştırın, uygulamanızın kategorisindeki sırasını görün ve değiştiğinde bildirim alın.",
   'tool.app-aso': 'Uygulamanızın her anahtar kelime için App Store aramasında nerede çıktığını ve kimlerin önünüzde olduğunu görün.',
   'tool.review-export': 'App Store yorumlarını birçok ülkeden okuyun, filtreleyin ve CSV olarak indirin.',
   'tool.icon-maker': 'Tarayıcıda uygulama simgesi tasarlayın ve tüm boyutları dışa aktarın.',

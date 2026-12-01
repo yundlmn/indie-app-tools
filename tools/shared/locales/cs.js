@@ -10,7 +10,7 @@ export default {
   'site.source': 'kód na githubu ↗',
 
   'tool.app-reveal': 'Udělejte ze záznamu obrazovky 3D video s telefonem.',
-  'tool.app-ranking': 'Vložte odkaz z App Store a zjistěte, na kolikátém místě je vaše aplikace ve své kategorii.',
+  'tool.app-ranking': "Vložte odkaz z App Store, zjistěte pozici aplikace v její kategorii a dostávejte upozornění, když se změní.",
   'tool.app-aso': 'Zjistěte, kde se vaše aplikace zobrazuje ve vyhledávání App Store pro každé klíčové slovo a kdo je před vámi.',
   'tool.review-export': 'Čtěte, filtrujte a stahujte recenze z App Store jako CSV, z více zemí.',
   'tool.icon-maker': 'Navrhněte ikonu aplikace v prohlížeči a exportujte všechny velikosti.',

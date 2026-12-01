@@ -10,7 +10,7 @@ export default {
   'site.source': 'code sur github ↗',
 
   'tool.app-reveal': 'Transformez un enregistrement d’écran en vidéo 3D avec un smartphone.',
-  'tool.app-ranking': 'Collez un lien App Store et voyez la place de votre app dans sa catégorie.',
+  'tool.app-ranking': "Collez un lien App Store, voyez la place de votre app dans sa catégorie et soyez prévenu quand elle bouge.",
   'tool.app-aso': 'Voyez où votre app apparaît dans la recherche App Store pour chaque mot-clé, et qui vous devance.',
   'tool.review-export': 'Lisez, filtrez et téléchargez en CSV les avis App Store de plusieurs pays.',
   'tool.icon-maker': 'Créez l’icône de votre app dans le navigateur et exportez toutes les tailles.',

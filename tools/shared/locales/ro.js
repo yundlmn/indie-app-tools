@@ -10,7 +10,7 @@ export default {
   'site.source': 'cod pe github ↗',
 
   'tool.app-reveal': 'Transformă o înregistrare de ecran într-un videoclip 3D cu telefon.',
-  'tool.app-ranking': 'Lipește un link din App Store și vezi pe ce loc e aplicația ta în categoria ei.',
+  'tool.app-ranking': "Lipește un link din App Store, vezi pe ce loc e aplicația ta în categoria ei și primește o notificare când se schimbă.",
   'tool.app-aso': 'Vezi unde apare aplicația ta în căutarea din App Store pentru fiecare cuvânt cheie și cine e înaintea ta.',
   'tool.review-export': 'Citește, filtrează și descarcă recenziile din App Store în CSV, din mai multe țări.',
   'tool.icon-maker': 'Creează iconița aplicației în browser și exportă toate dimensiunile.',

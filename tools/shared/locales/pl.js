@@ -10,7 +10,7 @@ export default {
   'site.source': 'kod na githubie ↗',
 
   'tool.app-reveal': 'Zamień nagranie ekranu w film 3D z telefonem.',
-  'tool.app-ranking': 'Wklej link do App Store i sprawdź, na którym miejscu jest Twoja aplikacja w swojej kategorii.',
+  'tool.app-ranking': "Wklej link do App Store, sprawdź miejsce aplikacji w jej kategorii i dostawaj powiadomienia, gdy się zmieni.",
   'tool.app-aso': 'Sprawdź, gdzie Twoja aplikacja pojawia się w wyszukiwarce App Store dla każdego słowa kluczowego i kto jest wyżej.',
   'tool.review-export': 'Czytaj, filtruj i pobieraj recenzje z App Store jako CSV, z wielu krajów.',
   'tool.icon-maker': 'Zaprojektuj ikonę aplikacji w przeglądarce i wyeksportuj wszystkie rozmiary.',

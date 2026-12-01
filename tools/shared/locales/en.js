@@ -14,7 +14,7 @@ export default {
 
   // Tool descriptions (tool names stay as they are).
   'tool.app-reveal': 'Turn a screen recording into a 3D phone reveal video.',
-  'tool.app-ranking': 'Paste an App Store link and see where your app ranks in its category.',
+  'tool.app-ranking': "Paste an App Store link, see where your app ranks in its category, and get notified when it moves.",
   'tool.app-aso': 'See where your app shows up in App Store search for each keyword, and who ranks above you.',
   'tool.review-export': 'Read, filter and download App Store reviews as CSV, across countries.',
   'tool.icon-maker': 'Design an app icon in your browser and export every size.',

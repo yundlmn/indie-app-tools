@@ -6,7 +6,7 @@ in your browser. Use them on the website, or run them on your own machine.
 | Tool | What it does | Status |
 |---|---|---|
 | [App Reveal](tools/app-reveal/) | Screen recording in, 3D phone reveal video out | Live |
-| [App Ranking](tools/app-ranking/) | Paste an App Store link, see where your app ranks in its category and which countries it charts in | Live |
+| [App Ranking](tools/app-ranking/) | Paste an App Store link, see where your app ranks in its category and which countries it charts in; get a notification when it moves | Live |
 | [ASO Keywords](tools/app-aso/) | See where your app shows up in App Store search for each keyword, and who ranks above you | Live |
 | [Review Export](tools/review-export/) | Read, filter and download App Store reviews as CSV, across countries | Live |
 | [Icon Maker](tools/icon-maker/) | Design an app icon with glass effects and dark/tinted versions, export every size for iOS, Android and web | Live |
