@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Julius Nudelman · Indie App Tools</title>
+    <meta name="description" content="Julius Nudelman: founder and indie app developer, co-founder of STATOK and maker of Oleksa and the free Indie App Tools." />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://indieapptools.com/about/" />
+    <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Indie App Tools" />
+    <meta property="og:title" content="Julius Nudelman · Indie App Tools" />
+    <meta property="og:description" content="Julius Nudelman: founder and indie app developer, co-founder of STATOK and maker of Oleksa and the free Indie App Tools." />
+    <meta property="og:url" content="https://indieapptools.com/about/" />
+    <meta property="og:image" content="https://indieapptools.com/og/about.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
+    <meta name="color-scheme" content="dark" />
+    <style>
+      html {
+        background: #0a0b0d;
+      }
+      html.i18n-pending body {
+        visibility: hidden;
+      }
+    </style>
+    <script>
+      // Not English? Stay hidden until shared/i18n.js has translated the page
+      // (mirrors its language choice), so no English text flashes first.
+      (function () {
+        var codes = ['uk', 'de', 'es', 'it', 'fr', 'ro', 'pl', 'cs', 'tr'], l;
+        try {
+          l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('iat:lang');
+        } catch (e) {}
+        if (!l) {
+          var prefs = navigator.languages || [navigator.language];
+          for (var i = 0; i < prefs.length && !l; i++) {
+            var base = String(prefs[i]).toLowerCase().split('-')[0];
+            if (base === 'en' || codes.indexOf(base) >= 0) l = base;
+          }
+        }
+        if (codes.indexOf(l) < 0) return;
+        var html = document.documentElement;
+        html.classList.add('i18n-pending');
+        setTimeout(function () {
+          html.classList.remove('i18n-pending');
+        }, 3000);
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header"></header>
+    <main class="home prose about">
+      <section class="about-hero">
+        <img class="about-photo" src="/about/julius.jpg" width="168" height="168" alt="Julius Nudelman" data-i18n-attr="alt:about.photoAlt" />
+        <div>
+          <p class="about-cmd"><span>$</span> whoami</p>
+          <h1>Julius Nudelman</h1>
+          <p class="about-role" data-i18n="about.role">Founder &amp; indie app developer</p>
+        </div>
+      </section>
+      <p class="lede" data-i18n="about.lede">I build apps that solve problems I have myself, and the tools on this site to help launch them.</p>
+      <p data-i18n="about.bio">After 15 years in e-commerce, launching my own products and helping manage startups through acquisitions, I now build my own apps: STATOK, an AI money coach, and Oleksa, a price tracker.</p>
+
+      <h2 data-i18n="about.backgroundTitle">Background</h2>
+      <ul class="about-list">
+        <li data-i18n="about.career1">15 years in e-commerce</li>
+        <li data-i18n="about.career2">Launched my own products, from idea to paying users</li>
+        <li data-i18n="about.career3">Management roles in startups that completed M&amp;A deals valued at over $200 million</li>
+        <li data-i18n="about.education">Master’s in Cyber Defence, SET University</li>
+      </ul>
+
+      <h2>STATOK</h2>
+      <p data-i18n="about.statok1">STATOK started with a personal need: most of us manage our money chaotically, and nothing on the market fit how I wanted to plan. It’s an AI financial assistant that helps you plan budgets, track payments and talk through your financial strategy by voice or chat.</p>
+      <p data-i18n="about.statok2">It began in 2024 as a student project at SET University and launched in 2026. Today it has 300+ users and its first paying subscribers, and it’s the first AI-powered financial assistant on the Ukrainian market. I build it with my technical co-founders Pavlo Pankratov and Mykhailo Maslov.</p>
+      <blockquote class="about-quote" data-i18n="about.quote">A founder cannot simply want to build a project — they have to live and breathe it.</blockquote>
+
+      <h2 id="apps" data-i18n="about.appsTitle">My apps</h2>
+      <div class="about-apps" id="about-apps"></div>
+
+      <h2 data-i18n="about.toolsTitle">Why these tools</h2>
+      <p data-i18n="about.tools">I built them for my own launches: reveal videos, ranking checks, review exports and keyword research. They turned out useful enough to share, so they’re free and open source.</p>
+
+      <h2 data-i18n="about.linksTitle">Find me</h2>
+      <ul class="about-links" id="about-links"></ul>
+    </main>
+    <script type="module" src="./about.js"></script>
+  </body>
+</html>

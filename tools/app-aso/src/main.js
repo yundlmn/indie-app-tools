@@ -1,7 +1,9 @@
+import { lang, t } from '../../shared/i18n.js';
 import '../../shared/site.js';
-import { EXAMPLE } from '../../shared/tools.js';
 import { lookupApp, parseAppInput, pool, SEARCH_LIMIT, searchApps } from '../../shared/appstore/apple.js';
 import { byName, countryName, flag, isAllowed } from '../../shared/appstore/countries.js';
+import { errorText, exampleLine } from '../../shared/appstore/ui.js';
+import { trackEvent } from '../../shared/stats.js';
 import '../../shared/tool.css';
 import './style.css';
 
@@ -16,7 +18,7 @@ let busy = false;
 $('#lookup').addEventListener('submit', (e) => {
   e.preventDefault();
   const parsed = parseAppInput($('#app-input').value);
-  if (!parsed) return showError('Paste an App Store link (apps.apple.com/…/id123…) or an app ID.');
+  if (!parsed) return showError(t('common.pasteError'));
   openApp(parsed.id, parsed.country);
 });
 
@@ -31,7 +33,7 @@ async function openApp(id, country, { keywords = null, run = false } = {}) {
   if (country && !isAllowed(country)) country = null;
   const btn = $('#lookup-btn');
   btn.disabled = true;
-  btn.textContent = 'Loading…';
+  btn.textContent = t('common.loading');
   try {
     const app = await lookupApp(id, country ?? 'us');
     state.app = app;
@@ -48,10 +50,10 @@ async function openApp(id, country, { keywords = null, run = false } = {}) {
     $('#result').hidden = false;
     if (run && parseKeywords().length) await check();
   } catch (err) {
-    showError(err.message);
+    showError(errorText(err));
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Load app';
+    btn.textContent = t('aso.load');
   }
 }
 
@@ -61,11 +63,12 @@ function renderApp() {
   $('#app-card').innerHTML = `
     <img alt="" width="72" height="72" />
     <div><strong></strong><span></span></div>
-    <a target="_blank" rel="noopener">View on the App Store</a>`;
+    <a target="_blank" rel="noopener"></a>`;
   $('#app-card img').src = a.icon;
   $('#app-card strong').textContent = a.name;
   $('#app-card span').textContent = `${a.developer} · ${a.genres.map((g) => g.name).join(', ')}${rating}`;
   $('#app-card a').href = a.url;
+  $('#app-card a').textContent = t('common.viewStore');
 }
 
 // ---------- keywords ----------
@@ -120,7 +123,7 @@ function renderSuggestions(list) {
   const box = $('#suggest');
   box.replaceChildren();
   if (!list.length) return;
-  box.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: 'From your listing:' }));
+  box.append(Object.assign(document.createElement('span'), { className: 'hint', textContent: t('aso.fromListing') }));
   for (const k of list) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -168,6 +171,7 @@ async function check() {
   bar.classList.remove('is-on');
   if (state.app !== app) return;
   state.country = country;
+  trackEvent('keywords', keywords.length);
   state.results = results.map((r, i) => (r?.error ? { keyword: keywords[i], error: r.error } : { ...r, before: record(app.id, country, r) }));
   state.open = new Set();
   renderResults();
@@ -198,17 +202,17 @@ function record(id, country, { keyword, position }) {
 }
 
 function change({ position, before }) {
-  if (!before) return { text: 'new', cls: 'flat' };
+  if (!before) return { text: t('aso.new'), cls: 'flat' };
   if (!before.position && !position) return { text: '—', cls: 'flat' };
-  if (!before.position) return { text: `in top ${SEARCH_LIMIT}`, cls: 'up' };
-  if (!position) return { text: `out (was #${before.position})`, cls: 'down' };
+  if (!before.position) return { text: t('aso.inTop', { n: SEARCH_LIMIT }), cls: 'up' };
+  if (!position) return { text: t('aso.out', { was: before.position }), cls: 'down' };
   if (position === before.position) return { text: '=', cls: 'flat' };
   const d = before.position - position;
   return d > 0 ? { text: `▲ ${d}`, cls: 'up' } : { text: `▼ ${-d}`, cls: 'down' };
 }
 
 // ---------- results ----------
-const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const compact = new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 });
 
 // Median rating count of the top 10: how established the competition is.
 function competition(apps) {
@@ -227,15 +231,17 @@ function renderResults() {
   const ok = state.results.filter((r) => !r.error);
   const found = ok.filter((r) => r.position);
   $('#results-panel').hidden = false;
-  $('#results-title').textContent = `results · ${flag(state.country)} ${countryName(state.country)}`;
-  $('#results-meta').textContent = `found for ${found.length} of ${ok.length} keywords${found.filter((r) => r.position <= 10).length ? ` · ${found.filter((r) => r.position <= 10).length} in the top 10` : ''}`;
+  const top10 = found.filter((r) => r.position <= 10).length;
+  $('#results-title').textContent = t('aso.resultsTitle', { country: `${flag(state.country)} ${countryName(state.country)}` });
+  $('#results-meta').textContent = t('aso.meta', { found: found.length, total: ok.length }) + (top10 ? t('aso.metaTop', { n: top10 }) : '');
   const rows = [];
   for (const r of state.results) {
     const tr = document.createElement('tr');
     tr.className = 'kw-row';
     tr.tabIndex = 0;
     if (r.error) {
-      tr.innerHTML = `<td class="kw"></td><td colspan="4" class="hint">Couldn’t check (${r.error.message})</td>`;
+      tr.innerHTML = `<td class="kw"></td><td colspan="4" class="hint"></td>`;
+      tr.lastElementChild.textContent = t('aso.couldNotCheck', { error: errorText(r.error) });
       tr.querySelector('.kw').textContent = r.keyword;
       rows.push(tr);
       continue;
@@ -293,14 +299,14 @@ function detailRow(r) {
     li.querySelector('.n').textContent = i + 1;
     li.querySelector('img').src = a.icon;
     li.querySelector('strong').textContent = a.name;
-    li.querySelector('small').textContent = `${a.developer} · ${a.ratings ? `${compact.format(a.ratings)} ratings` : 'no ratings yet'}`;
+    li.querySelector('small').textContent = `${a.developer} · ${a.ratings ? t('aso.ratings', { n: a.ratings, count: compact.format(a.ratings) }) : t('aso.noRatings')}`;
     ol.append(li);
   }
   td.append(ol);
   if (r.position && r.position > 10) {
-    td.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: `Your app is #${r.position} for “${r.keyword}”.` }));
+    td.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: t('aso.yourPos', { pos: r.position, kw: r.keyword }) }));
   } else if (!r.position) {
-    td.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: `Your app isn’t in the first ${SEARCH_LIMIT} results for “${r.keyword}”.` }));
+    td.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: t('aso.notIn', { n: SEARCH_LIMIT, kw: r.keyword }) }));
   }
   tr.append(td);
   return tr;
@@ -335,13 +341,7 @@ if (params.get('id')) {
   openApp(params.get('id'), params.get('country'), { keywords: kw ? kw.split(',').join('\n') : null, run: !!kw });
 }
 
-// The example: an app every developer knows (EXAMPLE in shared/tools.js).
-const exampleLink = document.createElement('a');
-exampleLink.href = '#';
-exampleLink.textContent = EXAMPLE.name;
-exampleLink.addEventListener('click', (e) => {
-  e.preventDefault();
-  $('#app-input').value = EXAMPLE.url;
-  openApp(EXAMPLE.id, EXAMPLE.country, { keywords: EXAMPLE.keywords.join('\n'), run: true });
+exampleLine($('#example'), (ex) => {
+  $('#app-input').value = ex.url;
+  openApp(ex.id, ex.country, { keywords: ex.keywords.join('\n'), run: true });
 });
-$('#example').append('No link handy? Try ', exampleLink, '.');

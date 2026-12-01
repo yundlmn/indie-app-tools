@@ -1,3 +1,4 @@
+import './shared/i18n.js';
 import { TOOLS } from './shared/tools.js';
 import './shared/site.js';
 import './home.css';

@@ -1,3 +1,5 @@
+import { lang } from '../i18n.js';
+
 // App Store countries by two-letter code. Names come from the browser
 // (Intl.DisplayNames); flags are regional-indicator emoji. A store that
 // doesn't exist or has no chart just fails and is skipped by the scan.
@@ -28,7 +30,8 @@ export const ALL = [...MAJOR, ...OTHERS];
 
 export const isAllowed = (code) => ALL.includes(code);
 
-const names = new Intl.DisplayNames(['en'], { type: 'region' });
+// Names in the interface language.
+const names = new Intl.DisplayNames([lang, 'en'], { type: 'region' });
 export const countryName = (code) => {
   try {
     return names.of(code.toUpperCase()) ?? code.toUpperCase();
@@ -40,4 +43,4 @@ export const countryName = (code) => {
 export const flag = (code) => String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 
 // Country list sorted by name, for the store picker.
-export const byName = () => [...ALL].sort((a, b) => countryName(a).localeCompare(countryName(b)));
+export const byName = () => [...ALL].sort((a, b) => countryName(a).localeCompare(countryName(b), lang));

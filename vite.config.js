@@ -45,6 +45,9 @@ export default defineConfig({
   publicDir: resolve('public'),
   plugins: [phoneModels()],
   build: {
+    // i18n.js waits for the chosen language before pages render
+    // (top-level await); every browser the tools support has it.
+    target: 'es2022',
     outDir: resolve('dist'),
     emptyOutDir: true,
     rollupOptions: {
@@ -53,6 +56,7 @@ export default defineConfig({
         // Cloudflare Pages serves 404.html for any unknown path.
         notfound: resolve('tools/404.html'),
         privacy: resolve('tools/privacy/index.html'),
+        about: resolve('tools/about/index.html'),
         ...Object.fromEntries(TOOLS.map((t) => [t, resolve(`tools/${t}/index.html`)])),
       },
     },

@@ -11,11 +11,11 @@
 
 export const CHART_SIZE = 100;
 
-// chart id → feed name and label. 'sales' is free or paid, matching the app.
+// chart id → feed name. The tools show free or paid (matching the app) and grossing.
 export const CHARTS = {
-  free: { feed: 'topfreeapplications', label: 'Top Free' },
-  paid: { feed: 'toppaidapplications', label: 'Top Paid' },
-  grossing: { feed: 'topgrossingapplications', label: 'Top Grossing' },
+  free: { feed: 'topfreeapplications' },
+  paid: { feed: 'toppaidapplications' },
+  grossing: { feed: 'topgrossingapplications' },
 };
 
 // Accepts an App Store link (apps.apple.com/ua/app/name/id123…), "id123" or
@@ -65,7 +65,7 @@ export async function lookupApp(id, country = 'us') {
       };
     }
   }
-  throw new Error('App not found. Check the link, or that the app is on the App Store.');
+  throw Object.assign(new Error('App not found. Check the link, or that the app is on the App Store.'), { code: 'notFound' });
 }
 
 // Top 100 for a country, chart and genre ('all' for every category):

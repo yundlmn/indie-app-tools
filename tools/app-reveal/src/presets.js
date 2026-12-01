@@ -50,13 +50,12 @@ export function motionAt(t, motion, stops) {
   return m;
 }
 
+// Each preset's name and description are in the locale files: ar.preset.<id>.
 const pose = () => ({ px: 0, py: 0, pz: 0, rx: 0, ry: 0, rz: 0, zoom: 1, bgx: 0, bgy: 0 });
 
 export const PRESETS = [
   {
     id: 'spin',
-    name: 'Spin In',
-    desc: 'Flies in from depth, turns from the back to the front',
     at(t, D, m = MOTION_DEFAULTS) {
       const s = pose();
       const intro = Math.min(2.6 / m.speed, D * 0.6);
@@ -80,8 +79,6 @@ export const PRESETS = [
   },
   {
     id: 'rise',
-    name: 'Rise Up',
-    desc: 'Rises from below, face tilted up, then floats',
     at(t, D, m = MOTION_DEFAULTS) {
       const s = pose();
       const intro = Math.min(2.2 / m.speed, D * 0.6);
@@ -102,8 +99,6 @@ export const PRESETS = [
   },
   {
     id: 'hero',
-    name: 'Hero Float',
-    desc: 'Three-quarter angle, slow turn and dolly-in',
     at(t, D, m = MOTION_DEFAULTS) {
       const s = pose();
       const intro = Math.min(1.8 / m.speed, D * 0.5);
@@ -121,8 +116,6 @@ export const PRESETS = [
   },
   {
     id: 'side',
-    name: 'Side Sweep',
-    desc: 'Slides in from the right at an angle, squares up at the end',
     at(t, D, m = MOTION_DEFAULTS) {
       const s = pose();
       const intro = Math.min(2.0 / m.speed, D * 0.5);
@@ -144,8 +137,6 @@ export const PRESETS = [
   },
   {
     id: 'drop',
-    name: 'Drop In',
-    desc: 'Falls from above and lands with a soft bounce',
     at(t, D, m = MOTION_DEFAULTS) {
       const s = pose();
       const intro = Math.min(1.8 / m.speed, D * 0.5);
@@ -168,8 +159,6 @@ export const PRESETS = [
   },
   {
     id: 'flip',
-    name: 'Flip Up',
-    desc: 'Flips forward end over end to face you',
     at(t, D, m = MOTION_DEFAULTS) {
       const s = pose();
       const intro = Math.min(2.0 / m.speed, D * 0.55);
@@ -190,8 +179,6 @@ export const PRESETS = [
   },
   {
     id: 'turntable',
-    name: 'Turntable',
-    desc: 'Showroom turn to one side, then the other, back to front',
     at(t, D, m = MOTION_DEFAULTS) {
       const s = pose();
       const intro = Math.min(1.2 / m.speed, D * 0.3);
@@ -209,8 +196,6 @@ export const PRESETS = [
   },
   {
     id: 'punch',
-    name: 'Zoom Punch',
-    desc: 'Punches in close from afar, then eases back to frame',
     at(t, D, m = MOTION_DEFAULTS) {
       const s = pose();
       const intro = Math.min(1.1 / m.speed, D * 0.4);

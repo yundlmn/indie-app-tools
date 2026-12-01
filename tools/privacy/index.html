@@ -23,51 +23,77 @@
       html {
         background: #0a0b0d;
       }
+      html.i18n-pending body {
+        visibility: hidden;
+      }
     </style>
+    <script>
+      // Not English? Stay hidden until shared/i18n.js has translated the page
+      // (mirrors its language choice), so no English text flashes first.
+      (function () {
+        var codes = ['uk', 'de', 'es', 'it', 'fr', 'ro', 'pl', 'cs', 'tr'], l;
+        try {
+          l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('iat:lang');
+        } catch (e) {}
+        if (!l) {
+          var prefs = navigator.languages || [navigator.language];
+          for (var i = 0; i < prefs.length && !l; i++) {
+            var base = String(prefs[i]).toLowerCase().split('-')[0];
+            if (base === 'en' || codes.indexOf(base) >= 0) l = base;
+          }
+        }
+        if (codes.indexOf(l) < 0) return;
+        var html = document.documentElement;
+        html.classList.add('i18n-pending');
+        setTimeout(function () {
+          html.classList.remove('i18n-pending');
+        }, 3000);
+      })();
+    </script>
   </head>
   <body>
     <header class="site-header"></header>
     <main class="home prose">
       <h1>privacy</h1>
-      <p class="lede">Short version: no accounts, no cookies, no ads, no tracking. Your files never leave your device.</p>
+      <p class="lede" data-i18n="privacy.lede">Short version: no accounts, no cookies, no ads, no tracking. Your files never leave your device.</p>
 
-      <h2>Your files stay on your device</h2>
-      <p>
+      <h2 data-i18n="privacy.filesTitle">Your files stay on your device</h2>
+      <p data-i18n="privacy.files">
         App Reveal reads your screen recordings, images and 3D models in your browser and renders the video there.
         Nothing is uploaded to us or anyone else.
       </p>
 
-      <h2>App Store data comes straight from Apple</h2>
+      <h2 data-i18n="privacy.appleTitle">App Store data comes straight from Apple</h2>
       <p>
-        App Ranking, Review Export and ASO Keywords ask Apple’s public App Store services for charts, reviews and
+        <span data-i18n="privacy.appleBefore">App Ranking, Review Export and ASO Keywords ask Apple’s public App Store services for charts, reviews and
         search results directly from your browser. Apple receives those requests like any visit to the App Store
-        website, under <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple’s privacy policy</a>.
-        We never see what you look up.
+        website, under </span><a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener" data-i18n="privacy.appleLink">Apple’s privacy policy</a><span data-i18n="privacy.appleAfter">.
+        We never see what you look up.</span>
       </p>
 
-      <h2>What’s saved, and where</h2>
-      <p>
-        To show how rankings and keywords move between visits, and to remember App Reveal’s motion settings, the tools
-        save small notes in your browser’s local storage. They stay on your device; clearing your browser’s site data
-        removes them.
+      <h2 data-i18n="privacy.savedTitle">What’s saved, and where</h2>
+      <p data-i18n="privacy.saved">
+        To show how rankings and keywords move between visits, and to remember your language and App Reveal’s motion
+        settings, the tools save small notes in your browser’s local storage. They stay on your device; clearing your
+        browser’s site data removes them.
       </p>
 
-      <h2>No cookies or tracking</h2>
-      <p>
+      <h2 data-i18n="privacy.trackingTitle">No cookies or tracking</h2>
+      <p data-i18n="privacy.tracking">
         There are no cookies, analytics trackers, ad networks or third-party scripts. The site is hosted on Cloudflare,
         which, like any host, briefly processes connection data (such as IP addresses) to deliver pages and stop abuse.
       </p>
 
-      <h2>Open source</h2>
+      <h2 data-i18n="privacy.sourceTitle">Open source</h2>
       <p>
-        Everything above can be checked in the <a id="repo" target="_blank" rel="noopener">source code</a>, and you
-        can run the tools on your own machine instead.
+        <span data-i18n="privacy.sourceBefore">Everything above can be checked in the </span><a id="repo" target="_blank" rel="noopener" data-i18n="privacy.sourceLink">source code</a><span data-i18n="privacy.sourceAfter">, and you
+        can run the tools on your own machine instead.</span>
       </p>
 
-      <h2>Questions</h2>
-      <p>Open an issue in the repository on GitHub.</p>
+      <h2 data-i18n="privacy.questionsTitle">Questions</h2>
+      <p data-i18n="privacy.questions">Open an issue in the repository on GitHub.</p>
 
-      <p class="updated">Last updated: <span id="updated">December 2026</span></p>
+      <p class="updated" id="updated">Last updated: December 2026</p>
     </main>
     <script type="module" src="./privacy.js"></script>
   </body>

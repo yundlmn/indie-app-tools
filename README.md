@@ -48,6 +48,31 @@ public lookup API into `tools/shared/apps.json` (icons in `public/apps/`); this
 also runs before every `npm run build`, and keeps the saved list if Apple can't
 be reached.
 
+## Site stats
+
+The home page shows anonymous totals: visits, visitors online now, number of
+countries, and how often each tool is used. No cookies and no IP addresses or
+personal data are stored; a random ID in `sessionStorage` (gone when the tab
+closes) counts who's online. `tools/shared/stats.js` sends the counts;
+`functions/api/stats.js` (a Cloudflare Pages Function) stores them in D1 via
+`server/stats-store.js`, creating its tables on first use.
+
+Setup, once: in Cloudflare create a D1 database (Storage & Databases → D1),
+then in the Pages project add a binding (Settings → Bindings → D1 database)
+named `DB` pointing to it, and redeploy. Without the binding, or when running
+`npm run dev`, the endpoint is missing and the stats block simply stays hidden.
+
+## Languages
+
+The interface is in English, Ukrainian, German, Spanish, Italian, French,
+Romanian, Polish, Czech and Turkish. Visitors get their browser's language if
+it's one of these (or pick one in the header menu; the choice is remembered).
+All text lives in `tools/shared/locales/<code>.js`, one file per language with
+the same keys as `en.js`; code uses `t('key')` and pages mark text with
+`data-i18n="key"`. `npm run check:locales` checks that every key used exists
+and that every language has every key, the same `{placeholders}` and the plural
+forms it needs.
+
 Adding a tool: create `tools/<id>/index.html` (with `<header class="site-header"></header>`
 and an import of `../../shared/site.js`), add `<id>` to `TOOLS` in `vite.config.js`,
 and set its entry in `tools/shared/tools.js` to `status: 'live'`.

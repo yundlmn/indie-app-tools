@@ -1,3 +1,5 @@
+import { lang, t } from './shared/i18n.js';
+import { fetchStats } from './shared/stats.js';
 import { SITE, TOOLS } from './shared/tools.js';
 import './shared/site.js';
 import './home.css';
@@ -5,23 +7,24 @@ import './home.css';
 const $ = (s) => document.querySelector(s);
 
 // ---------- tools, as `ls` output ----------
-const live = TOOLS.filter((t) => t.status === 'live').length;
-$('#tool-count').textContent = `${live} live · ${TOOLS.length - live} in progress`;
+const live = TOOLS.filter((tool) => tool.status === 'live').length;
+$('#tool-count').textContent = t('home.toolCount', { live, soon: TOOLS.length - live });
 $('#tools').replaceChildren(
-  ...TOOLS.map((t) => {
-    const isLive = t.status === 'live';
+  ...TOOLS.map((tool) => {
+    const isLive = tool.status === 'live';
     const card = document.createElement(isLive ? 'a' : 'div');
     card.className = `tool-card${isLive ? '' : ' is-soon'}`;
-    if (isLive) card.href = `/${t.id}/`;
+    if (isLive) card.href = `/${tool.id}/`;
     card.innerHTML = `
       <div class="tool-top"><span class="tool-path"></span><span class="badge"></span></div>
       <strong></strong>
       <p></p>
-      <span class="tool-run">${isLive ? 'run →' : 'building…'}</span>`;
-    card.querySelector('.tool-path').textContent = `./${t.id}`;
-    card.querySelector('.badge').textContent = isLive ? '● live' : '○ soon';
-    card.querySelector('strong').textContent = t.name;
-    card.querySelector('p').textContent = t.desc;
+      <span class="tool-run"></span>`;
+    card.querySelector('.tool-run').textContent = isLive ? t('home.run') : t('home.building');
+    card.querySelector('.tool-path').textContent = `./${tool.id}`;
+    card.querySelector('.badge').textContent = isLive ? t('home.live') : t('home.soon');
+    card.querySelector('strong').textContent = tool.name;
+    card.querySelector('p').textContent = t(`tool.${tool.id}`);
     return card;
   }),
 );
@@ -41,16 +44,75 @@ $('#repo-cta').href = SITE.repo;
 $('#copy-clone').addEventListener('click', async (e) => {
   try {
     await navigator.clipboard.writeText(clone);
-    e.target.textContent = 'copied ✓';
-    setTimeout(() => (e.target.textContent = 'copy'), 1500);
+    e.target.textContent = t('home.copied');
+    setTimeout(() => (e.target.textContent = t('home.copy')), 1500);
   } catch {}
 });
+
+// ---------- the headline: "indie app <who>" retypes itself ----------
+// The headline in the visitor's language: {before}{who}{after}, *stars*
+// marking the highlight. The first word is the real one (home.title, also the
+// h1's aria-label). See home.* in shared/locales.
+const WHO = t('home.who').split(',');
+
+function withHighlight(el, text) {
+  el.replaceChildren(
+    ...text.split('*').map((part, i) => {
+      if (i % 2 === 0) return part;
+      const hl = document.createElement('span');
+      hl.className = 'hl';
+      hl.textContent = part;
+      return hl;
+    }),
+  );
+}
+withHighlight($('#before'), t('home.before'));
+withHighlight($('#after'), t('home.after'));
+$('#who').textContent = WHO[0];
+
+// Reserve the tallest the headline gets with any of the words, so the page
+// below never jumps as it retypes (also on resize, when lines rewrap).
+function reserveHeight() {
+  const h1 = $('.hero h1');
+  const who = $('#who');
+  const shown = who.textContent;
+  h1.style.minHeight = '';
+  let tallest = 0;
+  for (const w of ['', ...WHO]) {
+    who.textContent = w;
+    tallest = Math.max(tallest, h1.getBoundingClientRect().height);
+  }
+  who.textContent = shown;
+  h1.style.minHeight = `${Math.ceil(tallest)}px`;
+}
+
+async function retype() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = $('#who');
+  reserveHeight();
+  addEventListener('resize', reserveHeight);
+  const h1 = el.closest('h1');
+  for (let i = 1; ; i = (i + 1) % WHO.length) {
+    await sleep(2400);
+    h1.classList.add('is-typing');
+    while (el.textContent) {
+      el.textContent = el.textContent.slice(0, -1);
+      await sleep(45);
+    }
+    await sleep(220);
+    for (const ch of WHO[i]) {
+      el.textContent += ch;
+      await sleep(70 + Math.random() * 60);
+    }
+    h1.classList.remove('is-typing');
+  }
+}
 
 // ---------- the demo session in the terminal window ----------
 // Each line: [kind, text]. 'cmd' lines are typed; the rest print at once.
 const SESSION = [
   ['cmd', 'ls tools/'],
-  ['out', TOOLS.map((t) => `${t.id}/`).join('  ')],
+  ['out', TOOLS.map((tool) => `${tool.id}/`).join('  ')],
   ['gap'],
   ['cmd', './app-reveal --in recording.mov --preset spin'],
   ['dim', 'rendering 240 frames · 1080×1920 · h264'],
@@ -119,3 +181,36 @@ async function play() {
   }
 }
 play();
+retype();
+
+// ---------- live stats (hidden until the stats service answers) ----------
+const STATS = [
+  ['visits', (d) => d.visits],
+  ['online', (d) => d.online],
+  ['countries', (d) => d.countries],
+  ['video', (d) => d.events.video],
+  ['ranking', (d) => d.events.ranking],
+  ['reviews', (d) => d.events.reviews],
+  ['keywords', (d) => d.events.keywords],
+];
+const num = new Intl.NumberFormat(lang);
+
+async function showStats() {
+  const data = await fetchStats();
+  if (!data) return;
+  $('#stat-grid').replaceChildren(
+    ...STATS.map(([key, pick]) => {
+      const box = document.createElement('div');
+      box.className = `stat${key === 'online' ? ' is-live' : ''}`;
+      const value = document.createElement('dd');
+      value.textContent = num.format(pick(data));
+      const label = document.createElement('dt');
+      label.textContent = t(`home.stat.${key}`);
+      box.append(value, label);
+      return box;
+    }),
+  );
+  $('#stats').hidden = false;
+}
+showStats();
+setInterval(() => document.visibilityState === 'visible' && showStats(), 60_000);

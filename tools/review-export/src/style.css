@@ -98,8 +98,12 @@
   padding: 7px 10px;
   border: 1px solid var(--line-strong);
   border-radius: 9px;
-  background: var(--surface);
+  background-color: var(--surface);
   font-size: 13px;
+}
+
+.filters select {
+  padding-right: 32px;
 }
 
 .filters input {

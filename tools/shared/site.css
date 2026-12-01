@@ -70,9 +70,64 @@ body {
   white-space: nowrap;
 }
 
-.site-logo img {
+.logo-mark {
   width: 26px;
   height: 26px;
+  flex: none;
+}
+
+/* Hover wink: the chevron shrinks into a closed eye, the cursor gives way to
+   a grin that draws itself, and an open eye pops in. */
+.logo-mark * {
+  transform-box: view-box;
+  transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.15s, stroke-dashoffset 0.25s ease-out;
+}
+
+.logo-chevron {
+  transform-origin: 21px 32px;
+}
+
+.logo-cursor {
+  transform-origin: 40px 41.75px;
+}
+
+.logo-eye {
+  transform-origin: 42px 25.5px;
+  transform: scale(0);
+}
+
+.logo-grin {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.site-logo:hover .logo-chevron,
+.site-logo:focus-visible .logo-chevron {
+  transform: translate(-3px, -6.5px) scale(0.7);
+}
+
+.site-logo:hover .logo-cursor,
+.site-logo:focus-visible .logo-cursor {
+  opacity: 0;
+  transform: scaleX(0.4);
+}
+
+.site-logo:hover .logo-eye,
+.site-logo:focus-visible .logo-eye {
+  transform: scale(1);
+  transition-delay: 0.08s;
+}
+
+.site-logo:hover .logo-grin,
+.site-logo:focus-visible .logo-grin {
+  stroke-dashoffset: 0;
+  transition-delay: 0.05s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark * {
+    transition: none;
+  }
 }
 
 .site-logo b {
@@ -136,6 +191,10 @@ body {
 }
 
 .site-links a:hover {
+  color: var(--accent);
+}
+
+.site-links a[aria-current='page'] {
   color: var(--accent);
 }
 
@@ -245,4 +304,93 @@ body {
 .site-legal b {
   color: var(--accent);
   font-weight: 500;
+}
+
+/* ---------- language menu ---------- */
+.site-lang {
+  position: relative;
+  flex: none;
+}
+
+.site-lang summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  color: var(--muted);
+  font: 12px var(--mono);
+  list-style: none;
+  cursor: pointer;
+}
+
+.site-lang summary::-webkit-details-marker {
+  display: none;
+}
+
+.site-lang summary::after {
+  content: '▾';
+  font-size: 10px;
+}
+
+.site-lang summary:hover,
+.site-lang[open] summary {
+  border-color: rgba(61, 220, 151, 0.5);
+  color: var(--accent);
+}
+
+.site-lang ul {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 180px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  list-style: none;
+}
+
+.site-lang li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--text);
+  font: 13px var(--sans);
+}
+
+.site-lang li a b {
+  width: 22px;
+  color: var(--dim);
+  font: 500 11px var(--mono);
+}
+
+.site-lang li a:hover {
+  background: var(--surface);
+}
+
+.site-lang li a[aria-current] b,
+.site-lang li a[aria-current] {
+  color: var(--accent);
+}
+
+/* Dropdowns: our own chevron, inset from the edge, instead of the browser's. */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237f8792' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 10px 6px;
+  cursor: pointer;
+}
+
+select:hover {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%233ddc97' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }

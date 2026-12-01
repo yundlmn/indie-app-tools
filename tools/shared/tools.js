@@ -53,6 +53,13 @@ export const TOOLS = [
 // the footer shows them on every page.
 export const DEVELOPER = {
   id: '1886838725',
+  // Shown on the site (the App Store account says "Yulii Nudelman").
+  name: 'Julius Nudelman',
+  linkedin: 'https://www.linkedin.com/in/julius-nudelman/',
+  threads: 'https://www.threads.com/@yu.ndlmn',
+  // Apps announced on the about page before they're on the App Store
+  // (icons live in public/about/: public/apps/ is rewritten by `npm run apps`).
+  upcoming: [{ id: 'mood-lock', name: 'Mood Lock', icon: '/about/mood-lock.png', url: 'https://moodlock.me' }],
   // Optional, by app id: a different tagline, or hide: true to leave one out.
   apps: {},
 };

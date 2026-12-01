@@ -1,12 +1,16 @@
-import { EXAMPLE, SITE } from '../../shared/tools.js';
+import { lang, t } from '../../shared/i18n.js';
+import { SITE } from '../../shared/tools.js';
 import '../../shared/site.js';
-import { CHART_SIZE, CHARTS, fetchChart, lookupApp, parseAppInput, pool } from '../../shared/appstore/apple.js';
+import { CHART_SIZE, fetchChart, lookupApp, parseAppInput, pool } from '../../shared/appstore/apple.js';
 import { ALL, MAJOR, byName, countryName, flag, isAllowed } from '../../shared/appstore/countries.js';
+import { errorText, exampleLine } from '../../shared/appstore/ui.js';
+import { trackEvent } from '../../shared/stats.js';
 import { confetti, drawShareCard, shareText } from './share.js';
 import '../../shared/tool.css';
 import './style.css';
 
 const $ = (s) => document.querySelector(s);
+const chartLabel = (id) => t(`rank.chart.${id}`);
 
 // app: from lookupApp. chart: 'free' | 'paid' | 'grossing'. sales: the app's
 // own sales chart ('free' or 'paid'). scan: country → { sales, grossing } ranks.
@@ -17,7 +21,7 @@ let loadId = 0;
 $('#lookup').addEventListener('submit', (e) => {
   e.preventDefault();
   const parsed = parseAppInput($('#app-input').value);
-  if (!parsed) return showError('Paste an App Store link (apps.apple.com/…/id123…) or an app ID.');
+  if (!parsed) return showError(t('common.pasteError'));
   openApp(parsed.id, { country: parsed.country });
 });
 
@@ -27,7 +31,7 @@ async function openApp(id, { country = null, genre = null, chart = null } = {}) 
   if (country && !isAllowed(country)) country = null;
   const btn = $('#lookup-btn');
   btn.disabled = true;
-  btn.textContent = 'Checking…';
+  btn.textContent = t('rank.checking');
   try {
     const app = await lookupApp(id, country ?? 'us');
     state.app = app;
@@ -42,10 +46,10 @@ async function openApp(id, { country = null, genre = null, chart = null } = {}) 
     $('#result').hidden = false;
     await loadChart();
   } catch (err) {
-    showError(err.message);
+    showError(errorText(err));
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Check ranking';
+    btn.textContent = t('rank.check');
   }
 }
 
@@ -60,16 +64,17 @@ function renderApp() {
   $('#app-card').innerHTML = `
     <img alt="" width="72" height="72" />
     <div><strong></strong><span></span></div>
-    <a target="_blank" rel="noopener">View on the App Store</a>`;
+    <a target="_blank" rel="noopener"></a>`;
   $('#app-card img').src = a.icon;
   $('#app-card strong').textContent = a.name;
-  $('#app-card span').textContent = `${a.developer} · ${a.free ? 'Free' : a.price}${rating}`;
+  $('#app-card span').textContent = `${a.developer} · ${a.free ? t('common.free') : a.price}${rating}`;
   $('#app-card a').href = a.url;
+  $('#app-card a').textContent = t('common.viewStore');
 }
 
 // ---------- controls ----------
-const genreName = () =>
-  state.genre === 'all' ? 'all apps' : (state.app.genres.find((g) => g.id === state.genre)?.name ?? 'its category');
+// Category names come from Apple, in the store's language.
+const genreName = () => (state.genre === 'all' ? t('rank.allApps') : (state.app.genres.find((g) => g.id === state.genre)?.name ?? ''));
 
 function renderControls() {
   const country = $('#country');
@@ -78,7 +83,7 @@ function renderControls() {
 
   $('#genre').replaceChildren(
     ...state.app.genres.map((g) => new Option(g.name, g.id)),
-    new Option('All apps (overall chart)', 'all'),
+    new Option(t('rank.allAppsOption'), 'all'),
   );
   $('#genre').value = state.genre;
 
@@ -87,12 +92,12 @@ function renderControls() {
       const b = document.createElement('button');
       b.type = 'button';
       b.dataset.chart = id;
-      b.textContent = CHARTS[id].label;
+      b.textContent = chartLabel(id);
       b.classList.toggle('is-active', id === state.chart);
       return b;
     }),
   );
-  $('#scan-col-sales').textContent = CHARTS[state.sales].label.replace('Top ', '');
+  $('#scan-col-sales').textContent = t(`rank.col.${state.sales}`);
 }
 
 $('#country').addEventListener('change', (e) => {
@@ -125,6 +130,7 @@ async function loadChart() {
     if (id !== loadId) return;
     const index = data.apps.findIndex((a) => a.id === app.id);
     state.rank = index >= 0 ? index + 1 : null;
+    trackEvent('ranking');
     renderRank(data);
     renderList(data);
     if (state.rank && state.rank <= 10) celebrateOnce();
@@ -132,7 +138,7 @@ async function loadChart() {
     if (id !== loadId) return;
     state.rank = null;
     $('#rank-big').textContent = '—';
-    $('#rank-sub').textContent = `Couldn’t load this chart (${err.message}). This store may not have one.`;
+    $('#rank-sub').textContent = t('rank.loadFailed', { error: errorText(err) });
     $('#rank-delta').textContent = '';
     $('#chart-list').replaceChildren();
     $('#share-btn').hidden = true;
@@ -144,19 +150,21 @@ async function loadChart() {
 
 function renderRank(data) {
   const { rank } = state;
-  const where = `in ${genreName()} · ${CHARTS[state.chart].label} · ${flag(state.country)} ${countryName(state.country)}`;
+  const where = t('rank.where', { genre: genreName(), chart: chartLabel(state.chart), country: `${flag(state.country)} ${countryName(state.country)}` });
   $('#rank-panel').classList.toggle('is-ranked', !!rank);
   $('#rank-panel').classList.toggle('is-top', !!rank && rank <= 10);
-  $('#rank-big').textContent = rank ? `#${rank}` : `Not in the top ${CHART_SIZE}`;
-  $('#rank-sub').textContent = rank
-    ? where
-    : `${where}. Try another category, the overall chart, or scan other countries below.`;
+  $('#rank-big').textContent = rank ? `#${rank}` : t('rank.notInTop', { n: CHART_SIZE });
+  $('#rank-sub').textContent = rank ? where : t('rank.notRankedHint', { where });
   $('#rank-delta').textContent = describeChange(recordHistory(rank));
   $('#share-btn').hidden = !rank;
   $('#jump-btn').hidden = !rank;
-  $('#list-title').textContent = `${CHARTS[state.chart].label} ${data.apps.length} · ${state.genre === 'all' ? 'All apps' : genreName()}`;
+  $('#list-title').textContent = t('rank.listTitle', {
+    chart: chartLabel(state.chart),
+    n: data.apps.length,
+    genre: state.genre === 'all' ? t('rank.allAppsTitle') : genreName(),
+  });
   $('#list-updated').textContent = data.updated
-    ? `Updated ${new Date(data.updated).toLocaleString('en', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`
+    ? t('rank.updated', { time: new Date(data.updated).toLocaleString(lang, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) })
     : '';
 }
 
@@ -218,14 +226,15 @@ function recordHistory(rank) {
 }
 
 function describeChange(before) {
-  if (!before) return 'First check of this chart in this browser. Come back later to see how it moves.';
-  const when = new Date(before.t).toLocaleDateString('en', { day: 'numeric', month: 'short' });
+  if (!before) return t('rank.history.first');
+  const date = new Date(before.t).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
   const { rank } = state;
-  if (!before.rank && !rank) return `Also not in the top ${CHART_SIZE} on ${when}.`;
-  if (!before.rank) return `New in the top ${CHART_SIZE} since ${when}.`;
-  if (!rank) return `Dropped out of the top ${CHART_SIZE} since ${when} (was #${before.rank}).`;
-  if (rank === before.rank) return `Same as on ${when}.`;
-  return rank < before.rank ? `▲ Up ${before.rank - rank} since ${when} (was #${before.rank}).` : `▼ Down ${rank - before.rank} since ${when} (was #${before.rank}).`;
+  const was = before.rank;
+  if (!was && !rank) return t('rank.history.alsoNot', { n: CHART_SIZE, date });
+  if (!was) return t('rank.history.new', { n: CHART_SIZE, date });
+  if (!rank) return t('rank.history.out', { n: CHART_SIZE, date, was });
+  if (rank === was) return t('rank.history.same', { date });
+  return rank < was ? t('rank.history.up', { d: was - rank, date, was }) : t('rank.history.down', { d: rank - was, date, was });
 }
 
 // ---------- other countries ----------
@@ -279,7 +288,7 @@ function renderScan(failed) {
   $('#scan-table tbody').replaceChildren(
     ...ranked.map(([c, r]) => {
       const tr = document.createElement('tr');
-      tr.title = 'Show this store';
+      tr.title = t('rank.showStore');
       tr.innerHTML = '<td></td><td></td><td></td>';
       tr.children[0].textContent = `${flag(c)} ${countryName(c)}`;
       tr.children[1].textContent = cell(r.sales);
@@ -296,10 +305,11 @@ function renderScan(failed) {
   );
   $('#scan-table').hidden = !ranked.length;
   const checked = state.scan.size;
-  const skipped = failed ? ` ${failed} chart${failed === 1 ? '' : 's'} couldn’t be loaded.` : '';
-  $('#scan-summary').textContent = ranked.length
-    ? `Charts in ${ranked.length} of ${checked} stores checked in ${genreName()}.${skipped}`
-    : `Not in the top ${CHART_SIZE} of ${genreName()} in any of the ${checked} stores checked.${skipped}`;
+  const skipped = failed ? ` ${t('rank.scanFailed', { n: failed })}` : '';
+  $('#scan-summary').textContent =
+    (ranked.length
+      ? t('rank.scanSummary', { ranked: ranked.length, checked, genre: genreName() })
+      : t('rank.scanNone', { n: CHART_SIZE, genre: genreName(), checked })) + skipped;
 }
 
 $('#scan-major').addEventListener('click', () => scan(MAJOR));
@@ -316,8 +326,8 @@ $('#share-btn').addEventListener('click', async () => {
   const result = {
     app: state.app,
     rank: state.rank,
-    chartLabel: CHARTS[state.chart].label,
-    genreName: state.genre === 'all' ? 'all apps' : genreName(),
+    chartLabel: chartLabel(state.chart),
+    genreName: genreName(),
     country: state.country,
     others,
     site: SITE.domain,
@@ -350,8 +360,8 @@ $('#share-download').addEventListener('click', () => {
 $('#share-copy').addEventListener('click', async (e) => {
   try {
     await navigator.clipboard.writeText($('#share-dialog').dataset.text);
-    e.target.textContent = 'Copied';
-    setTimeout(() => (e.target.textContent = 'Copy text'), 1500);
+    e.target.textContent = t('rank.copied');
+    setTimeout(() => (e.target.textContent = t('rank.copyText')), 1500);
   } catch {}
 });
 
@@ -374,14 +384,7 @@ if (params.get('id')) {
   openApp(params.get('id'), { country: params.get('country'), genre: params.get('genre'), chart: params.get('chart') });
 }
 
-// Example: one of the developer's own apps.
-// The example: an app every developer knows (EXAMPLE in shared/tools.js).
-const exampleLink = document.createElement('a');
-exampleLink.href = '#';
-exampleLink.textContent = EXAMPLE.name;
-exampleLink.addEventListener('click', (e) => {
-  e.preventDefault();
-  $('#app-input').value = EXAMPLE.url;
-  openApp(EXAMPLE.id, { country: EXAMPLE.country });
+exampleLine($('#example'), (ex) => {
+  $('#app-input').value = ex.url;
+  openApp(ex.id, { country: ex.country });
 });
-$('#example').append('No link handy? Try ', exampleLink, '.');

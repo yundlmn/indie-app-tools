@@ -1,5 +1,6 @@
 // The share card (a 1080×1080 PNG for socials) and a confetti burst for
 // top-10 results.
+import { lang, t } from '../../shared/i18n.js';
 import { countryName, flag } from '../../shared/appstore/countries.js';
 
 const SIZE = 1080;
@@ -132,16 +133,17 @@ export async function drawShareCard(result) {
   ctx.fillText(`#${result.rank}`, x - 8, 650);
 
   ctx.fillStyle = '#d8dce2';
-  fitText(ctx, `in ${result.genreName} · ${result.chartLabel}`, `600 {s}px ${SANS}`, 42, ww - 112);
-  ctx.fillText(`in ${result.genreName} · ${result.chartLabel}`, x, 726);
+  const where = t('rank.card.in', { genre: result.genreName, chart: result.chartLabel });
+  fitText(ctx, where, `600 {s}px ${SANS}`, 42, ww - 112);
+  ctx.fillText(where, x, 726);
   ctx.fillStyle = C.muted;
-  ctx.font = `500 34px ${SANS}`;
-  ctx.fillText(`${flag(result.country)}  ${countryName(result.country)} App Store`, x, 782);
+  fitText(ctx, `${flag(result.country)}  ${t('rank.card.store', { country: countryName(result.country) })}`, `500 {s}px ${SANS}`, 34, ww - 112);
+  ctx.fillText(`${flag(result.country)}  ${t('rank.card.store', { country: countryName(result.country) })}`, x, 782);
 
   // Other countries it charts in.
   const others = (result.others ?? []).filter((o) => o.country !== result.country).slice(0, 4);
   if (others.length) {
-    const line = `✓ also ${others.map((o) => `#${o.rank} ${flag(o.country)}`).join('  ')}`;
+    const line = `${t('rank.card.also')} ${others.map((o) => `#${o.rank} ${flag(o.country)}`).join('  ')}`;
     ctx.fillStyle = C.green;
     fitText(ctx, line, `500 {s}px ${MONO}`, 28, ww - 112);
     ctx.fillText(line, x, 852);
@@ -150,7 +152,7 @@ export async function drawShareCard(result) {
   // Below the window: the date and the site.
   ctx.font = `26px ${MONO}`;
   ctx.fillStyle = C.muted;
-  const date = new Date().toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+  const date = new Date().toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
   ctx.fillText(date, wx + 8, 1004);
   ctx.textAlign = 'right';
   ctx.fillStyle = C.text;
@@ -161,7 +163,7 @@ export async function drawShareCard(result) {
 
 export function shareText(result) {
   const name = result.app.name.split(':')[0];
-  return `${name} is #${result.rank} in ${result.genreName} (${result.chartLabel}) on the ${flag(result.country)} ${countryName(result.country)} App Store!`;
+  return t('rank.shareText', { app: name, rank: result.rank, genre: result.genreName, chart: result.chartLabel, flag: flag(result.country), country: countryName(result.country) });
 }
 
 // A short burst of confetti over the page.

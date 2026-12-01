@@ -1,7 +1,9 @@
+import { lang, t } from '../../shared/i18n.js';
 import '../../shared/site.js';
-import { EXAMPLE } from '../../shared/tools.js';
 import { fetchReviews, lookupApp, parseAppInput, pool, REVIEW_PAGES } from '../../shared/appstore/apple.js';
 import { ALL, MAJOR, byName, countryName, flag, isAllowed } from '../../shared/appstore/countries.js';
+import { errorText, exampleLine } from '../../shared/appstore/ui.js';
+import { trackEvent } from '../../shared/stats.js';
 import '../../shared/tool.css';
 import './style.css';
 
@@ -17,7 +19,7 @@ let busy = false;
 $('#lookup').addEventListener('submit', (e) => {
   e.preventDefault();
   const parsed = parseAppInput($('#app-input').value);
-  if (!parsed) return showError('Paste an App Store link (apps.apple.com/…/id123…) or an app ID.');
+  if (!parsed) return showError(t('common.pasteError'));
   openApp(parsed.id, parsed.country);
 });
 
@@ -33,7 +35,7 @@ async function openApp(id, country) {
   if (country && !isAllowed(country)) country = null;
   const btn = $('#lookup-btn');
   btn.disabled = true;
-  btn.textContent = 'Loading…';
+  btn.textContent = t('common.loading');
   try {
     const app = await lookupApp(id, country ?? 'us');
     Object.assign(state, { app, reviews: [], fetched: new Map(), stars: new Set(), shown: PAGE });
@@ -47,24 +49,25 @@ async function openApp(id, country) {
     history.replaceState(null, '', `?${new URLSearchParams({ id: app.id, country: store })}`);
     await fetchCountries([store]);
   } catch (err) {
-    showError(err.message);
+    showError(errorText(err));
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Get reviews';
+    btn.textContent = t('rev.get');
   }
 }
 
 function renderApp() {
   const a = state.app;
-  const rating = a.rating ? ` · ★ ${a.rating.toFixed(1)} from ${a.ratings} ratings` : '';
+  const rating = a.rating ? ` · ${t('rev.ratingsFrom', { rating: a.rating.toFixed(1), n: a.ratings })}` : '';
   $('#app-card').innerHTML = `
     <img alt="" width="72" height="72" />
     <div><strong></strong><span></span></div>
-    <a target="_blank" rel="noopener">View on the App Store</a>`;
+    <a target="_blank" rel="noopener"></a>`;
   $('#app-card img').src = a.icon;
   $('#app-card strong').textContent = a.name;
   $('#app-card span').textContent = `${a.developer}${rating}`;
   $('#app-card a').href = a.url;
+  $('#app-card a').textContent = t('common.viewStore');
 }
 
 // ---------- fetching ----------
@@ -78,8 +81,11 @@ async function fetchCountries(codes) {
   setButtons(false);
   let done = 0;
   let found = 0;
-  const status = (extra = '') =>
-    ($('#fetch-status').textContent = `Fetching ${todo.length === 1 ? countryName(todo[0]) : `${done} of ${todo.length} stores`}… ${found} reviews${extra}`);
+  const status = () =>
+    ($('#fetch-status').textContent =
+      todo.length === 1
+        ? t('rev.fetchingOne', { country: countryName(todo[0]), reviews: t('rev.nReviews', { n: found }) })
+        : t('rev.fetchingMany', { done, total: todo.length, reviews: t('rev.nReviews', { n: found }) }));
   status();
   const results = await pool(
     todo,
@@ -110,9 +116,10 @@ async function fetchCountries(codes) {
   }
   const stores = state.fetched.size;
   $('#fetch-status').textContent =
-    `${state.reviews.length} reviews from ${stores} store${stores === 1 ? '' : 's'}` +
-    (failed ? ` · ${failed} store${failed === 1 ? '' : 's'} couldn’t be loaded` : '');
+    t('rev.fetched', { reviews: t('rev.nReviews', { n: state.reviews.length }), stores: t('rev.nStores', { n: stores }) }) +
+    (failed ? ` · ${t('rev.storesFailed', { n: failed })}` : '');
   state.shown = PAGE;
+  trackEvent('reviews');
   renderFilters();
   render();
 }
@@ -131,7 +138,7 @@ function renderFilters() {
   const fc = $('#f-country');
   const keepCountry = fc.value;
   fc.replaceChildren(
-    new Option(`All stores (${countries.length})`, ''),
+    new Option(t('rev.allStores', { n: countries.length }), ''),
     ...countries
       .sort((a, b) => countryName(a).localeCompare(countryName(b)))
       .map((c) => new Option(`${flag(c)} ${countryName(c)} (${state.fetched.get(c)})`, c)),
@@ -145,7 +152,7 @@ function renderFilters() {
   );
   const fv = $('#f-version');
   const keepVersion = fv.value;
-  fv.replaceChildren(new Option('All versions', ''), ...versions.map((v) => new Option(`v${v}`, v)));
+  fv.replaceChildren(new Option(t('rev.allVersions'), ''), ...versions.map((v) => new Option(`v${v}`, v)));
   fv.value = versions.includes(keepVersion) ? keepVersion : '';
 }
 
@@ -198,15 +205,15 @@ function renderSummary() {
   const counts = [5, 4, 3, 2, 1].map((s) => [s, base.filter((r) => r.rating === s).length]);
   const avg = base.length ? base.reduce((sum, r) => sum + r.rating, 0) / base.length : 0;
   $('#avg').innerHTML = base.length
-    ? `<strong>${avg.toFixed(2)}</strong><span>${'★'.repeat(Math.round(avg))}${'☆'.repeat(5 - Math.round(avg))}</span><small>${base.length} reviews</small>`
-    : '<small>No reviews here yet.</small>';
+    ? `<strong>${avg.toFixed(2)}</strong><span>${'★'.repeat(Math.round(avg))}${'☆'.repeat(5 - Math.round(avg))}</span><small>${t('rev.nReviews', { n: base.length })}</small>`
+    : `<small>${t('rev.noneHere')}</small>`;
   $('#bars').replaceChildren(
     ...counts.map(([stars, n]) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'bar';
       b.classList.toggle('is-on', state.stars.has(stars));
-      b.title = state.stars.has(stars) ? `Show all ratings` : `Only ${stars}-star reviews`;
+      b.title = state.stars.has(stars) ? t('rev.showAll') : t('rev.onlyStars', { n: stars });
       const pct = base.length ? (n / base.length) * 100 : 0;
       b.innerHTML = `<span class="bar-label">${stars}★</span><span class="bar-track"><i style="width:${pct}%"></i></span><span class="bar-count">${n}</span>`;
       b.addEventListener('click', () => {
@@ -220,14 +227,17 @@ function renderSummary() {
   );
   const full = [...state.fetched].filter(([, n]) => n >= MAX_PER_COUNTRY).map(([c]) => countryName(c));
   $('#summary-note').textContent = full.length
-    ? `Reached Apple’s limit of ${MAX_PER_COUNTRY} recent reviews in ${full.join(', ')}.`
-    : 'Click a bar to filter by rating.';
+    ? t('rev.limitNote', { n: MAX_PER_COUNTRY, countries: full.join(', ') })
+    : t('rev.clickBar');
 }
 
-const dateFmt = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' });
+const dateFmt = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' });
 
 function renderList(view) {
-  $('#count').textContent = `${view.length} review${view.length === 1 ? '' : 's'}${view.length !== state.reviews.length ? ` of ${state.reviews.length}` : ''}`;
+  $('#count').textContent =
+    view.length === state.reviews.length
+      ? t('rev.nReviews', { n: view.length })
+      : t('rev.countOf', { shown: t('rev.nReviews', { n: view.length }), total: state.reviews.length });
   $('#reviews').replaceChildren(
     ...view.slice(0, state.shown).map((r) => {
       const li = document.createElement('li');
@@ -239,8 +249,8 @@ function renderList(view) {
       li.querySelector('.stars').textContent = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
       li.querySelector('strong').textContent = r.title;
       li.querySelector('p').textContent = r.text;
-      const meta = [`${flag(r.country)} ${r.author || 'Anonymous'}`, r.version && `v${r.version}`, r.date && dateFmt.format(new Date(r.date))];
-      if (r.votes) meta.push(`${r.helpful} of ${r.votes} found helpful`);
+      const meta = [`${flag(r.country)} ${r.author || t('rev.anonymous')}`, r.version && `v${r.version}`, r.date && dateFmt.format(new Date(r.date))];
+      if (r.votes) meta.push(t('rev.helpful', { helpful: r.helpful, votes: r.votes }));
       li.querySelector('.review-meta').textContent = meta.filter(Boolean).join(' · ');
       return li;
     }),
@@ -248,12 +258,12 @@ function renderList(view) {
   if (!state.reviews.length && state.fetched.size) {
     const li = document.createElement('li');
     li.className = 'empty';
-    const where = state.fetched.size === 1 ? `the ${countryName([...state.fetched.keys()][0])} store` : 'these stores';
-    li.textContent = `No written reviews in ${where} yet. Try another store, or add the 30 major stores above.`;
+    li.textContent =
+      state.fetched.size === 1 ? t('rev.emptyOne', { country: countryName([...state.fetched.keys()][0]) }) : t('rev.emptyMany');
     $('#reviews').append(li);
   }
   $('#more').hidden = view.length <= state.shown;
-  $('#more').textContent = `Show more (${view.length - state.shown} left)`;
+  $('#more').textContent = t('rev.more', { n: view.length - state.shown });
   $('#csv').disabled = !view.length;
   $('#json').disabled = !view.length;
 }
@@ -299,13 +309,7 @@ if (params.get('id')) {
   openApp(params.get('id'), params.get('country'));
 }
 
-// The example: an app every developer knows (EXAMPLE in shared/tools.js).
-const exampleLink = document.createElement('a');
-exampleLink.href = '#';
-exampleLink.textContent = EXAMPLE.name;
-exampleLink.addEventListener('click', (e) => {
-  e.preventDefault();
-  $('#app-input').value = EXAMPLE.url;
-  openApp(EXAMPLE.id, EXAMPLE.country);
+exampleLine($('#example'), (ex) => {
+  $('#app-input').value = ex.url;
+  openApp(ex.id, ex.country);
 });
-$('#example').append('No link handy? Try ', exampleLink, '.');

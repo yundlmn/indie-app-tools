@@ -1,0 +1,24 @@
+// Bits of interface shared by the App Store tools.
+import { t } from '../i18n.js';
+import { EXAMPLE } from '../tools.js';
+
+// A readable, translated message for a failed lookup or request.
+export function errorText(err) {
+  if (err?.code === 'notFound') return t('common.appNotFound');
+  if (err?.status) return t('common.appleError', { status: err.status });
+  return err?.message ?? String(err);
+}
+
+// "No link handy? Try App Store Connect." with the app name as a link that
+// calls onPick(EXAMPLE) (see EXAMPLE in shared/tools.js).
+export function exampleLine(el, onPick) {
+  const link = document.createElement('a');
+  link.href = '#';
+  link.textContent = EXAMPLE.name;
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    onPick(EXAMPLE);
+  });
+  const [before, after = ''] = t('common.example').split('{app}');
+  el.replaceChildren(before, link, after);
+}

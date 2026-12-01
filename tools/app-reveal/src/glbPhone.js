@@ -51,7 +51,7 @@ export const MODELS = {
   // each colour. (Copy slimmed: wallpaper removed, normal map at 1024 px.)
   builtin: {
     label: 'Built-in',
-    credit: 'iPhone 18 Pro Max model by Ranguel · CC-BY 4.0',
+    credit: { model: 'iPhone 18 Pro Max', author: 'Ranguel', license: 'CC-BY 4.0' },
     bundled: true,
     screen: /^OLED$/,
     island: /^OLED_off$/,
@@ -80,7 +80,7 @@ export const MODELS = {
   // making videos, not for redistribution, so they're kept out of git.
   '18-pro-max': {
     label: '18 Pro Max',
-    credit: 'iPhone 18 Pro Max model by extraakash · Sketchfab Standard license',
+    credit: { model: 'iPhone 18 Pro Max', author: 'extraakash', license: 'Sketchfab Standard license' },
     screen: /_Screen$/,
     island: /^Front_(Sensor|Cam)/,
     defaultVariant: 'burgundy',
@@ -120,7 +120,7 @@ export function customModel(file) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
   return {
     label,
-    credit: '',
+    credit: null,
     screen: /screen|display|oled|lcd/i,
     defaultVariant: 'default',
     variants: { default: { label, url: `/app-reveal/models/${file}` } },

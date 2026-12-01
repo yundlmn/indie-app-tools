@@ -23,7 +23,33 @@
       html {
         background: #0a0b0d;
       }
+      html.i18n-pending body {
+        visibility: hidden;
+      }
     </style>
+    <script>
+      // Not English? Stay hidden until shared/i18n.js has translated the page
+      // (mirrors its language choice), so no English text flashes first.
+      (function () {
+        var codes = ['uk', 'de', 'es', 'it', 'fr', 'ro', 'pl', 'cs', 'tr'], l;
+        try {
+          l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('iat:lang');
+        } catch (e) {}
+        if (!l) {
+          var prefs = navigator.languages || [navigator.language];
+          for (var i = 0; i < prefs.length && !l; i++) {
+            var base = String(prefs[i]).toLowerCase().split('-')[0];
+            if (base === 'en' || codes.indexOf(base) >= 0) l = base;
+          }
+        }
+        if (codes.indexOf(l) < 0) return;
+        var html = document.documentElement;
+        html.classList.add('i18n-pending');
+        setTimeout(function () {
+          html.classList.remove('i18n-pending');
+        }, 3000);
+      })();
+    </script>
   </head>
   <body>
     <header class="site-header"></header>
@@ -31,66 +57,66 @@
       <aside class="panel">
         <header class="brand">
           <h1>app-reveal</h1>
-          <p>Screen recording in, 3D phone reveal out.</p>
+          <p data-i18n="ar.tagline">Screen recording in, 3D phone reveal out.</p>
         </header>
 
         <section>
-          <h2>Background</h2>
+          <h2 data-i18n="ar.background">Background</h2>
           <div class="seg" id="bg-pick">
-            <button data-bg="light" class="is-active">Light</button>
-            <button data-bg="dark">Dark</button>
-            <button data-bg="custom" hidden>Yours</button>
+            <button data-bg="light" class="is-active" data-i18n="ar.light">Light</button>
+            <button data-bg="dark" data-i18n="ar.dark">Dark</button>
+            <button data-bg="custom" hidden data-i18n="ar.yours">Yours</button>
           </div>
           <label class="drop" id="drop-bg">
             <input type="file" accept="image/*" hidden />
             <div class="drop-thumb"></div>
             <div class="drop-text">
-              <strong>Drop your own image</strong>
-              <span>or click to browse</span>
+              <strong data-i18n="ar.dropImage">Drop your own image</strong>
+              <span data-i18n="ar.orBrowse">or click to browse</span>
             </div>
           </label>
           <label class="toggle">
             <input type="checkbox" id="bg-blur" checked />
-            <span>Blur background</span>
+            <span data-i18n="ar.blur">Blur background</span>
           </label>
         </section>
 
         <section>
-          <h2>Screen recording</h2>
+          <h2 data-i18n="ar.recording">Screen recording</h2>
           <div class="slots" id="slots"></div>
         </section>
 
         <section>
-          <h2>Animation</h2>
+          <h2 data-i18n="ar.animation">Animation</h2>
           <div class="presets" id="presets"></div>
         </section>
 
         <section>
           <div class="section-head">
-            <h2>Adjust motion</h2>
-            <button class="link" id="motion-reset">Reset</button>
+            <h2 data-i18n="ar.adjust">Adjust motion</h2>
+            <button class="link" id="motion-reset" data-i18n="ar.reset">Reset</button>
           </div>
           <div class="sliders" id="motion"></div>
           <p class="hint" id="motion-scope"></p>
-          <p class="hint">Drag the preview to angle the phone, Shift-drag to move it, scroll to resize.</p>
+          <p class="hint" data-i18n="ar.dragHint">Drag the preview to angle the phone, Shift-drag to move it, scroll to resize.</p>
         </section>
 
         <section>
-          <h2>Phone</h2>
+          <h2 data-i18n="ar.phone">Phone</h2>
           <div class="seg" id="model"></div>
           <div class="swatches" id="swatches"></div>
           <p class="hint credit" id="model-credit"></p>
           <label class="link add-model" id="add-model">
             <input type="file" accept=".glb,model/gltf-binary" hidden />
-            + Replace with your own .glb
+            <span data-i18n="ar.replaceGlb">+ Replace with your own .glb</span>
           </label>
         </section>
 
         <section class="export">
-          <h2>Export</h2>
+          <h2 data-i18n="ar.export">Export</h2>
           <div class="seg" id="format">
-            <button data-format="portrait" class="is-active">Portrait</button>
-            <button data-format="landscape">Landscape</button>
+            <button data-format="portrait" class="is-active" data-i18n="ar.portrait">Portrait</button>
+            <button data-format="landscape" data-i18n="ar.landscape">Landscape</button>
           </div>
           <div class="seg" id="count" hidden>
             <button data-count="1" class="is-active">1 phone</button>
@@ -101,7 +127,7 @@
             <button data-fps="30" class="is-active">30 fps</button>
             <button data-fps="60">60 fps</button>
           </div>
-          <button class="primary" id="export">Export MP4</button>
+          <button class="primary" id="export" data-i18n="ar.exportBtn">Export MP4</button>
           <div class="progress" id="progress"><div></div></div>
           <p class="hint" id="status"></p>
         </section>
@@ -113,7 +139,7 @@
           <button id="play" aria-label="Pause">Pause</button>
           <div class="timeline">
             <div class="stops" id="stops"></div>
-            <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline" />
+            <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline" data-i18n-attr="aria-label:ar.timeline" />
           </div>
           <span id="time">0:00 / 0:08</span>
           <button id="stop-toggle" title="Add a stop at the playhead">+ Stop</button>

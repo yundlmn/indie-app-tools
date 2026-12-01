@@ -7,6 +7,8 @@ import { customModel, MissingModelError, MODELS, loadGlbPhone } from './glbPhone
 import savedModelFiles from 'virtual:phone-models';
 import { canExport, exportVideo } from './exporter.js';
 import { openFrames } from './frames.js';
+import { t, translate } from '../../shared/i18n.js';
+import { trackEvent } from '../../shared/stats.js';
 import '../../shared/site.js';
 import './style.css';
 
@@ -54,7 +56,8 @@ const LAYOUTS = {
     { x: 9.5, z: 0, ry: -0.22 },
   ],
 };
-const SLOT_LABELS = { 1: [''], 2: ['Left', 'Right'], 3: ['Centre', 'Left', 'Right'] };
+// Slot positions by phone count (labels in the locale files: ar.slot.*).
+const SLOT_LABELS = { 1: [''], 2: ['left', 'right'], 3: ['centre', 'left', 'right'] };
 const STAGGER = 0.15; // seconds between phones popping in
 
 const look = { model: 'builtin', variant: 'burgundy' };
@@ -307,11 +310,11 @@ function selectBackground(id) {
 $('#bg-pick').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b || state.exporting) return;
-  selectBackground(b.dataset.bg).catch(() => setStatus('Couldn’t load that background.', true));
+  selectBackground(b.dataset.bg).catch(() => setStatus(t('ar.err.bgLoad'), true));
 });
 
 setupDrop($('#drop-bg'), (file) => {
-  if (!file.type.startsWith('image/')) return setStatus('That file isn’t an image.', true);
+  if (!file.type.startsWith('image/')) return setStatus(t('ar.err.notImage'), true);
   if (state.exporting) return;
   const url = URL.createObjectURL(file);
   const previous = BACKGROUNDS.custom;
@@ -326,7 +329,7 @@ setupDrop($('#drop-bg'), (file) => {
     .catch(() => {
       BACKGROUNDS.custom = previous;
       URL.revokeObjectURL(url);
-      setStatus('Couldn’t read that image.', true);
+      setStatus(t('ar.err.imageRead'), true);
     });
 });
 selectBackground('light');
@@ -341,18 +344,19 @@ function buildSlotUi(i) {
       <input type="file" accept="video/*" hidden />
       <div class="drop-thumb drop-thumb--video"></div>
       <div class="drop-text">
-        <strong>Drop a video</strong>
-        <span>MP4 or MOV, portrait</span>
+        <strong data-i18n="ar.dropVideo"></strong>
+        <span data-i18n="ar.videoHint"></span>
       </div>
     </label>
     <div class="trim">
-      <label>Trim start <input type="number" data-trim="start" min="0" step="0.1" value="0.0" /> s</label>
-      <label>Trim end <input type="number" data-trim="end" min="0" step="0.1" value="0.0" /> s</label>
+      <label><span data-i18n="ar.trimStart"></span> <input type="number" data-trim="start" min="0" step="0.1" value="0.0" /> <span data-i18n="ar.seconds"></span></label>
+      <label><span data-i18n="ar.trimEnd"></span> <input type="number" data-trim="end" min="0" step="0.1" value="0.0" /> <span data-i18n="ar.seconds"></span></label>
     </div>
     <label class="toggle">
       <input type="checkbox" data-heal checked />
-      <span>Hide recorded Dynamic Island</span>
+      <span data-i18n="ar.heal"></span>
     </label>`;
+  translate(el);
   setupDrop(el.querySelector('.drop'), (file) => loadVideoFile(file, i));
   for (const input of el.querySelectorAll('[data-trim]')) {
     input.addEventListener('change', () => {
@@ -376,14 +380,14 @@ function syncSlotUi() {
   slots.forEach((s, i) => {
     s.el.hidden = i >= n;
     const label = s.el.querySelector('.slot-label');
-    label.textContent = SLOT_LABELS[n][i] ?? '';
+    label.textContent = SLOT_LABELS[n][i] ? t(`ar.slot.${SLOT_LABELS[n][i]}`) : '';
     label.hidden = n < 2;
   });
 }
 
 function loadVideoFile(file, i) {
   if (!file.type.startsWith('video/') && !/\.(mov|mp4|m4v|webm)$/i.test(file.name)) {
-    return setStatus('That file isn’t a video.', true);
+    return setStatus(t('ar.err.notVideo'), true);
   }
   const video = document.createElement('video');
   video.muted = true;
@@ -391,7 +395,7 @@ function loadVideoFile(file, i) {
   video.preload = 'auto';
   video.src = URL.createObjectURL(file);
   video.onerror = () =>
-    setStatus('This browser can’t decode that video. Try Chrome, or re-export it as H.264 MP4.', true);
+    setStatus(t('ar.err.decode'), true);
   video.onloadeddata = () => {
     const slot = slots[i];
     if (slot.video) {
@@ -459,13 +463,19 @@ const variantsWithFiles = (id) =>
     ? Object.keys(ALL_MODELS[id].variants)
     : Object.keys(ALL_MODELS[id].variants).filter((v) => modelFiles[`${id}/${v}`]);
 
+// Model and colour names as shown: built-in and colour names are translated,
+// file-based models keep their own name.
+const COLOURS = ['burgundy', 'glacier', 'black', 'silver'];
+const modelLabel = (id) => (id === 'builtin' ? t('ar.model.builtin') : ALL_MODELS[id].label);
+const colourLabel = (id, variant) => (COLOURS.includes(id) ? t(`ar.color.${id}`) : variant.label);
+
 function renderModelSwitch() {
   const ids = Object.keys(ALL_MODELS).filter((id) => variantsWithFiles(id).length);
   modelSeg.replaceChildren(
     ...ids.map((id) => {
       const b = document.createElement('button');
       b.dataset.model = id;
-      b.textContent = ALL_MODELS[id].label;
+      b.textContent = modelLabel(id);
       b.classList.toggle('is-active', id === look.model);
       return b;
     }),
@@ -477,7 +487,7 @@ function selectModel(id) {
   const spec = ALL_MODELS[id];
   look.model = id;
   renderModelSwitch();
-  $('#model-credit').textContent = spec.credit;
+  $('#model-credit').textContent = spec.credit ? t('ar.credit', spec.credit) : '';
   const ids = variantsWithFiles(id);
   buildSwatches(spec, ids);
   if (!ids.length) return; // files not found yet; keep the chosen colour
@@ -491,7 +501,7 @@ async function selectVariant(id) {
   const spec = ALL_MODELS[model];
   const url = spec.bundled ? spec.variants[id].url : modelFiles[`${model}/${id}`];
   loadedFiles[url] ??= loadGlbPhone(spec, url);
-  const loading = 'Loading phone model…';
+  const loading = t('ar.loadingModel');
   const prev = $('#status').textContent;
   setStatus(loading);
   try {
@@ -506,9 +516,9 @@ async function selectVariant(id) {
     if ($('#status').textContent === loading) setStatus(prev === loading || !prev ? formatLine() : prev);
   } catch (err) {
     delete loadedFiles[url];
-    if (err instanceof MissingModelError) return setStatus(`Couldn’t read the phone model file ${spec.variants[id].url}.`, true);
+    if (err instanceof MissingModelError) return setStatus(t('ar.err.modelFile', { file: spec.variants[id].url }), true);
     console.error(err);
-    setStatus(`Couldn’t load the phone model: ${err.message}`, true);
+    setStatus(t('ar.err.model', { error: err.message }), true);
   }
 }
 
@@ -550,7 +560,7 @@ addInput.addEventListener('change', () => {
   const [file] = addInput.files;
   addInput.value = '';
   if (!file || state.exporting) return;
-  if (!file.name.toLowerCase().endsWith('.glb')) return setStatus('That file isn’t a .glb model.', true);
+  if (!file.name.toLowerCase().endsWith('.glb')) return setStatus(t('ar.err.notGlb'), true);
   const [id, variant] = addModelFile(file.name, URL.createObjectURL(file));
   look.variant = variant;
   userPickedModel = true;
@@ -563,7 +573,9 @@ for (const p of PRESETS) {
   const b = document.createElement('button');
   b.className = 'preset';
   b.dataset.id = p.id;
-  b.innerHTML = `<strong>${p.name}</strong><span>${p.desc}</span>`;
+  b.innerHTML = '<strong></strong><span></span>';
+  b.querySelector('strong').textContent = t(`ar.preset.${p.id}`);
+  b.querySelector('span').textContent = t(`ar.preset.${p.id}.desc`);
   b.addEventListener('click', () => {
     state.preset = p;
     presetsEl.querySelectorAll('.preset').forEach((x) => x.classList.toggle('is-active', x === b));
@@ -577,15 +589,16 @@ presetsEl.firstElementChild.classList.add('is-active');
 // ---------- adjust motion ----------
 const deg = (v) => `${Math.round(v)}°`;
 const MOTION_CONTROLS = [
-  { key: 'turn', label: 'Turn', min: -45, max: 45, step: 1, fmt: deg },
-  { key: 'tilt', label: 'Tilt', min: -30, max: 30, step: 1, fmt: deg },
-  { key: 'roll', label: 'Roll', min: -20, max: 20, step: 1, fmt: deg },
-  { key: 'x', label: 'Move X', min: -4, max: 4, step: 0.1, fmt: (v) => v.toFixed(1) },
-  { key: 'y', label: 'Move Y', min: -6, max: 6, step: 0.1, fmt: (v) => v.toFixed(1) },
-  { key: 'size', label: 'Size', min: 0.6, max: 1.4, step: 0.01, fmt: (v) => `${Math.round(v * 100)}%` },
-  { key: 'speed', label: 'Intro speed', min: 0.5, max: 2, step: 0.05, fmt: (v) => `${v.toFixed(2)}×` },
-  { key: 'sway', label: 'Sway', min: 0, max: 2, step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
-  { key: 'spins', label: 'Spin turns', min: 0.25, max: 2.25, step: 0.25, fmt: (v) => v.toFixed(2), only: 'spin' },
+  // Labels are in the locale files: ar.slider.<key>.
+  { key: 'turn', min: -45, max: 45, step: 1, fmt: deg },
+  { key: 'tilt', min: -30, max: 30, step: 1, fmt: deg },
+  { key: 'roll', min: -20, max: 20, step: 1, fmt: deg },
+  { key: 'x', min: -4, max: 4, step: 0.1, fmt: (v) => v.toFixed(1) },
+  { key: 'y', min: -6, max: 6, step: 0.1, fmt: (v) => v.toFixed(1) },
+  { key: 'size', min: 0.6, max: 1.4, step: 0.01, fmt: (v) => `${Math.round(v * 100)}%` },
+  { key: 'speed', min: 0.5, max: 2, step: 0.05, fmt: (v) => `${v.toFixed(2)}×` },
+  { key: 'sway', min: 0, max: 2, step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
+  { key: 'spins', min: 0.25, max: 2.25, step: 0.25, fmt: (v) => v.toFixed(2), only: 'spin' },
 ];
 // Landscape has room to slide the phone much further sideways.
 const X_RANGE = { portrait: 4, landscape: 14 };
@@ -637,8 +650,9 @@ function saveMotion() {
 for (const c of MOTION_CONTROLS) {
   const el = document.createElement('label');
   el.className = 'slider';
-  el.title = 'Double-click to reset';
-  el.innerHTML = `<span>${c.label}</span><input type="range" min="${c.min}" max="${c.max}" step="${c.step}" /><output></output>`;
+  el.title = t('ar.dblclickReset');
+  el.innerHTML = `<span></span><input type="range" min="${c.min}" max="${c.max}" step="${c.step}" /><output></output>`;
+  el.querySelector('span').textContent = t(`ar.slider.${c.key}`);
   const input = el.querySelector('input');
   const out = el.querySelector('output');
   input.addEventListener('input', () => setMotion(c.key, Number(input.value)));
@@ -711,7 +725,7 @@ function renderStops() {
     ...state.stops.map((stop) => {
       const b = document.createElement('button');
       b.className = 'stop';
-      b.title = 'Stop: click to jump here, drag to move';
+      b.title = t('ar.stopMarkerTitle');
       b.style.setProperty('--p', Math.min(1, stop.t / D));
       b.addEventListener('pointerdown', (e) => startStopDrag(e, stop, b));
       return b;
@@ -748,24 +762,24 @@ function startStopDrag(e, stop, el) {
 // Per frame: highlight the stop under the playhead, follow the pose on the
 // sliders while stops animate it, and say what an edit will change.
 let lastStopUi = null;
-function syncStops(t) {
-  const m = state.stops.length ? motionAt(t, state.motion, state.stops) : null;
+function syncStops(time) {
+  const m = state.stops.length ? motionAt(time, state.motion, state.stops) : null;
   if (m) for (const k of POSE_KEYS) if (motionRows[k].shown !== m[k]) showMotion(k, m[k]);
-  const near = stopNear(t);
-  const ui = `${state.stops.length}|${near ? state.stops.indexOf(near) : -1}|${near ? '' : t.toFixed(1)}`;
+  const near = stopNear(time);
+  const ui = `${state.stops.length}|${near ? state.stops.indexOf(near) : -1}|${near ? '' : time.toFixed(1)}`;
   if (ui === lastStopUi) return;
   lastStopUi = ui;
   $('#stops')
     .querySelectorAll('.stop')
     .forEach((el, i) => el.classList.toggle('is-active', state.stops[i] === near));
   const btn = $('#stop-toggle');
-  btn.textContent = near ? '− Stop' : '+ Stop';
-  btn.title = near ? 'Remove this stop' : 'Add a stop at the playhead';
+  btn.textContent = near ? t('ar.stopRemove') : t('ar.stopAdd');
+  btn.title = near ? t('ar.stopRemoveTitle') : t('ar.stopAddTitle');
   $('#motion-scope').textContent = !state.stops.length
-    ? 'Applies to the whole video. Add a stop on the timeline to change the pose at a moment.'
+    ? t('ar.scope.whole')
     : near
-      ? `Editing the stop at ${near.t.toFixed(1)}s. Speed, sway and spins apply to the whole video.`
-      : `Changing the pose adds a stop at ${t.toFixed(1)}s.`;
+      ? t('ar.scope.editing', { t: near.t.toFixed(1) })
+      : t('ar.scope.adds', { t: time.toFixed(1) });
 }
 
 // Direct manipulation on the preview: drag to angle, Shift-drag to move,
@@ -819,9 +833,10 @@ function buildSwatches(spec, ids) {
     const b = document.createElement('button');
     b.className = 'swatch';
     b.dataset.id = id;
-    b.title = v.label;
+    b.title = colourLabel(id, v);
     b.style.setProperty('--c', `#${v.swatch.toString(16).padStart(6, '0')}`);
-    b.innerHTML = `<i></i><span>${v.label}</span>`;
+    b.innerHTML = '<i></i><span></span>';
+    b.querySelector('span').textContent = colourLabel(id, v);
     b.addEventListener('click', () => !state.exporting && selectVariant(id));
     swatchesEl.append(b);
   }
@@ -839,7 +854,7 @@ $('#fps').addEventListener('click', (e) => {
 // Portrait / Landscape. Every visit starts in portrait with one phone.
 const formatLine = () => {
   const n = phoneCount();
-  const phonesNote = n > 1 ? ` · ${n} phones` : '';
+  const phonesNote = n > 1 ? ` · ${t('ar.phones', { n })}` : '';
   const hasVideo = activeSlots().some((s) => s.video);
   return `${OUT_W} × ${OUT_H} · H.264${phonesNote}${hasVideo ? ` · ${fmt(duration())}` : ''}`;
 };
@@ -873,6 +888,9 @@ function setCount(n) {
   stageChanged();
 }
 
+// "1 phone", "2 phones"… in the interface language (plural forms differ).
+for (const b of $('#count').querySelectorAll('button')) b.textContent = t('ar.phones', { n: Number(b.dataset.count) });
+
 $('#count').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b || state.exporting) return;
@@ -905,7 +923,7 @@ renderStops();
 // Transport
 function syncPlayButton() {
   const btn = $('#play');
-  btn.textContent = state.playing ? 'Pause' : 'Play';
+  btn.textContent = state.playing ? t('ar.pause') : t('ar.play');
   btn.setAttribute('aria-label', btn.textContent);
 }
 $('#play').addEventListener('click', () => (state.playing ? pause() : play()));
@@ -991,8 +1009,8 @@ $('#export').addEventListener('click', async () => {
     abort?.abort();
     return;
   }
-  if (!canExport()) return setStatus('This browser can’t encode video. Use a recent Chrome, Edge or Safari.', true);
-  if (!template) return setStatus('The phone model is still loading.', true);
+  if (!canExport()) return setStatus(t('ar.err.noEncoder'), true);
+  if (!template) return setStatus(t('ar.err.modelLoading'), true);
 
   const btn = $('#export');
   const bar = $('#progress > div');
@@ -1001,7 +1019,7 @@ $('#export').addEventListener('click', async () => {
   pause();
   state.exporting = true;
   abort = new AbortController();
-  btn.textContent = 'Cancel';
+  btn.textContent = t('ar.cancel');
   btn.classList.add('is-busy');
   $('#progress').classList.add('is-on');
   document.body.classList.add('is-exporting');
@@ -1009,7 +1027,7 @@ $('#export').addEventListener('click', async () => {
   let decoded = [];
 
   try {
-    setStatus('Preparing export…');
+    setStatus(t('ar.preparing'));
     decoded = await openDecoders();
     const blob = await exportVideo({
       width: OUT_W,
@@ -1040,7 +1058,7 @@ $('#export').addEventListener('click', async () => {
       },
       onProgress: (p) => {
         bar.style.width = `${(p * 100).toFixed(1)}%`;
-        setStatus(`Rendering… ${Math.round(p * 100)}%`);
+        setStatus(t('ar.rendering', { p: Math.round(p * 100) }));
       },
     });
     const url = URL.createObjectURL(blob);
@@ -1049,18 +1067,19 @@ $('#export').addEventListener('click', async () => {
     a.download = `app-reveal-${state.preset.id}-${state.format}.mp4`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    setStatus(`Saved ${a.download} · ${(blob.size / 1e6).toFixed(1)} MB`);
+    setStatus(t('ar.saved', { file: a.download, mb: (blob.size / 1e6).toFixed(1) }));
+    trackEvent('video');
   } catch (err) {
-    if (err.name === 'AbortError') setStatus('Export cancelled.');
+    if (err.name === 'AbortError') setStatus(t('ar.cancelled'));
     else {
       console.error(err);
-      setStatus(`Export failed: ${err.message}`, true);
+      setStatus(t('ar.failed', { error: err.message }), true);
     }
   } finally {
     closeDecoders(decoded);
     state.exporting = false;
     abort = null;
-    btn.textContent = 'Export MP4';
+    btn.textContent = t('ar.exportBtn');
     btn.classList.remove('is-busy');
     $('#progress').classList.remove('is-on');
     bar.style.width = '0%';
@@ -1070,7 +1089,7 @@ $('#export').addEventListener('click', async () => {
   }
 });
 
-if (!canExport()) setStatus('Preview works, but this browser can’t export. Use Chrome, Edge or Safari 17+.', true);
+if (!canExport()) setStatus(t('ar.err.previewOnly'), true);
 
 // Debug: ?preset=side&model=builtin&finish=glacier&t=1.2 freezes the preview on one frame.
 const params = new URLSearchParams(location.search);

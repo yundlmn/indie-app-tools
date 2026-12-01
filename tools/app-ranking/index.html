@@ -23,18 +23,44 @@
       html {
         background: #0a0b0d;
       }
+      html.i18n-pending body {
+        visibility: hidden;
+      }
     </style>
+    <script>
+      // Not English? Stay hidden until shared/i18n.js has translated the page
+      // (mirrors its language choice), so no English text flashes first.
+      (function () {
+        var codes = ['uk', 'de', 'es', 'it', 'fr', 'ro', 'pl', 'cs', 'tr'], l;
+        try {
+          l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('iat:lang');
+        } catch (e) {}
+        if (!l) {
+          var prefs = navigator.languages || [navigator.language];
+          for (var i = 0; i < prefs.length && !l; i++) {
+            var base = String(prefs[i]).toLowerCase().split('-')[0];
+            if (base === 'en' || codes.indexOf(base) >= 0) l = base;
+          }
+        }
+        if (codes.indexOf(l) < 0) return;
+        var html = document.documentElement;
+        html.classList.add('i18n-pending');
+        setTimeout(function () {
+          html.classList.remove('i18n-pending');
+        }, 3000);
+      })();
+    </script>
   </head>
   <body>
     <header class="site-header"></header>
     <main class="tool-page">
       <section class="intro">
         <h1>app-ranking</h1>
-        <p>Paste an App Store link to see where your app ranks in its category, and which countries it charts in.</p>
+        <p data-i18n="rank.intro">Paste an App Store link to see where your app ranks in its category, and which countries it charts in.</p>
         <form class="lookup" id="lookup">
           <span class="lookup-prompt" aria-hidden="true">$</span>
-          <input id="app-input" type="text" inputmode="url" placeholder="https://apps.apple.com/…/id123456789" autocomplete="off" spellcheck="false" aria-label="App Store link or app ID" />
-          <button class="primary" type="submit" id="lookup-btn">Check ranking</button>
+          <input id="app-input" type="text" inputmode="url" placeholder="https://apps.apple.com/…/id123456789" autocomplete="off" spellcheck="false" aria-label="App Store link or app ID" data-i18n-attr="aria-label:common.linkLabel" />
+          <button class="primary" type="submit" id="lookup-btn" data-i18n="rank.check">Check ranking</button>
         </form>
         <p class="hint" id="example"></p>
         <p class="hint is-error" id="error" hidden></p>
@@ -44,8 +70,8 @@
         <div class="app-card" id="app-card"></div>
 
         <div class="controls">
-          <label>Store <select id="country"></select></label>
-          <label>Category <select id="genre"></select></label>
+          <label><span data-i18n="common.store">Store</span> <select id="country"></select></label>
+          <label><span data-i18n="rank.category">Category</span> <select id="genre"></select></label>
           <div class="seg" id="chart"></div>
         </div>
 
@@ -54,8 +80,8 @@
           <div class="rank-sub" id="rank-sub"></div>
           <div class="rank-delta" id="rank-delta"></div>
           <div class="rank-actions">
-            <button class="primary" id="share-btn" hidden>Share this rank</button>
-            <button class="ghost" id="jump-btn" hidden>Show in the list</button>
+            <button class="primary" id="share-btn" hidden data-i18n="rank.share">Share this rank</button>
+            <button class="ghost" id="jump-btn" hidden data-i18n="rank.jump">Show in the list</button>
           </div>
         </div>
 
@@ -70,34 +96,34 @@
 
           <section class="panel">
             <div class="panel-head">
-              <h2>Other countries</h2>
+              <h2 data-i18n="rank.otherCountries">other countries</h2>
             </div>
-            <p class="hint" id="scan-hint">See which App Store countries your app charts in, in this category.</p>
+            <p class="hint" id="scan-hint" data-i18n="rank.scanHint">See which App Store countries your app charts in, in this category.</p>
             <div class="scan-actions">
-              <button class="ghost" id="scan-major">Scan 30 major stores</button>
-              <button class="link" id="scan-all">Scan all ~150 (about 40 MB, a minute)</button>
+              <button class="ghost" id="scan-major" data-i18n="rank.scanMajor">Scan 30 major stores</button>
+              <button class="link" id="scan-all" data-i18n="rank.scanAll">Scan all ~150 (about 40 MB, a minute)</button>
             </div>
             <div class="progress" id="scan-progress"><div></div></div>
             <table class="scan-table" id="scan-table" hidden>
               <thead>
-                <tr><th>Store</th><th id="scan-col-sales">Free</th><th>Grossing</th></tr>
+                <tr><th data-i18n="common.store">Store</th><th id="scan-col-sales">Free</th><th data-i18n="rank.col.grossing">Grossing</th></tr>
               </thead>
               <tbody></tbody>
             </table>
             <p class="hint" id="scan-summary"></p>
           </section>
         </div>
-        <p class="hint footnote">Apple publishes the top 100 of each chart; the App Store app shows 200, but places 101–200 aren't in any public data. Charts update a few times a day.</p>
+        <p class="hint footnote" data-i18n="rank.footnote">Apple publishes the top 100 of each chart; the App Store app shows 200, but places 101–200 aren't in any public data. Charts update a few times a day.</p>
       </section>
     </main>
 
     <dialog class="share-dialog" id="share-dialog">
-      <img id="share-preview" alt="Share image preview" />
+      <img id="share-preview" alt="Share image preview" data-i18n-attr="alt:rank.previewAlt" />
       <div class="share-actions">
-        <button class="primary" id="share-native" hidden>Share…</button>
-        <button class="ghost" id="share-download">Download image</button>
-        <button class="ghost" id="share-copy">Copy text</button>
-        <button class="link" id="share-close">Close</button>
+        <button class="primary" id="share-native" hidden data-i18n="rank.shareNative">Share…</button>
+        <button class="ghost" id="share-download" data-i18n="rank.downloadImage">Download image</button>
+        <button class="ghost" id="share-copy" data-i18n="rank.copyText">Copy text</button>
+        <button class="link" id="share-close" data-i18n="rank.close">Close</button>
       </div>
     </dialog>
     <script type="module" src="./src/main.js"></script>
