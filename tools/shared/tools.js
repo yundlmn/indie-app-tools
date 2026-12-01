@@ -8,14 +8,10 @@ export const SITE = {
   domain: 'indieapptools.com',
 };
 
-// status: 'live' links to /<id>/, 'soon' shows as coming soon.
+// status: 'live' links to /<id>/, 'soon' shows as coming soon. The order is
+// the header's and the home page's: store data and research first, then the
+// tools that make things.
 export const TOOLS = [
-  {
-    id: 'app-reveal',
-    name: 'App Reveal',
-    desc: 'Turn a screen recording into a 3D phone reveal video.',
-    status: 'live',
-  },
   {
     id: 'app-ranking',
     name: 'App Ranking',
@@ -35,6 +31,18 @@ export const TOOLS = [
     status: 'live',
   },
   {
+    id: 'niche-research',
+    name: 'Niche Research',
+    desc: 'Size up an App Store or Google Play niche before you build: who leads it, how big and fresh they are, and how much room there is.',
+    status: 'live',
+  },
+  {
+    id: 'app-reveal',
+    name: 'App Reveal',
+    desc: 'Turn a screen recording into a 3D phone reveal video.',
+    status: 'live',
+  },
+  {
     id: 'icon-maker',
     name: 'Icon Maker',
     desc: 'Design an app icon in your browser and export every size.',
@@ -50,12 +58,6 @@ export const TOOLS = [
     id: 'carousel-maker',
     name: 'Carousel Maker',
     desc: 'Instagram, LinkedIn and Threads carousels for your app: text slides, screenshots in device frames, stickers. PNGs or a PDF.',
-    status: 'live',
-  },
-  {
-    id: 'niche-research',
-    name: 'Niche Research',
-    desc: 'Size up an App Store or Google Play niche before you build: who leads it, how big and fresh they are, and how much room there is.',
     status: 'live',
   },
 ];

@@ -41,8 +41,13 @@ if (header) {
       return a;
     }),
   );
-  // About and GitHub are in the footer, leaving the header to the tools.
-  header.replaceChildren(logo, nav, languageMenu());
+  // About and GitHub, where there's room (site.css hides them first when the
+  // header gets narrow; they're in the footer too).
+  const links = el('div', { className: 'site-links' });
+  const about = el('a', { href: '/about/' }, t('site.about'));
+  if (here === 'about') about.setAttribute('aria-current', 'page');
+  links.append(about, el('a', { href: SITE.repo, target: '_blank', rel: 'noopener' }, 'github ↗'));
+  header.replaceChildren(logo, nav, links, languageMenu());
 }
 
 // The language menu: the current code, opening a list of the languages in

@@ -182,16 +182,72 @@ body {
   color: var(--dim);
 }
 
-/* Narrower screens: drop the ./ prefix and tighten the spacing so every tool fits. */
-@media (max-width: 1400px) {
-  .site-header {
-    gap: 14px;
+/* The tool links take the largest size that still fits on one line, and
+   About and GitHub show only where there's room for them too. Measured: the
+   links alone need a ~1590px window at 16px, ~1500 at 15px, ~1415 at 14px,
+   ~1345 at 13px; About and GitHub add up to ~180px (German). */
+.site-header {
+  gap: 26px;
+}
+.site-nav a,
+.site-nav span {
+  padding: 5px 12px;
+  font-size: 16px;
+}
+@media (max-width: 1769px) {
+  .site-nav a,
+  .site-nav span {
+    padding: 5px 11px;
+    font-size: 15px;
   }
-  .site-nav a {
-    padding: 5px 7px;
-  }
-  .site-nav a::before {
+}
+@media (max-width: 1679px) {
+  .site-header .site-links {
     display: none;
+  }
+  .site-header .site-lang {
+    margin-left: auto;
+  }
+  .site-nav a,
+  .site-nav span {
+    padding: 5px 12px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 1589px) {
+  .site-header {
+    gap: 24px;
+  }
+  .site-nav a,
+  .site-nav span {
+    padding: 5px 11px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 1509px) {
+  .site-header {
+    gap: 22px;
+  }
+  .site-nav a,
+  .site-nav span {
+    padding: 5px 10px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 1424px) {
+  .site-nav a,
+  .site-nav span {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1354px) {
+  .site-header {
+    gap: 12px;
+  }
+  .site-nav a,
+  .site-nav span {
+    padding: 5px 6px;
+    font-size: 12px;
   }
 }
 
@@ -307,7 +363,19 @@ body {
 .site-lang {
   position: relative;
   flex: none;
+}
+
+.site-links {
+  display: flex;
+  gap: 18px;
   margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.site-links a:hover,
+.site-links a[aria-current='page'] {
+  color: var(--accent);
 }
 
 .site-lang summary {
