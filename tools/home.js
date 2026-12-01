@@ -24,25 +24,28 @@ $('#tool-count').textContent = t('home.toolCount', { live, soon: TOOLS.length - 
   }
 }
 
-// ---------- run it locally ----------
+// ---------- use it anywhere: the CLI, MCP and running the site locally ----------
 const repoName = SITE.repo.split('/').pop();
-const clone = `git clone ${SITE.repo}.git\ncd ${repoName}\nnpm install && npm run dev`;
-$('#clone-code').replaceChildren(
-  ...clone.split('\n').flatMap((line) => {
-    const prompt = document.createElement('span');
-    prompt.className = 'prompt';
-    prompt.textContent = '$ ';
-    return [prompt, `${line}\n`];
-  }),
-);
+$('#clone-code').dataset.code = `git clone ${SITE.repo}.git\ncd ${repoName}\nnpm install && npm run dev`;
+for (const pre of document.querySelectorAll('.ways pre[data-code]')) {
+  pre.replaceChildren(
+    ...pre.dataset.code.split('\n').flatMap((line) => {
+      const prompt = document.createElement('span');
+      prompt.className = 'prompt';
+      prompt.textContent = '$ ';
+      return [prompt, `${line}\n`];
+    }),
+  );
+  const copy = pre.parentNode.querySelector('.copy');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(pre.dataset.code);
+      copy.textContent = t('home.copied');
+      setTimeout(() => (copy.textContent = t('home.copy')), 1500);
+    } catch {}
+  });
+}
 $('#repo-cta').href = SITE.repo;
-$('#copy-clone').addEventListener('click', async (e) => {
-  try {
-    await navigator.clipboard.writeText(clone);
-    e.target.textContent = t('home.copied');
-    setTimeout(() => (e.target.textContent = t('home.copy')), 1500);
-  } catch {}
-});
 
 // ---------- the headline: "indie app <who>" retypes itself ----------
 // The headline in the visitor's language: {before}{who}{after}, *stars*

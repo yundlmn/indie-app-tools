@@ -593,3 +593,31 @@ a.tool-card:hover {
   font: 12px var(--mono);
   color: var(--dim);
 }
+
+/* ---------- use it anywhere ---------- */
+.ways {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.way h3 {
+  margin: 0 0 8px;
+  font: 500 13px var(--mono);
+  color: var(--muted);
+}
+
+.way h3::before {
+  content: '# ';
+  color: var(--dim);
+}
+
+.way-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.way-note a {
+  color: var(--cyan);
+}

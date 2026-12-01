@@ -129,8 +129,7 @@
             <span aria-hidden="true"><span id="before">Free tools for <span class="hl">indie&nbsp;app</span> </span><span class="who"><span id="who">developers</span><span class="cursor"></span></span><span id="after"></span></span>
           </h1>
           <p class="lede" data-i18n="home.lede">
-            Make launch videos, check your App Store and Google Play rankings, polish your store page. Everything runs in your
-            browser, or clone the repo and run it on your machine.
+            Make launch videos, check your App Store and Google Play rankings, polish your store page. In your browser, in your terminal, or for your AI assistant through MCP.
           </p>
           <div class="cta">
             <a class="btn btn-primary" href="/app-reveal/"><span>$</span> open app-reveal</a>
@@ -181,12 +180,35 @@
 
       <section class="block local">
         <div class="block-head">
-          <h2><span>$</span> <span data-i18n="home.runLocally">run it locally</span></h2>
+          <h2><span>$</span> <span data-i18n="home.anywhere">use it anywhere</span></h2>
           <span class="count">node 18+</span>
         </div>
-        <div class="code">
-          <pre id="clone-code"></pre>
-          <button class="copy" id="copy-clone" type="button" data-i18n="home.copy">copy</button>
+        <div class="ways">
+          <div class="way">
+            <h3 data-i18n="home.way.cli">in your terminal</h3>
+            <div class="code">
+              <pre data-code="npx indie-app-tools ranking id570060128 --scan major&#10;npx indie-app-tools niche &quot;habit tracker&quot; --json"></pre>
+              <button class="copy" type="button" data-i18n="home.copy">copy</button>
+            </div>
+          </div>
+          <div class="way">
+            <h3 data-i18n="home.way.mcp">for AI assistants (MCP)</h3>
+            <div class="code">
+              <pre data-code="claude mcp add indie-app-tools -- npx -y indie-app-tools mcp"></pre>
+              <button class="copy" type="button" data-i18n="home.copy">copy</button>
+            </div>
+            <p class="way-note">
+              <span data-i18n="home.way.mcpNote">That’s Claude Code. For Claude Desktop, Cursor and others, and the CLI’s commands:</span>
+              <a href="https://www.npmjs.com/package/indie-app-tools" target="_blank" rel="noopener" data-i18n="home.way.mcpLink">setup ↗</a>
+            </p>
+          </div>
+          <div class="way">
+            <h3 data-i18n="home.way.local">run the website locally</h3>
+            <div class="code">
+              <pre id="clone-code"></pre>
+              <button class="copy" type="button" data-i18n="home.copy">copy</button>
+            </div>
+          </div>
         </div>
       </section>
 
