@@ -6,6 +6,7 @@
     <title>Indie App Tools · Free tools for indie app developers</title>
     <meta name="description" content="Free, open-source tools for indie app developers: 3D app reveal videos, App Store ranking and more. No sign-up, runs in your browser." />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <meta name="author" content="Julius Nudelman" />
     <link rel="canonical" href="https://indieapptools.com/" />
     <!-- Link previews (X, LinkedIn, Slack, iMessage, …) -->
     <meta property="og:type" content="website" />
@@ -17,6 +18,73 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image:alt" content="Indie App Tools · Free tools for indie app developers" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:image" content="https://indieapptools.com/og/home.png" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://indieapptools.com/#org",
+      "name": "Indie App Tools",
+      "url": "https://indieapptools.com/",
+      "logo": "https://indieapptools.com/logo-512.png",
+      "description": "Free, open-source tools for indie app developers.",
+      "founder": {
+        "@id": "https://indieapptools.com/#julius"
+      },
+      "sameAs": [
+        "https://github.com/yundlmn/indie-app-tools",
+        "https://www.linkedin.com/in/julius-nudelman/"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://indieapptools.com/#julius",
+      "name": "Julius Nudelman",
+      "alternateName": "Yulii Nudelman",
+      "jobTitle": "Founder & indie app developer",
+      "url": "https://indieapptools.com/about/",
+      "image": "https://indieapptools.com/about/julius.jpg",
+      "sameAs": [
+        "https://www.linkedin.com/in/julius-nudelman/",
+        "https://www.threads.com/@yu.ndlmn",
+        "https://apps.apple.com/developer/id1886838725",
+        "https://github.com/yundlmn"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://indieapptools.com/#website",
+      "name": "Indie App Tools",
+      "url": "https://indieapptools.com/",
+      "description": "Free, open-source tools for indie app developers.",
+      "inLanguage": [
+        "en",
+        "uk",
+        "de",
+        "es",
+        "it",
+        "fr",
+        "ro",
+        "pl",
+        "cs",
+        "tr"
+      ],
+      "publisher": {
+        "@id": "https://indieapptools.com/#org"
+      },
+      "author": {
+        "@id": "https://indieapptools.com/#julius"
+      },
+      "datePublished": "2026-12-01",
+      "dateModified": "__BUILD_DATE__"
+    }
+  ]
+}
+    </script>
     <!-- Dark from the first paint, before the stylesheets load: no white flash between pages. -->
     <meta name="color-scheme" content="dark" />
     <style>
@@ -81,7 +149,34 @@
           <h2><span>$</span> ls tools/</h2>
           <span class="count" id="tool-count"></span>
         </div>
-        <div class="tool-grid" id="tools"></div>
+        <div class="tool-grid" id="tools">
+          <!-- tool-cards -->
+        </div>
+      </section>
+
+      <section class="block how">
+        <div class="block-head">
+          <h2><span>$</span> man indie-app-tools</h2>
+        </div>
+        <div class="how-grid">
+          <article>
+            <h3 data-i18n="privacy.filesTitle">Your files stay on your device</h3>
+            <p data-i18n="privacy.files">App Reveal reads your screen recordings, images and 3D models in your browser and renders the video there. Nothing is uploaded to us or anyone else.</p>
+          </article>
+          <article>
+            <h3 data-i18n="privacy.appleTitle">App Store data comes straight from Apple</h3>
+            <p><span data-i18n="privacy.appleBefore">App Ranking, Review Export and ASO Keywords ask Apple’s public App Store services for charts, reviews and search results directly from your browser. Apple receives those requests like any visit to the App Store website, under </span><a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener" data-i18n="privacy.appleLink">Apple’s privacy policy</a><span data-i18n="privacy.appleAfter">. We never see what you look up.</span></p>
+          </article>
+          <article>
+            <h3 data-i18n="privacy.trackingTitle">No cookies, no tracking, only anonymous counts</h3>
+            <p data-i18n="privacy.tracking">There are no cookies, ad networks or third-party scripts. The site keeps anonymous totals — visits, visitors online, the number of countries, and how often each tool is used — to show them on the home page. No IP addresses or personal data are stored: a random ID that lives only while your tab is open lets it count who’s online. The site is hosted on Cloudflare, which, like any host, briefly processes connection data (such as IP addresses) to deliver pages and stop abuse.</p>
+          </article>
+          <article>
+            <h3 data-i18n="privacy.sourceTitle">Open source</h3>
+            <p><span data-i18n="privacy.sourceBefore">Everything above can be checked in the </span><a href="https://github.com/yundlmn/indie-app-tools" target="_blank" rel="noopener" data-i18n="privacy.sourceLink">source code</a><span data-i18n="privacy.sourceAfter">, and you can run the tools on your own machine instead.</span></p>
+          </article>
+        </div>
+        <p class="updated">Made by <a href="/about/">Julius Nudelman</a> · <span id="updated">Last updated: <time datetime="__BUILD_DATE__">__BUILD_DATE__</time></span></p>
       </section>
 
       <section class="block local">

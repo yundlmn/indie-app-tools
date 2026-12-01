@@ -556,3 +556,40 @@ a.tool-card:hover {
 .stat.is-live dd {
   color: var(--accent);
 }
+
+/* ---------- how it works (server-rendered text) ---------- */
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.how-grid article {
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.how-grid h3 {
+  margin: 0 0 8px;
+  font: 600 15px/1.35 var(--sans);
+}
+
+.how-grid p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.how-grid a,
+.updated a {
+  color: var(--cyan);
+}
+
+.updated {
+  margin: 16px 0 0;
+  font: 12px var(--mono);
+  color: var(--dim);
+}

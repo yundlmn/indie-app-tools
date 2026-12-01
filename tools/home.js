@@ -9,25 +9,20 @@ const $ = (s) => document.querySelector(s);
 // ---------- tools, as `ls` output ----------
 const live = TOOLS.filter((tool) => tool.status === 'live').length;
 $('#tool-count').textContent = t('home.toolCount', { live, soon: TOOLS.length - live });
-$('#tools').replaceChildren(
-  ...TOOLS.map((tool) => {
-    const isLive = tool.status === 'live';
-    const card = document.createElement(isLive ? 'a' : 'div');
-    card.className = `tool-card${isLive ? '' : ' is-soon'}`;
-    if (isLive) card.href = `/${tool.id}/`;
-    card.innerHTML = `
-      <div class="tool-top"><span class="tool-path"></span><span class="badge"></span></div>
-      <strong></strong>
-      <p></p>
-      <span class="tool-run"></span>`;
-    card.querySelector('.tool-run').textContent = isLive ? t('home.run') : t('home.building');
-    card.querySelector('.tool-path').textContent = `./${tool.id}`;
-    card.querySelector('.badge').textContent = isLive ? t('home.live') : t('home.soon');
-    card.querySelector('strong').textContent = tool.name;
-    card.querySelector('p').textContent = t(`tool.${tool.id}`);
-    return card;
-  }),
-);
+// The cards themselves are written into the page at build time
+// (scripts/site-files.mjs) and translated like the rest of it.
+
+// "Last updated: <date>" in the visitor's language, keeping the <time> element.
+{
+  const time = $('#updated time');
+  const date = new Date(`${time.dateTime}T12:00:00`);
+  if (!Number.isNaN(date.getTime())) {
+    const label = date.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+    const [before, after = ''] = t('privacy.updated').split('{date}');
+    time.textContent = label;
+    $('#updated').replaceChildren(before, time, after);
+  }
+}
 
 // ---------- run it locally ----------
 const repoName = SITE.repo.split('/').pop();
