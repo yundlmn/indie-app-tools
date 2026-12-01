@@ -11,6 +11,12 @@ const MAX_PER_EVENT = { video: 1, icon: 1, screenshots: 1, carousels: 1, niches:
 
 const limited = rateLimit(30);
 
+// Crawlers and automated browsers that run the page's script (Googlebot,
+// Bingbot, headless Chrome, link checkers, …) aren't visitors: they're
+// answered but not counted. Cloudflare also flags known bots on some plans.
+const BOT = /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|puppeteer|playwright|phantom|selenium|python-requests|curl\/|wget/i;
+const isBot = (request) => BOT.test(request.headers.get('user-agent') ?? '') || !!request.cf?.verifiedBotCategory;
+
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
 
@@ -23,6 +29,7 @@ export async function onRequestGet({ env }) {
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ enabled: false }, 503);
   if (limited(request)) return json({ ok: false }, 429);
+  if (isBot(request)) return json({ ok: true, counted: false });
   let body;
   try {
     body = await request.json();

@@ -17,7 +17,11 @@ function sessionId() {
 }
 const sid = sessionId();
 
+// Browsers driven by automation (tests, scrapers) say so; they aren't counted.
+const automated = navigator.webdriver === true;
+
 function send(body) {
+  if (automated) return;
   fetch(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
 }
 
