@@ -1,7 +1,8 @@
 # Indie App Tools
 
-Free, open-source tools for indie app developers. No sign-up; everything runs
-in your browser. Use them on the website, or run them on your own machine.
+Free, open-source tools for indie app developers. No sign-up. Use them on the
+website, in your terminal (`npx indie-app-tools`), from your AI assistant
+through MCP, or run the website on your own machine.
 
 | Tool | What it does | Status |
 |---|---|---|
