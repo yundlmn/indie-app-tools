@@ -12,3 +12,9 @@ public/app-reveal/debug
 # videos, not redistributable). Only the bundled CC-BY model is committed.
 public/app-reveal/models/*.glb
 !public/app-reveal/models/builtin-18-pro-max.glb
+
+# Secrets: local env files and Cloudflare's local variables
+.env
+.env.*
+!.env.example
+.dev.vars
