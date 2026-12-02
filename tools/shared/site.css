@@ -488,6 +488,11 @@ select:hover {
 }
 
 /* ---------- accent colour dots (footer) ---------- */
+.site-accent {
+  display: flex;
+  justify-content: center;
+}
+
 .accent-picker {
   display: inline-flex;
   gap: 7px;

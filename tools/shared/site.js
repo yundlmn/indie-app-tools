@@ -86,7 +86,8 @@ const footer = el('footer', { className: 'site-footer', id: 'site-footer' });
 const byline = el('p', { className: 'site-byline' }, `${t('site.broughtBy')} `);
 // The name as written in the page's language (about.name; Ukrainian: Юлій Нудельман).
 byline.append(el('a', { href: '/about/' }, (DEVELOPER.name && t('about.name')) || APPS.developer.name || t('site.someone')));
-footer.append(byline);
+// The accent colour dots open the footer, above the byline.
+footer.append(el('div', { className: 'site-accent' }, accentPicker()), byline);
 if (APPS.apps.length) {
   footer.append(
     el(
@@ -116,8 +117,6 @@ footer.append(
     el('a', { href: '/privacy/' }, t('site.privacy')),
     ' · ',
     el('a', { href: SITE.repo, target: '_blank', rel: 'noopener' }, t('site.source')),
-    ' · ',
-    accentPicker(),
   ),
 );
 document.body.append(footer);
@@ -136,7 +135,7 @@ document.addEventListener(
   true,
 );
 
-// ---------- accent colour: dots at the end of the footer ----------
+// ---------- accent colour: dots at the top of the footer ----------
 function accentPicker() {
   const picker = el('span', { className: 'accent-picker', role: 'radiogroup', ariaLabel: t('site.accent') });
   const sync = () => picker.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.accent === currentAccent())));
