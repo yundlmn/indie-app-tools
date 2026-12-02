@@ -1,0 +1,130 @@
+// /api/badge/rank and /api/badge/rating: live SVG badges an app's owner can
+// put on their site or README, linking back to App Ranking.
+//   rank    "#3 in Productivity" in the App Store category top 100 (falls back
+//           to the rating when the app isn't charting; Google Play: rating,
+//           since its charts are too large to read here)
+//   rating  "★ 4.8 · 12K ratings"
+//   GET ?app=<App Store id or Play package>&country=us&chart=free|paid|grossing&theme=dark|light
+// Cached for an hour. Small on purpose: the chart is scanned as text rather
+// than parsed, to stay within the free plan's computing time.
+import { isAllowed } from '../../../tools/shared/appstore/country-codes.js';
+import { parseApp as parsePlayApp } from '../../../tools/shared/playstore/parse.js';
+import { appRequest } from '../../../tools/shared/playstore/requests.js';
+
+const CACHE_SECONDS = 3600;
+const FEEDS = { free: 'topfreeapplications', paid: 'toppaidapplications', grossing: 'topgrossingapplications' };
+
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
+// ---------- data ----------
+async function appleApp(id, country) {
+  const res = await fetch(`https://itunes.apple.com/lookup?id=${id}&country=${country}`);
+  const r = (await res.json()).results?.[0];
+  if (!r) return null;
+  return {
+    name: r.trackName,
+    rating: r.averageUserRating ?? null,
+    ratings: r.userRatingCount ?? 0,
+    free: !r.price,
+    genre: String(r.primaryGenreId),
+    genreName: r.primaryGenreName,
+  };
+}
+
+// The app's place in its category's top 100, or null.
+async function appleRank(id, country, chart, genre) {
+  const res = await fetch(`https://itunes.apple.com/${country}/rss/${FEEDS[chart]}/limit=100/genre=${genre}/json`);
+  if (!res.ok) return null;
+  const text = await res.text();
+  let rank = 0;
+  for (const m of text.matchAll(/"im:id":"(\d+)", "im:bundleId"/g)) {
+    rank++;
+    if (m[1] === id) return rank;
+  }
+  return null;
+}
+
+async function playApp(id, country) {
+  const [url, init] = appRequest(id, 'en', country);
+  const res = await fetch(url, init);
+  if (!res.ok) return null;
+  const a = parsePlayApp(await res.text(), id);
+  return { name: a.name, rating: a.rating, ratings: a.ratings };
+}
+
+// ---------- the SVG ----------
+// Monospace text, so widths are simple: 6.6px a character at 11px.
+const CHAR = 6.6;
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const THEMES = {
+  dark: { label: '#121418', labelText: '#c9ccd1', value: '#3ddc97', valueText: '#06120c', mark: '#3ddc97', border: '#2a2e35' },
+  light: { label: '#eef0f2', labelText: '#3a3f47', value: '#1f9e68', valueText: '#ffffff', mark: '#1f9e68', border: '#d5d9de' },
+};
+
+function svg(label, value, theme, title) {
+  const t = THEMES[theme] ?? THEMES.dark;
+  const mark = 18; // the ">_" mark before the label
+  const lw = Math.round(mark + label.length * CHAR + 14);
+  const vw = Math.round(value.length * CHAR + 16);
+  const w = lw + vw;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="22" viewBox="0 0 ${w} 22" role="img" aria-label="${esc(title)}">
+<title>${esc(title)}</title>
+<clipPath id="r"><rect width="${w}" height="22" rx="5"/></clipPath>
+<g clip-path="url(#r)"><rect width="${lw}" height="22" fill="${t.label}"/><rect x="${lw}" width="${vw}" height="22" fill="${t.value}"/></g>
+<rect x=".5" y=".5" width="${w - 1}" height="21" rx="4.5" fill="none" stroke="${t.border}"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" font-weight="600">
+<text x="7" y="15" fill="${t.mark}">&gt;_</text>
+<text x="${mark + 7}" y="15" fill="${t.labelText}">${esc(label)}</text>
+<text x="${lw + 8}" y="15" fill="${t.valueText}">${esc(value)}</text>
+</g></svg>`;
+}
+
+const out = (body, status = 200) =>
+  new Response(body, {
+    status,
+    headers: {
+      'content-type': 'image/svg+xml; charset=utf-8',
+      'cache-control': `public, max-age=${CACHE_SECONDS}`,
+      'access-control-allow-origin': '*',
+    },
+  });
+
+export async function onRequestGet({ request, params, waitUntil }) {
+  const kind = params.action ?? params.kind;
+  if (kind !== 'rank' && kind !== 'rating') return out(svg('indie app tools', 'unknown badge', 'dark', 'unknown badge'), 404);
+  const q = new URL(request.url).searchParams;
+  const app = q.get('app') ?? '';
+  const country = (q.get('country') ?? 'us').toLowerCase();
+  const theme = q.get('theme') === 'light' ? 'light' : 'dark';
+  const play = /^[a-zA-Z][\w]*(\.[\w]+)+$/.test(app) && app.length <= 150;
+  if ((!play && !/^\d{6,12}$/.test(app)) || !isAllowed(country)) return out(svg('indie app tools', 'invalid app', theme, 'invalid app'), 400);
+
+  const cache = caches.default;
+  const hit = await cache.match(request);
+  if (hit) return hit;
+
+  const store = play ? 'Google Play' : 'App Store';
+  const label = `${store} · ${country.toUpperCase()}`;
+  let value;
+  try {
+    const a = play ? await playApp(app, country) : await appleApp(app, country);
+    if (!a) value = 'app not found';
+    else {
+      const rating = a.rating ? `★ ${a.rating.toFixed(1)} · ${compact.format(a.ratings)} ratings` : 'not rated yet';
+      value = rating;
+      if (kind === 'rank' && !play) {
+        const chart = FEEDS[q.get('chart')] ? q.get('chart') : a.free ? 'free' : 'paid';
+        const rank = await appleRank(app, country, chart, a.genre);
+        if (rank) value = `#${rank} in ${a.genreName}`;
+      }
+    }
+  } catch {
+    // Don't cache a failure for long: the stores may be back in a minute.
+    return new Response(svg(label, 'unavailable', theme, 'unavailable'), {
+      headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=300' },
+    });
+  }
+  const res = out(svg(label, value, theme, `${label}: ${value}`));
+  waitUntil(cache.put(request, res.clone()));
+  return res;
+}

@@ -304,3 +304,51 @@
 .platform {
   margin: 4px 0 12px;
 }
+
+/* Badge dialog */
+.badge-dialog h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.badge-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.badge-preview {
+  display: flex;
+  justify-content: center;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.badge-preview.is-light {
+  background: #f5f6f8;
+}
+
+.badge-dialog .badge-preview img {
+  width: auto;
+  height: 22px;
+  border-radius: 0;
+}
+
+.badge-code {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  font: 11.5px/1.5 var(--mono);
+  color: var(--muted);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.badge-note {
+  margin: 8px 0 0;
+}

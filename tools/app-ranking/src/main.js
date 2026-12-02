@@ -412,6 +412,68 @@ $('#share-dialog').addEventListener('click', (e) => {
   if (e.target === e.currentTarget) e.currentTarget.close();
 });
 
+// ---------- badge ----------
+// A live SVG badge (functions/api/badge/) the app's owner can embed; it links
+// back to this ranking. Google Play's charts are too large for the badge
+// service, so Play apps get the rating badge.
+const badge = { kind: 'rank', theme: 'dark' };
+const SITE_URL = `https://${SITE.domain}`;
+function badgeParts() {
+  const play = isPlay();
+  const kind = play ? 'rating' : badge.kind;
+  const q = new URLSearchParams({ app: state.app.id, country: state.country, ...(kind === 'rank' && { chart: state.chart }), ...(badge.theme === 'light' && { theme: 'light' }) });
+  const link = `${SITE_URL}/app-ranking/?${new URLSearchParams({ [play ? 'play' : 'id']: state.app.id, country: state.country, genre: state.genre, chart: state.chart })}`;
+  const alt = `${state.app.name} on ${play ? 'Google Play' : 'the App Store'}`;
+  return { kind, src: `${SITE_URL}/api/badge/${kind}?${q}`, link, alt };
+}
+function renderBadge() {
+  const { kind, src, link, alt } = badgeParts();
+  $('#badge-kind').hidden = isPlay();
+  for (const [id, value] of [['#badge-kind', kind], ['#badge-theme', badge.theme]]) {
+    $(id).querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', (b.dataset.kind ?? b.dataset.theme) === value));
+  }
+  // The preview comes from this site (the live one, or the local dev server).
+  $('#badge-img').src = src.replace(SITE_URL, location.origin);
+  $('#badge-img').alt = alt;
+  $('#badge-preview').classList.toggle('is-light', badge.theme === 'light');
+  // Why a rank badge may show a rating.
+  $('#badge-note').textContent = isPlay() ? t('rank.badge.playNote') : kind === 'rank' ? t('rank.badge.fallback') : '';
+  $('#badge-note').hidden = !$('#badge-note').textContent;
+  const html = `<a href="${link}"><img src="${src}" alt="${alt.replace(/"/g, '&quot;')}" height="22"></a>`;
+  const md = `[![${alt.replace(/[[\]]/g, '')}](${src})](${link})`;
+  $('#badge-code').textContent = html;
+  $('#badge-dialog').dataset.html = html;
+  $('#badge-dialog').dataset.md = md;
+}
+$('#badge-btn').addEventListener('click', () => {
+  if (!state.app) return;
+  renderBadge();
+  $('#badge-dialog').showModal();
+});
+$('#badge-kind').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) (badge.kind = b.dataset.kind), renderBadge();
+});
+$('#badge-theme').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) (badge.theme = b.dataset.theme), renderBadge();
+});
+for (const [id, key] of [['#badge-copy-html', 'html'], ['#badge-copy-md', 'md']]) {
+  const button = $(id);
+  button.addEventListener('click', async () => {
+    const label = button.textContent;
+    try {
+      await navigator.clipboard.writeText($('#badge-dialog').dataset[key]);
+      button.textContent = t('rank.copied');
+      setTimeout(() => (button.textContent = label), 1500);
+    } catch {}
+  });
+}
+$('#badge-close').addEventListener('click', () => $('#badge-dialog').close());
+$('#badge-dialog').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.close();
+});
+
 // ---------- links to a result ----------
 // ?id=…&country=…&genre=…&chart=… opens that chart directly, so a result can
 // be bookmarked or shared.

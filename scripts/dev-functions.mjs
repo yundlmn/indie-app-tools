@@ -1,4 +1,4 @@
-// Runs the store relays (functions/api/play/, functions/api/appstore/) in
+// Runs the store relays and badges (functions/api/play/, appstore/, badge/) in
 // `npm run dev`, which otherwise serves only static files: same code as on
 // Cloudflare, with an in-memory stand-in for its cache. The other functions
 // (stats, alerts) need Cloudflare's database and stay off locally; the pages
@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const RELAYS = {
   '/api/play/': fileURLToPath(new URL('../functions/api/play/[action].js', import.meta.url)),
   '/api/appstore/reviews': fileURLToPath(new URL('../functions/api/appstore/reviews.js', import.meta.url)),
+  '/api/badge/': fileURLToPath(new URL('../functions/api/badge/[kind].js', import.meta.url)),
 };
 
 export function devFunctions() {

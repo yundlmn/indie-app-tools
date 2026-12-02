@@ -127,6 +127,7 @@
             <button class="primary" id="share-btn" hidden data-i18n="rank.share">Share this rank</button>
             <button class="ghost" id="jump-btn" hidden data-i18n="rank.jump">Show in the list</button>
             <button class="ghost alert-btn" id="alert-btn" hidden>🔔 Notify me of changes</button>
+            <button class="ghost" id="badge-btn" type="button" data-i18n="rank.badge.btn">Get a badge</button>
           </div>
           <p class="hint alert-note" id="alert-note" hidden></p>
         </div>
@@ -170,6 +171,28 @@
         <button class="ghost" id="share-download" data-i18n="rank.downloadImage">Download image</button>
         <button class="ghost" id="share-copy" data-i18n="rank.copyText">Copy text</button>
         <button class="link" id="share-close" data-i18n="rank.close">Close</button>
+      </div>
+    </dialog>
+    <dialog class="share-dialog badge-dialog" id="badge-dialog">
+      <h2 data-i18n="rank.badge.title">A live badge for your site</h2>
+      <p class="hint" data-i18n="rank.badge.hint">It updates every hour. Put it on your website, press kit or README; it links back to this ranking.</p>
+      <div class="badge-options">
+        <div class="seg" id="badge-kind">
+          <button type="button" data-kind="rank" data-i18n="rank.badge.rank">Rank</button>
+          <button type="button" data-kind="rating" data-i18n="rank.badge.rating">Rating</button>
+        </div>
+        <div class="seg" id="badge-theme">
+          <button type="button" data-theme="dark" data-i18n="rank.badge.dark">Dark</button>
+          <button type="button" data-theme="light" data-i18n="rank.badge.light">Light</button>
+        </div>
+      </div>
+      <div class="badge-preview" id="badge-preview"><img id="badge-img" alt="" /></div>
+      <p class="hint badge-note" id="badge-note"></p>
+      <pre class="badge-code" id="badge-code"></pre>
+      <div class="share-actions">
+        <button class="primary" id="badge-copy-html" type="button" data-i18n="rank.badge.copyHtml">Copy HTML</button>
+        <button class="ghost" id="badge-copy-md" type="button" data-i18n="rank.badge.copyMd">Copy Markdown</button>
+        <button class="link" id="badge-close" type="button" data-i18n="rank.close">Close</button>
       </div>
     </dialog>
     <script type="module" src="./src/main.js"></script>

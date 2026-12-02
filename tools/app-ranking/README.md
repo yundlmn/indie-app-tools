@@ -16,6 +16,12 @@ Grossing, for any App Store country, with the full top 100 around it.
   app enters or leaves the top 100, hits a new best or moves 10+ places in its
   store (checked hourly; moves at most once a day), plus a daily summary of the
   other stores it entered or left. Up to 5 apps per browser, no sign-up.
+- **Badges:** "Get a badge" gives embed code (HTML or Markdown) for a live SVG
+  badge, `/api/badge/rank` ("#3 in Productivity") or `/api/badge/rating`
+  ("★ 4.8 · 12K ratings"), dark or light, that links back to the ranking.
+  Rank badges are App Store only (Google Play's charts are too large to read
+  on the free plan), so Play apps get the rating badge. Cached for an hour
+  (`functions/api/badge/`).
 - **Links:** the page URL (`?id=…&country=…&genre=…&chart=…`) opens that exact
   chart, so results can be bookmarked or shared.
 
