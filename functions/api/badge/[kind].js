@@ -36,12 +36,22 @@ async function appleRank(id, country, chart, genre) {
   const res = await fetch(`https://itunes.apple.com/${country}/rss/${FEEDS[chart]}/limit=100/genre=${genre}/json`);
   if (!res.ok) return null;
   const text = await res.text();
-  let rank = 0;
-  for (const m of text.matchAll(/"im:id":"(\d+)", "im:bundleId"/g)) {
-    rank++;
-    if (m[1] === id) return rank;
+  // Quick: each entry's app id comes right before its bundle id. Spacing
+  // varies between Apple's servers, so it's allowed for.
+  const ids = [...text.matchAll(/"im:id"\s*:\s*"(\d+)"\s*,\s*"im:bundleId"/g)].map((m) => m[1]);
+  if (ids.length) {
+    const i = ids.indexOf(id);
+    return i >= 0 ? i + 1 : null;
   }
-  return null;
+  // Otherwise read it properly (slower, but rare).
+  try {
+    let entries = JSON.parse(text).feed?.entry ?? [];
+    if (!Array.isArray(entries)) entries = [entries];
+    const i = entries.findIndex((e) => e.id?.attributes?.['im:id'] === id);
+    return i >= 0 ? i + 1 : null;
+  } catch {
+    return null;
+  }
 }
 
 async function playApp(id, country) {
