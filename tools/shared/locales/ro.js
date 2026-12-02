@@ -614,4 +614,10 @@ export default {
   "rank.badge.copyMd": "Copiază Markdown",
   "rank.badge.fallback": "Cât timp aplicația nu e în top 100 al categoriei, badge-ul de poziție arată evaluarea; trece singur la poziție de îndată ce aplicația intră în clasament.",
   "rank.badge.playNote": "Aplicațiile Google Play primesc badge de evaluare: clasamentele Google Play sunt prea mari pentru serviciul de badge-uri.",
+  "home.how.files": "Videoclipurile, iconițele, capturile și caruselele se fac în browserul tău. Nimic din ce adaugi nu e încărcat.",
+  "home.how.storesTitle": "Datele magazinelor, direct de la magazine",
+  "home.how.stores": "Datele App Store vin din serviciile publice Apple; cele Google Play trec prin acest site. Ce cauți nu se păstrează.",
+  "home.how.trackingTitle": "Fără cookie-uri sau urmărire",
+  "home.how.tracking": "Fără reclame sau scripturi terțe. Statisticile de mai jos sunt totaluri anonime; nu se păstrează date personale.",
+  "home.how.more": "Detalii →",
 };

@@ -622,4 +622,10 @@ export default {
   "rank.badge.copyMd": "Copy Markdown",
   "rank.badge.fallback": "While the app isn’t in its category’s top 100, the rank badge shows its rating instead; it switches to the rank by itself once the app charts.",
   "rank.badge.playNote": "Google Play apps get a rating badge: Google Play’s charts are too large for the badge service to read.",
+  "home.how.files": "Videos, icons, screenshots and carousels are made in your browser. Nothing you add is uploaded.",
+  "home.how.storesTitle": "Store data, straight from the stores",
+  "home.how.stores": "App Store data comes from Apple’s public services; Google Play’s passes through this site. What you look up isn’t stored.",
+  "home.how.trackingTitle": "No cookies or tracking",
+  "home.how.tracking": "No ads or third-party scripts. The stats below are anonymous totals; no personal data is kept.",
+  "home.how.more": "Details →",
 };

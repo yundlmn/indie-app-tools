@@ -606,4 +606,10 @@ export default {
   "rank.badge.copyMd": "Markdown’ı kopyala",
   "rank.badge.fallback": "Uygulama kategorisinin ilk 100’ünde değilken sıra rozeti puanını gösterir; uygulama listeye girince kendiliğinden sıraya geçer.",
   "rank.badge.playNote": "Google Play uygulamaları puan rozeti alır: Google Play listeleri rozet hizmetinin okuyamayacağı kadar büyük.",
+  "home.how.files": "Videolar, simgeler, ekran görüntüleri ve karuseller tarayıcınızda yapılır. Eklediğiniz hiçbir şey yüklenmez.",
+  "home.how.storesTitle": "Mağaza verileri doğrudan mağazalardan",
+  "home.how.stores": "App Store verileri Apple’ın herkese açık hizmetlerinden gelir; Google Play verileri bu siteden geçer. Aradıklarınız saklanmaz.",
+  "home.how.trackingTitle": "Çerez ve takip yok",
+  "home.how.tracking": "Reklam ya da üçüncü taraf betik yok. Aşağıdaki istatistikler anonim toplamlardır; kişisel veri tutulmaz.",
+  "home.how.more": "Ayrıntılar →",
 };

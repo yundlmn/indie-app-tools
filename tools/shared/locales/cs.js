@@ -616,4 +616,10 @@ export default {
   "rank.badge.copyMd": "Kopírovat Markdown",
   "rank.badge.fallback": "Dokud aplikace není v top 100 své kategorie, odznak pozice ukazuje hodnocení; jakmile se dostane do žebříčku, sám se přepne na pozici.",
   "rank.badge.playNote": "Aplikace z Google Play dostanou odznak hodnocení: žebříčky Google Play jsou pro službu odznaků příliš velké.",
+  "home.how.files": "Videa, ikony, snímky a karusely vznikají ve vašem prohlížeči. Nic, co přidáte, se nenahrává.",
+  "home.how.storesTitle": "Data obchodů přímo z obchodů",
+  "home.how.stores": "Data z App Store pocházejí z veřejných služeb Apple; data z Google Play jdou přes tento web. Co hledáte, se neukládá.",
+  "home.how.trackingTitle": "Bez cookies a sledování",
+  "home.how.tracking": "Bez reklam a skriptů třetích stran. Statistiky níže jsou anonymní součty; osobní údaje se neukládají.",
+  "home.how.more": "Podrobnosti →",
 };
