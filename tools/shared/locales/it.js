@@ -297,7 +297,6 @@ export default {
   "about.statok2": "È nato nel 2024 come progetto studentesco alla SET University ed è stato lanciato nel 2026. Oggi ha oltre 300 utenti e i primi abbonati paganti, ed è il primo assistente finanziario con IA sul mercato ucraino. Lo sviluppo con i miei cofondatori tecnici Pavlo Pankratov e Mykhailo Maslov.",
   "about.quote": "Un fondatore non può semplicemente voler costruire un progetto: deve viverlo e respirarlo.",
   "about.appsTitle": "Le mie app",
-  "about.app.mood-lock": "Blocca siti e app che distraggono.",
   "about.comingSoon": "in arrivo",
   "about.toolsTitle": "Perché questi strumenti",
   "about.tools": "Li ho creati per i miei lanci: video di presentazione, classifiche, esportazione delle recensioni e ricerca delle parole chiave. Si sono rivelati abbastanza utili da condividerli, quindi sono gratis e open source.",

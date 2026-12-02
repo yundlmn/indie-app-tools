@@ -73,9 +73,12 @@ export const DEVELOPER = {
   threads: 'https://www.threads.com/@yu.ndlmn',
   // Apps announced on the about page before they're on the App Store
   // (icons live in public/about/: public/apps/ is rewritten by `npm run apps`).
-  upcoming: [{ id: 'mood-lock', name: 'Mood Lock', icon: '/about/mood-lock.png', url: 'https://moodlock.me' }],
+  upcoming: [],
   // Optional, by app id: a different tagline, or hide: true to leave one out.
   apps: {},
+  // The order the apps are shown in, by app id (Mood Lock, Oleksa, STATOK);
+  // apps not listed follow, in the App Store's order.
+  order: ['6761787657', '6760923007', '6770952176'],
 };
 
 // The "No link handy? Try …" example in the store tools: a well-known app on

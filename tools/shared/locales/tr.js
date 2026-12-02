@@ -289,7 +289,6 @@ export default {
   "about.statok2": "2024’te SET University’de bir öğrenci projesi olarak başladı ve 2026’da yayınlandı. Bugün 300’den fazla kullanıcısı ve ilk ücretli aboneleri var; Ukrayna pazarındaki ilk yapay zekâ destekli finans asistanı. Onu teknik kurucu ortaklarım Pavlo Pankratov ve Mykhailo Maslov ile birlikte geliştiriyorum.",
   "about.quote": "Bir kurucu bir proje kurmayı sadece isteyemez; onu yaşamalı ve solumalı.",
   "about.appsTitle": "Uygulamalarım",
-  "about.app.mood-lock": "Dikkat dağıtan siteleri ve uygulamaları engeller.",
   "about.comingSoon": "yakında",
   "about.toolsTitle": "Neden bu araçlar",
   "about.tools": "Onları kendi lansmanlarım için yaptım: tanıtım videoları, sıralama kontrolleri, yorum dışa aktarma ve anahtar kelime araştırması. Paylaşmaya değecek kadar faydalı oldular; bu yüzden ücretsiz ve açık kaynaklılar.",

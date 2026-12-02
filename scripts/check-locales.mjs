@@ -35,7 +35,12 @@ for (const file of files(join(ROOT, 'tools'))) {
   for (const m of src.matchAll(/data-i18n-attr="([^"]+)"/g)) for (const pair of m[1].split(',')) used.add(pair.split(':')[1].trim());
 }
 for (const key of used) if (!(key in en)) fail(`en: missing "${key}" (used in code)`);
-for (const p of prefixes) if (!Object.keys(en).some((k) => k.startsWith(p))) fail(`en: no keys start with "${p}" (used in code)`);
+// about.app.<id>: descriptions of upcoming apps (DEVELOPER.upcoming), only
+// while there are any.
+const MAY_BE_EMPTY = ['about.app.'];
+for (const p of prefixes) {
+  if (!MAY_BE_EMPTY.includes(p) && !Object.keys(en).some((k) => k.startsWith(p))) fail(`en: no keys start with "${p}" (used in code)`);
+}
 
 // 2–4. Every other language against English.
 const placeholders = (v) =>

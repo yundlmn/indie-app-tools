@@ -299,7 +299,6 @@ export default {
   "about.statok2": "Začal v roce 2024 jako studentský projekt na SET University a vyšel v roce 2026. Dnes má přes 300 uživatelů a první platící předplatitele a je prvním finančním AI asistentem na ukrajinském trhu. Vyvíjím ho se svými technickými spoluzakladateli Pavlem Pankratovem a Mychajlem Maslovem.",
   "about.quote": "Zakladatel nemůže projekt jen chtít postavit — musí jím žít a dýchat.",
   "about.appsTitle": "Moje aplikace",
-  "about.app.mood-lock": "Blokuje rušivé weby a aplikace.",
   "about.comingSoon": "již brzy",
   "about.toolsTitle": "Proč tyto nástroje",
   "about.tools": "Udělal jsem je pro vlastní vydání: videa s telefonem, žebříčky, export recenzí a výzkum klíčových slov. Ukázaly se dost užitečné na to, abych je sdílel, a tak jsou zdarma a open source.",

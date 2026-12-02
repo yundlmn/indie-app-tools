@@ -16,10 +16,13 @@ async function lookup(country) {
 }
 
 try {
-  // Apps may not be sold in the US store; fall back to the store they're in.
-  let results = await lookup('us');
-  if (!results.some((r) => r.kind === 'software')) results = await lookup('ua');
-  const artist = results.find((r) => r.wrapperType === 'artist');
+  // An app may not be in the US store (yet): a new one can show up in one
+  // store's listing hours before another's. So the US and Ukrainian lists are
+  // combined, US details first.
+  const lists = await Promise.all(['us', 'ua'].map(lookup));
+  const artist = lists.flat().find((r) => r.wrapperType === 'artist');
+  const seen = new Set();
+  const results = lists.flat().filter((r) => r.kind !== 'software' || (!seen.has(r.trackId) && seen.add(r.trackId)));
   const apps = [];
   await mkdir(ICONS, { recursive: true });
   for (const r of results.filter((x) => x.kind === 'software')) {
@@ -40,6 +43,11 @@ try {
       icon: `/apps/${icon}`,
     });
   }
+  const place = (a) => {
+    const i = (DEVELOPER.order ?? []).indexOf(a.id);
+    return i < 0 ? Infinity : i;
+  };
+  apps.sort((a, b) => place(a) - place(b));
   // Drop icons of apps no longer listed.
   const keep = new Set(apps.map((a) => a.icon.split('/').pop()));
   for (const f of await readdir(ICONS)) if (!keep.has(f)) await rm(new URL(f, ICONS));

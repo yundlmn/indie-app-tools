@@ -5,6 +5,13 @@
   },
   "apps": [
     {
+      "id": "6761787657",
+      "name": "Mood Lock",
+      "tagline": "App Blocker & Diary",
+      "url": "https://apps.apple.com/app/id6761787657",
+      "icon": "/apps/6761787657.png"
+    },
+    {
       "id": "6760923007",
       "name": "Oleksa",
       "tagline": "Shopping Price Tracker",
