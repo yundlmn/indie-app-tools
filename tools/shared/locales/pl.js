@@ -622,4 +622,13 @@ export default {
   "home.how.trackingTitle": "Bez ciasteczek i śledzenia",
   "home.how.tracking": "Bez reklam i skryptów firm trzecich. Statystyki poniżej to anonimowe sumy; dane osobowe nie są przechowywane.",
   "home.how.more": "Szczegóły →",
+  "site.accent": "Kolor akcentu",
+  "site.accent.green": "Zielony",
+  "site.accent.blue": "Niebieski",
+  "site.accent.purple": "Fioletowy",
+  "site.accent.orange": "Pomarańczowy",
+  "site.accent.pink": "Różowy",
+  "site.toTop": "Do góry",
+  "rank.badge.color": "Kolor",
+  "rank.badge.gray": "Szary",
 };

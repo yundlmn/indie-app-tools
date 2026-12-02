@@ -32,6 +32,24 @@
       }
     </style>
     <script>
+      // The visitor's accent colour (footer dots, see shared/accent.js), before the first paint.
+      (function () {
+        try {
+          var a = {
+            blue: ['#5aa9ff', '90, 169, 255'],
+            purple: ['#a78bfa', '167, 139, 250'],
+            orange: ['#ff9f43', '255, 159, 67'],
+            pink: ['#f472b6', '244, 114, 182'],
+          }[localStorage.getItem('iat:accent')];
+          if (!a) return;
+          var s = document.documentElement.style;
+          s.setProperty('--accent', a[0]);
+          s.setProperty('--accent-rgb', a[1]);
+          s.setProperty('--accent-soft', 'rgba(' + a[1] + ', 0.12)');
+        } catch (e) {}
+      })();
+    </script>
+    <script>
       // Not English? Stay hidden until shared/i18n.js has translated the page
       // (mirrors its language choice), so no English text flashes first.
       (function () {

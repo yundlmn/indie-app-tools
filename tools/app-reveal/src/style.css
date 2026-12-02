@@ -444,7 +444,7 @@ body.is-exporting .transport {
   gap: 16px;
   padding: 24px;
   min-width: 0;
-  background: radial-gradient(ellipse at center, rgba(61, 220, 151, 0.05) 0%, transparent 65%);
+  background: radial-gradient(ellipse at center, rgba(var(--accent-rgb), 0.05) 0%, transparent 65%);
 }
 
 .canvas-wrap {

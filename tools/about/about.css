@@ -98,7 +98,7 @@
 }
 
 a.about-app:hover {
-  border-color: rgba(61, 220, 151, 0.55);
+  border-color: rgba(var(--accent-rgb), 0.55);
   transform: translateY(-2px);
 }
 
@@ -169,7 +169,7 @@ a.about-app:hover {
 }
 
 .about-links a:hover {
-  border-color: rgba(61, 220, 151, 0.55);
+  border-color: rgba(var(--accent-rgb), 0.55);
   color: var(--accent) !important;
 }
 

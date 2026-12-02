@@ -135,7 +135,7 @@ section h3 {
 }
 
 .ghost:hover:not(:disabled) {
-  border-color: rgba(61, 220, 151, 0.5);
+  border-color: rgba(var(--accent-rgb), 0.5);
   color: var(--accent);
 }
 
@@ -174,7 +174,7 @@ section h3 {
 }
 
 .template:hover {
-  border-color: rgba(61, 220, 151, 0.5);
+  border-color: rgba(var(--accent-rgb), 0.5);
 }
 
 .template-thumb {
@@ -319,7 +319,7 @@ input[type='color']::-webkit-color-swatch {
 }
 
 .layer.is-selected {
-  border-color: rgba(61, 220, 151, 0.55);
+  border-color: rgba(var(--accent-rgb), 0.55);
   background: var(--accent-soft);
 }
 
@@ -364,7 +364,7 @@ input[type='color']::-webkit-color-swatch {
 }
 
 .add-layer > *:hover {
-  border-color: rgba(61, 220, 151, 0.5);
+  border-color: rgba(var(--accent-rgb), 0.5);
   color: var(--accent);
 }
 
@@ -448,7 +448,7 @@ input[type='color']::-webkit-color-swatch {
   padding: 22px 24px 32px;
   overflow-y: auto;
   min-width: 0;
-  background: radial-gradient(ellipse at center top, rgba(61, 220, 151, 0.05), transparent 60%);
+  background: radial-gradient(ellipse at center top, rgba(var(--accent-rgb), 0.05), transparent 60%);
 }
 
 .stage-bar {

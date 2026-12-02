@@ -612,4 +612,13 @@ export default {
   "home.how.trackingTitle": "Çerez ve takip yok",
   "home.how.tracking": "Reklam ya da üçüncü taraf betik yok. Aşağıdaki istatistikler anonim toplamlardır; kişisel veri tutulmaz.",
   "home.how.more": "Ayrıntılar →",
+  "site.accent": "Vurgu rengi",
+  "site.accent.green": "Yeşil",
+  "site.accent.blue": "Mavi",
+  "site.accent.purple": "Mor",
+  "site.accent.orange": "Turuncu",
+  "site.accent.pink": "Pembe",
+  "site.toTop": "Başa dön",
+  "rank.badge.color": "Renk",
+  "rank.badge.gray": "Gri",
 };

@@ -416,12 +416,14 @@ $('#share-dialog').addEventListener('click', (e) => {
 // A live SVG badge (functions/api/badge/) the app's owner can embed; it links
 // back to this ranking. Google Play's charts are too large for the badge
 // service, so Play apps get the rating badge.
-const badge = { kind: 'rank', theme: 'dark' };
+const badge = { kind: 'rank', theme: 'dark', color: 'green' };
+// Must match COLORS in functions/api/badge/[kind].js (shown here on dark).
+const BADGE_COLORS = { green: '#3ddc97', blue: '#5aa9ff', purple: '#a78bfa', orange: '#ff9f43', pink: '#f472b6', gray: '#c9ccd1' };
 const SITE_URL = `https://${SITE.domain}`;
 function badgeParts() {
   const play = isPlay();
   const kind = play ? 'rating' : badge.kind;
-  const q = new URLSearchParams({ app: state.app.id, country: state.country, ...(kind === 'rank' && { chart: state.chart }), ...(badge.theme === 'light' && { theme: 'light' }) });
+  const q = new URLSearchParams({ app: state.app.id, country: state.country, ...(kind === 'rank' && { chart: state.chart }), ...(badge.theme === 'light' && { theme: 'light' }), ...(badge.color !== 'green' && { color: badge.color }) });
   const link = `${SITE_URL}/app-ranking/?${new URLSearchParams({ [play ? 'play' : 'id']: state.app.id, country: state.country, genre: state.genre, chart: state.chart })}`;
   const alt = `${state.app.name} on ${play ? 'Google Play' : 'the App Store'}`;
   return { kind, src: `${SITE_URL}/api/badge/${kind}?${q}`, link, alt };
@@ -429,6 +431,19 @@ function badgeParts() {
 function renderBadge() {
   const { kind, src, link, alt } = badgeParts();
   $('#badge-kind').hidden = isPlay();
+  $('#badge-colors').replaceChildren(
+    ...Object.entries(BADGE_COLORS).map(([name, hex]) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'accent-dot';
+      dot.style.setProperty('--dot', hex);
+      dot.title = t(name === 'gray' ? 'rank.badge.gray' : `site.accent.${name}`);
+      dot.setAttribute('role', 'radio');
+      dot.setAttribute('aria-checked', String(name === badge.color));
+      dot.addEventListener('click', () => ((badge.color = name), renderBadge()));
+      return dot;
+    }),
+  );
   for (const [id, value] of [['#badge-kind', kind], ['#badge-theme', badge.theme]]) {
     $(id).querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', (b.dataset.kind ?? b.dataset.theme) === value));
   }

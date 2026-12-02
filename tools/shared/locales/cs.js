@@ -622,4 +622,13 @@ export default {
   "home.how.trackingTitle": "Bez cookies a sledování",
   "home.how.tracking": "Bez reklam a skriptů třetích stran. Statistiky níže jsou anonymní součty; osobní údaje se neukládají.",
   "home.how.more": "Podrobnosti →",
+  "site.accent": "Barva zvýraznění",
+  "site.accent.green": "Zelená",
+  "site.accent.blue": "Modrá",
+  "site.accent.purple": "Fialová",
+  "site.accent.orange": "Oranžová",
+  "site.accent.pink": "Růžová",
+  "site.toTop": "Nahoru",
+  "rank.badge.color": "Barva",
+  "rank.badge.gray": "Šedá",
 };

@@ -62,7 +62,7 @@
 }
 
 .bar.is-on {
-  border-color: rgba(61, 220, 151, 0.45);
+  border-color: rgba(var(--accent-rgb), 0.45);
   background: var(--accent-soft);
   color: var(--text);
 }

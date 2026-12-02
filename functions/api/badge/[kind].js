@@ -4,7 +4,8 @@
 //           to the rating when the app isn't charting; Google Play: rating,
 //           since its charts are too large to read here)
 //   rating  "★ 4.8 · 12K ratings"
-//   GET ?app=<App Store id or Play package>&country=us&chart=free|paid|grossing&theme=dark|light
+//   GET ?app=<App Store id or Play package>&country=us&chart=free|paid|grossing
+//       &theme=dark|light&color=green|blue|purple|orange|pink|gray
 // Cached for an hour. Small on purpose: the chart is scanned as text rather
 // than parsed, to stay within the free plan's computing time.
 import { isAllowed } from '../../../tools/shared/appstore/country-codes.js';
@@ -67,12 +68,22 @@ async function playApp(id, country) {
 const CHAR = 6.6;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const THEMES = {
-  dark: { label: '#121418', labelText: '#c9ccd1', value: '#3ddc97', valueText: '#06120c', mark: '#3ddc97', border: '#2a2e35' },
-  light: { label: '#eef0f2', labelText: '#3a3f47', value: '#1f9e68', valueText: '#ffffff', mark: '#1f9e68', border: '#d5d9de' },
+  dark: { label: '#121418', labelText: '#c9ccd1', valueText: '#06120c', border: '#2a2e35' },
+  light: { label: '#eef0f2', labelText: '#3a3f47', valueText: '#ffffff', border: '#d5d9de' },
+};
+// The value part's colour, per theme: brighter on dark, deeper on light (for white text).
+const COLORS = {
+  green: { dark: '#3ddc97', light: '#1f9e68' },
+  blue: { dark: '#5aa9ff', light: '#2563eb' },
+  purple: { dark: '#a78bfa', light: '#7c3aed' },
+  orange: { dark: '#ff9f43', light: '#c2410c' },
+  pink: { dark: '#f472b6', light: '#db2777' },
+  gray: { dark: '#c9ccd1', light: '#4b5563' },
 };
 
-function svg(label, value, theme, title) {
-  const t = THEMES[theme] ?? THEMES.dark;
+function svg(label, value, theme, title, color = 'green') {
+  const c = (COLORS[color] ?? COLORS.green)[theme === 'light' ? 'light' : 'dark'];
+  const t = { ...(THEMES[theme] ?? THEMES.dark), value: c, mark: c };
   const mark = 18; // the ">_" mark before the label
   const lw = Math.round(mark + label.length * CHAR + 14);
   const vw = Math.round(value.length * CHAR + 16);
@@ -106,6 +117,7 @@ export async function onRequestGet({ request, params, waitUntil }) {
   const app = q.get('app') ?? '';
   const country = (q.get('country') ?? 'us').toLowerCase();
   const theme = q.get('theme') === 'light' ? 'light' : 'dark';
+  const color = q.get('color') in COLORS ? q.get('color') : 'green';
   const play = /^[a-zA-Z][\w]*(\.[\w]+)+$/.test(app) && app.length <= 150;
   if ((!play && !/^\d{6,12}$/.test(app)) || !isAllowed(country)) return out(svg('indie app tools', 'invalid app', theme, 'invalid app'), 400);
 
@@ -134,7 +146,7 @@ export async function onRequestGet({ request, params, waitUntil }) {
       headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=300' },
     });
   }
-  const res = out(svg(label, value, theme, `${label}: ${value}`));
+  const res = out(svg(label, value, theme, `${label}: ${value}`, color));
   waitUntil(cache.put(request, res.clone()));
   return res;
 }

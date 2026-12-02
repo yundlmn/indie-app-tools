@@ -2,6 +2,7 @@
 // and adds the footer with the developer's apps (apps.json, see
 // scripts/fetch-apps.mjs).
 import APPS from './apps.json';
+import { ACCENTS, currentAccent, setAccent } from './accent.js';
 import { LANGS, lang, langLabel, langUrl, t } from './i18n.js';
 import { DEVELOPER, SITE, TOOLS } from './tools.js';
 import './stats.js';
@@ -14,10 +15,10 @@ const header = document.querySelector('.site-header');
 // logo turns it into a winking face (see .site-logo in site.css).
 const LOGO = `<svg class="logo-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
   <rect width="64" height="64" rx="14" fill="#0f1114"/>
-  <rect x="1" y="1" width="62" height="62" rx="13" stroke="#3ddc97" stroke-opacity="0.45" stroke-width="2"/>
-  <path class="logo-chevron" d="M15 22 L27 32 L15 42" stroke="#3ddc97" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
+  <path class="logo-chevron" d="M15 22 L27 32 L15 42" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
   <rect class="logo-cursor" x="31" y="39" width="18" height="5.5" rx="2.75" fill="#e6e8eb"/>
-  <circle class="logo-eye" cx="42" cy="25.5" r="4.6" fill="#3ddc97"/>
+  <circle class="logo-eye" cx="42" cy="25.5" r="4.6" fill="currentColor"/>
   <path class="logo-grin" d="M20 41 Q32 48.5 45 38.5" pathLength="1" stroke="#e6e8eb" stroke-width="5.5" stroke-linecap="round"/>
 </svg>`;
 
@@ -115,6 +116,8 @@ footer.append(
     el('a', { href: '/privacy/' }, t('site.privacy')),
     ' · ',
     el('a', { href: SITE.repo, target: '_blank', rel: 'noopener' }, t('site.source')),
+    ' · ',
+    accentPicker(),
   ),
 );
 document.body.append(footer);
@@ -132,4 +135,31 @@ document.addEventListener(
   },
   true,
 );
+
+// ---------- accent colour: dots at the end of the footer ----------
+function accentPicker() {
+  const picker = el('span', { className: 'accent-picker', role: 'radiogroup', ariaLabel: t('site.accent') });
+  const sync = () => picker.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.accent === currentAccent())));
+  for (const [name, { hex }] of Object.entries(ACCENTS)) {
+    const dot = el('button', { type: 'button', className: 'accent-dot', title: t(`site.accent.${name}`), ariaLabel: t(`site.accent.${name}`) });
+    dot.dataset.accent = name;
+    dot.setAttribute('role', 'radio');
+    dot.style.setProperty('--dot', hex);
+    dot.addEventListener('click', () => {
+      setAccent(name);
+      sync();
+    });
+    picker.append(dot);
+  }
+  sync();
+  return picker;
+}
+
+// ---------- back to top: appears once the page is scrolled a screen down ----------
+const toTop = el('button', { type: 'button', className: 'to-top', title: t('site.toTop'), ariaLabel: t('site.toTop') }, '↑');
+toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+document.body.append(toTop);
+const syncToTop = () => toTop.classList.toggle('is-shown', scrollY > innerHeight * 0.8);
+addEventListener('scroll', syncToTop, { passive: true });
+syncToTop();
 

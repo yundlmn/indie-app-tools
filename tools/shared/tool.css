@@ -130,7 +130,7 @@ a {
 }
 
 .ghost:hover:not(:disabled) {
-  border-color: rgba(61, 220, 151, 0.5);
+  border-color: rgba(var(--accent-rgb), 0.5);
   color: var(--accent);
 }
 

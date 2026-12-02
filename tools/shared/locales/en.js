@@ -628,4 +628,13 @@ export default {
   "home.how.trackingTitle": "No cookies or tracking",
   "home.how.tracking": "No ads or third-party scripts. The stats below are anonymous totals; no personal data is kept.",
   "home.how.more": "Details →",
+  "site.accent": "Accent colour",
+  "site.accent.green": "Green",
+  "site.accent.blue": "Blue",
+  "site.accent.purple": "Purple",
+  "site.accent.orange": "Orange",
+  "site.accent.pink": "Pink",
+  "site.toTop": "Back to top",
+  "rank.badge.color": "Colour",
+  "rank.badge.gray": "Gray",
 };

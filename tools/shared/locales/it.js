@@ -620,4 +620,13 @@ export default {
   "home.how.trackingTitle": "Niente cookie né tracciamento",
   "home.how.tracking": "Niente pubblicità né script di terzi. Le statistiche qui sotto sono totali anonimi; nessun dato personale viene salvato.",
   "home.how.more": "Dettagli →",
+  "site.accent": "Colore d’accento",
+  "site.accent.green": "Verde",
+  "site.accent.blue": "Blu",
+  "site.accent.purple": "Viola",
+  "site.accent.orange": "Arancione",
+  "site.accent.pink": "Rosa",
+  "site.toTop": "Torna su",
+  "rank.badge.color": "Colore",
+  "rank.badge.gray": "Grigio",
 };

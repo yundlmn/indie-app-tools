@@ -620,4 +620,13 @@ export default {
   "home.how.trackingTitle": "Fără cookie-uri sau urmărire",
   "home.how.tracking": "Fără reclame sau scripturi terțe. Statisticile de mai jos sunt totaluri anonime; nu se păstrează date personale.",
   "home.how.more": "Detalii →",
+  "site.accent": "Culoare de accent",
+  "site.accent.green": "Verde",
+  "site.accent.blue": "Albastru",
+  "site.accent.purple": "Mov",
+  "site.accent.orange": "Portocaliu",
+  "site.accent.pink": "Roz",
+  "site.toTop": "Sus",
+  "rank.badge.color": "Culoare",
+  "rank.badge.gray": "Gri",
 };

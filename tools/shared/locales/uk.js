@@ -622,4 +622,13 @@ export default {
   "home.how.trackingTitle": "Без cookies і стеження",
   "home.how.tracking": "Без реклами та сторонніх скриптів. Статистика нижче — анонімні підсумки; особисті дані не зберігаються.",
   "home.how.more": "Детальніше →",
+  "site.accent": "Колір акценту",
+  "site.accent.green": "Зелений",
+  "site.accent.blue": "Синій",
+  "site.accent.purple": "Фіолетовий",
+  "site.accent.orange": "Помаранчевий",
+  "site.accent.pink": "Рожевий",
+  "site.toTop": "Нагору",
+  "rank.badge.color": "Колір",
+  "rank.badge.gray": "Сірий",
 };
