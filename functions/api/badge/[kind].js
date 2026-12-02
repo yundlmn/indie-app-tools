@@ -4,12 +4,15 @@
 //           to the rating when the app isn't charting; Google Play: rating,
 //           since its charts are too large to read here)
 //   rating  "★ 4.8 · 12K ratings"
+// When Apple's lookup fails, the public App Store page is read instead; an
+// app without ratings shows its category; if the stores can't be reached at
+// all, the badge says which store the app is on. Never an error.
 //   GET ?app=<App Store id or Play package>&country=us&chart=free|paid|grossing
 //       &theme=dark|light&color=green|blue|purple|orange|pink|gray
 // Cached for an hour. Small on purpose: the chart is scanned as text rather
 // than parsed, to stay within the free plan's computing time.
 import { isAllowed } from '../../../tools/shared/appstore/country-codes.js';
-import { parseApp as parsePlayApp } from '../../../tools/shared/playstore/parse.js';
+import { categoryName, parseApp as parsePlayApp } from '../../../tools/shared/playstore/parse.js';
 import { appRequest } from '../../../tools/shared/playstore/requests.js';
 
 const CACHE_SECONDS = 3600;
@@ -19,9 +22,12 @@ const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFracti
 
 // ---------- data ----------
 async function appleApp(id, country) {
-  const res = await fetch(`https://itunes.apple.com/lookup?id=${id}&country=${country}`);
-  const r = (await res.json()).results?.[0];
-  if (!r) return null;
+  let r = null;
+  try {
+    const res = await fetch(`https://itunes.apple.com/lookup?id=${id}&country=${country}`);
+    r = (await res.json()).results?.[0];
+  } catch {}
+  if (!r) return applePage(id, country);
   return {
     name: r.trackName,
     rating: r.averageUserRating ?? null,
@@ -29,6 +35,33 @@ async function appleApp(id, country) {
     free: !r.price,
     genre: String(r.primaryGenreId),
     genreName: r.primaryGenreName,
+  };
+}
+
+// The public App Store page: its schema.org block names the app and category
+// ("ShoppingApplication"), and its data carries the rating figures.
+async function applePage(id, country) {
+  const res = await fetch(`https://apps.apple.com/${country}/app/id${id}`);
+  if (!res.ok) return null;
+  const html = await res.text();
+  const ld = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((m) => {
+      try {
+        return JSON.parse(m[1]);
+      } catch {
+        return null;
+      }
+    })
+    .find((d) => d?.['@type'] === 'SoftwareApplication');
+  if (!ld) return null;
+  const figures = html.match(/"ratingAverage":([\d.]+),"totalNumberOfRatings":(\d+)/);
+  return {
+    name: ld.name,
+    rating: figures ? Number(figures[1]) || null : null,
+    ratings: figures ? Number(figures[2]) : 0,
+    free: true,
+    genre: null, // no genre id on the page, so no rank lookup
+    genreName: String(ld.applicationCategory ?? '').replace(/Application$/, '').replace(/([a-z])([A-Z])/g, '$1 $2'),
   };
 }
 
@@ -60,7 +93,7 @@ async function playApp(id, country) {
   const res = await fetch(url, init);
   if (!res.ok) return null;
   const a = parsePlayApp(await res.text(), id);
-  return { name: a.name, rating: a.rating, ratings: a.ratings };
+  return { name: a.name, rating: a.rating, ratings: a.ratings, genreName: a.genre ? categoryName(a.genre) : '' };
 }
 
 // ---------- the SVG ----------
@@ -127,23 +160,26 @@ export async function onRequestGet({ request, params, waitUntil }) {
 
   const store = play ? 'Google Play' : 'App Store';
   const label = `${store} · ${country.toUpperCase()}`;
-  let value;
+  // The fallback when nothing can be read: still says where the app is.
+  let value = `on ${play ? 'Google Play' : 'the App Store'}`;
+  let found = false;
   try {
     const a = play ? await playApp(app, country) : await appleApp(app, country);
-    if (!a) value = 'app not found';
-    else {
-      const rating = a.rating ? `★ ${a.rating.toFixed(1)} · ${compact.format(a.ratings)} ratings` : 'not rated yet';
-      value = rating;
-      if (kind === 'rank' && !play) {
+    if (a) {
+      found = true;
+      // Rated: the rating. Not rated yet: the category, so the badge still says something.
+      value = a.rating ? `★ ${a.rating.toFixed(1)} · ${compact.format(a.ratings)} ratings` : a.genreName || value;
+      if (kind === 'rank' && !play && a.genre) {
         const chart = FEEDS[q.get('chart')] ? q.get('chart') : a.free ? 'free' : 'paid';
-        const rank = await appleRank(app, country, chart, a.genre);
+        const rank = await appleRank(app, country, chart, a.genre).catch(() => null);
         if (rank) value = `#${rank} in ${a.genreName}`;
       }
     }
-  } catch {
-    // Don't cache a failure for long: the stores may be back in a minute.
-    return new Response(svg(label, 'unavailable', theme, 'unavailable'), {
-      headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=300' },
+  } catch {}
+  // A fallback badge is cached briefly, so the real one comes back soon.
+  if (!found) {
+    return new Response(svg(label, value, theme, `${label}: ${value}`, color), {
+      headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' },
     });
   }
   const res = out(svg(label, value, theme, `${label}: ${value}`, color));
