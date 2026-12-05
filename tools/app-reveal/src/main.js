@@ -395,12 +395,17 @@ function loadVideoFile(file, i) {
   video.preload = 'auto';
   video.src = URL.createObjectURL(file);
   video.load();
-  video.onerror = () =>
-    setStatus(t('ar.err.decode'), true);
+  // Export unloads the preview video (see openDecoders), which isn't an error.
+  video.onerror = () => {
+    if (state.exporting) return;
+    const e = video.error;
+    setStatus(`${t('ar.err.decode')}${e ? ` (${e.code}${e.message ? `: ${e.message}` : ''})` : ''}`, true);
+  };
   // Metadata, not loadeddata: iOS Safari doesn't load frames of a video that
   // isn't playing, so loadeddata never fires there. Size and duration are all
-  // this needs; the texture fills in once syncVideos starts playback.
-  video.onloadedmetadata = () => {
+  // this needs; the texture fills in once syncVideos starts playback. Once
+  // only: export unloads and reloads the video, which fires it again.
+  video.addEventListener('loadedmetadata', () => {
     const slot = slots[i];
     if (slot.video) {
       slot.video.pause();
@@ -433,7 +438,7 @@ function loadVideoFile(file, i) {
     setStatus(formatLine());
     renderStops();
     restart();
-  };
+  }, { once: true });
 }
 
 // Trim: the slot plays [trimStart, duration - trimEnd] of its video.
@@ -1000,7 +1005,12 @@ async function openDecoders() {
       tex.generateMipmaps = false;
       tex.minFilter = THREE.LinearFilter;
       phones[i].setScreenTexture(tex, c.width / c.height, { heal: true });
-      return { source, canvas: c, ctx: c.getContext('2d'), tex, drawn: null };
+      // Unload the preview's <video> meanwhile: iOS has few hardware decoders
+      // and the paused player holding one can fail the export's, or lose its own.
+      const src = s.video.src;
+      s.video.removeAttribute('src');
+      s.video.load();
+      return { source, canvas: c, ctx: c.getContext('2d'), tex, drawn: null, src };
     }),
   );
 }
@@ -1010,6 +1020,8 @@ function closeDecoders(decoded) {
     if (!d) return;
     d.source.close();
     d.tex.dispose();
+    slots[i].video.src = d.src;
+    slots[i].video.load();
     if (phones[i]) applySlot(phones[i], slots[i]);
   });
 }
