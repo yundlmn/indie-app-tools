@@ -155,7 +155,11 @@ function accentPicker() {
 }
 
 // ---------- back to top: appears once the page is scrolled a screen down ----------
-const toTop = el('button', { type: 'button', className: 'to-top', title: t('site.toTop'), ariaLabel: t('site.toTop') }, '↑');
+const toTop = el('button', { type: 'button', className: 'to-top', title: t('site.toTop'), ariaLabel: t('site.toTop') });
+// An SVG, not a ↑ glyph: text arrows sit by font metrics (and fall back to
+// other fonts on iOS), so they never quite centre in the square.
+toTop.innerHTML =
+  '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>';
 toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 document.body.append(toTop);
 const syncToTop = () => toTop.classList.toggle('is-shown', scrollY > innerHeight * 0.8);

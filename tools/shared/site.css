@@ -531,8 +531,10 @@ select:hover {
   border: 1px solid var(--line-strong);
   border-radius: 10px;
   background: rgba(15, 17, 20, 0.9);
+  display: grid;
+  place-items: center;
+  padding: 0;
   color: var(--accent);
-  font: 600 16px var(--mono);
   cursor: pointer;
   opacity: 0;
   transform: translateY(8px);
