@@ -222,11 +222,13 @@ function sampleTable(v, stbl, timescale, start) {
   const offsets = new Array(count).fill(0);
   const ctts = box('ctts');
   if (ctts) {
-    const signed = v.getUint8(ctts.start) === 1;
+    // Offsets are read as signed whatever the box version: iOS recordings
+    // store negative offsets in version 0 boxes, which read as unsigned would
+    // put half the frames ~80 days in. Real offsets never need the top bit.
     let s = 0;
     for (let i = 0, n = v.getUint32(ctts.start + 4); i < n; i++) {
       const o = ctts.start + 8 + i * 8;
-      const off = signed ? v.getInt32(o + 4) : v.getUint32(o + 4);
+      const off = v.getInt32(o + 4);
       for (let k = 0, c = v.getUint32(o); k < c && s < count; k++) offsets[s++] = off;
     }
   }
