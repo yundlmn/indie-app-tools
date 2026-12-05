@@ -394,9 +394,13 @@ function loadVideoFile(file, i) {
   video.playsInline = true;
   video.preload = 'auto';
   video.src = URL.createObjectURL(file);
+  video.load();
   video.onerror = () =>
     setStatus(t('ar.err.decode'), true);
-  video.onloadeddata = () => {
+  // Metadata, not loadeddata: iOS Safari doesn't load frames of a video that
+  // isn't playing, so loadeddata never fires there. Size and duration are all
+  // this needs; the texture fills in once syncVideos starts playback.
+  video.onloadedmetadata = () => {
     const slot = slots[i];
     if (slot.video) {
       slot.video.pause();
@@ -418,10 +422,12 @@ function loadVideoFile(file, i) {
     const thumb = drop.querySelector('.drop-thumb');
     thumb.replaceChildren();
     const mini = document.createElement('video');
-    mini.src = video.src;
+    // The #t fragment shows that frame without seeking, which iOS Safari
+    // won't do for a video that hasn't loaded data.
+    mini.src = `${video.src}#t=0.5`;
     mini.muted = true;
     mini.playsInline = true;
-    mini.currentTime = 0.5;
+    mini.preload = 'metadata';
     thumb.append(mini);
     setDropText(drop, file.name, `${fmt(video.duration)} · ${video.videoWidth} × ${video.videoHeight}`);
     setStatus(formatLine());
