@@ -51,10 +51,13 @@ class FrameSource {
       const last = this.frames.at(-1);
       if ((last && last.timestamp > us) || this.flushed) break;
       if (this.next < this.samples.length) {
-        while (this.next < this.samples.length && this.decoder.decodeQueueSize < 6) await this.feed();
+        // One sample per pass, so the check above stops feeding as soon as t
+        // is reached: a decoder that keeps up never fills the queue, and
+        // feeding until it did would decode (and hold) the whole recording.
         // A full queue always produces output or a dequeue; with input left
         // the decoder may be holding frames for reordering, so feed again.
-        if (this.decoder.decodeQueueSize >= 6) await new Promise((r) => (this.wake = r));
+        if (this.decoder.decodeQueueSize < 6) await this.feed();
+        else await new Promise((r) => (this.wake = r));
       } else {
         await this.decoder.flush();
         this.flushed = true;

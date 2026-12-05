@@ -70,6 +70,7 @@ placeholder.colorSpace = THREE.SRGBColorSpace;
 // A slot: one phone's recording, trim and island setting.
 const slots = [0, 1, 2].map(() => ({
   video: null,
+  duration: 0,
   tex: null,
   trimStart: 0,
   trimEnd: 0,
@@ -129,19 +130,19 @@ const state = {
 };
 
 const activeSlots = () => slots.slice(0, phoneCount());
-const slotLength = (s) => Math.max(0.5, s.video.duration - s.trimStart - s.trimEnd);
+const slotLength = (s) => Math.max(0.5, s.duration - s.trimStart - s.trimEnd);
 
 // The timeline is as long as the longest recording on stage; shorter ones
 // hold their last frame.
 const duration = () => {
   const lengths = activeSlots()
-    .filter((s) => Number.isFinite(s.video?.duration) && s.video.duration > 0)
+    .filter((s) => s.video && Number.isFinite(s.duration) && s.duration > 0)
     .map(slotLength);
   return lengths.length ? Math.max(...lengths) : FALLBACK_DURATION;
 };
 
 // Timeline time t maps to video time t + trimStart, held at the trimmed end.
-const videoTime = (s, t) => Math.min(t + s.trimStart, s.video.duration - s.trimEnd, s.video.duration - 0.001);
+const videoTime = (s, t) => Math.min(t + s.trimStart, s.duration - s.trimEnd, s.duration - 0.001);
 
 // The clock runs the timeline; videos follow it.
 function getTime() {
@@ -416,6 +417,8 @@ function loadVideoFile(file, i) {
     const tex = new THREE.VideoTexture(video);
     tex.colorSpace = THREE.SRGBColorSpace;
     slot.video = video;
+    // Kept here because export unloads the video, which clears its duration.
+    slot.duration = video.duration;
     slot.file = file;
     slot.tex = tex;
     setSlotScreen(i, tex, video.videoWidth / video.videoHeight, true);
@@ -444,7 +447,7 @@ function loadVideoFile(file, i) {
 // Trim: the slot plays [trimStart, duration - trimEnd] of its video.
 function setTrim(i, start, end) {
   const s = slots[i];
-  const d = s.video?.duration ?? 0;
+  const d = s.video ? s.duration : 0;
   s.trimStart = Math.min(Math.max(0, start), Math.max(0, d - 1));
   s.trimEnd = Math.min(Math.max(0, end), Math.max(0, d - s.trimStart - 1));
   s.el.querySelector('[data-trim="start"]').value = s.trimStart.toFixed(1);
@@ -1007,10 +1010,9 @@ async function openDecoders() {
       phones[i].setScreenTexture(tex, c.width / c.height, { heal: true });
       // Unload the preview's <video> meanwhile: iOS has few hardware decoders
       // and the paused player holding one can fail the export's, or lose its own.
-      const src = s.video.src;
       s.video.removeAttribute('src');
       s.video.load();
-      return { source, canvas: c, ctx: c.getContext('2d'), tex, drawn: null, src };
+      return { source, canvas: c, ctx: c.getContext('2d'), tex, drawn: null };
     }),
   );
 }
@@ -1020,7 +1022,9 @@ function closeDecoders(decoded) {
     if (!d) return;
     d.source.close();
     d.tex.dispose();
-    slots[i].video.src = d.src;
+    // A fresh URL: iOS Safari refuses to load a blob URL a second time
+    // (MEDIA_ERR_SRC_NOT_SUPPORTED). The old one stays for the thumbnail.
+    slots[i].video.src = URL.createObjectURL(slots[i].file);
     slots[i].video.load();
     if (phones[i]) applySlot(phones[i], slots[i]);
   });

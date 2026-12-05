@@ -35,6 +35,7 @@ export async function exportVideo({ width, height, fps, duration, bitrate = 16e6
 
   const total = Math.max(1, Math.round(duration * fps));
   const frameUs = 1e6 / fps;
+  let painted = performance.now();
   try {
     for (let i = 0; i < total; i++) {
       if (signal?.aborted) throw new DOMException('Export cancelled', 'AbortError');
@@ -45,6 +46,12 @@ export async function exportVideo({ width, height, fps, duration, bitrate = 16e6
       frame.close();
       while (encoder.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 2));
       onProgress?.((i + 1) / total);
+      // Give the page a moment to paint progress now and then: iOS Safari
+      // otherwise shows nothing until the export ends.
+      if (performance.now() - painted > 100) {
+        await new Promise((r) => setTimeout(r, 0));
+        painted = performance.now();
+      }
     }
     await encoder.flush();
     if (encodeError) throw encodeError;
