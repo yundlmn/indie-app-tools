@@ -988,6 +988,11 @@ async function openDecoders() {
       c.height = source.height;
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
+      // No mipmaps, like the preview's VideoTexture: the island patch samples
+      // its edges at a different mip level than the pixels beside them, which
+      // shows the patch's outline.
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
       phones[i].setScreenTexture(tex, c.width / c.height, { heal: true });
       return { source, canvas: c, ctx: c.getContext('2d'), tex, drawn: null };
     }),
