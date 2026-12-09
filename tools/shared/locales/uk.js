@@ -137,6 +137,7 @@ export default {
   'ar.credit': 'Модель {model}: {author} · {license}',
   'ar.export': 'Експорт',
   'ar.portrait': 'Вертикально',
+  'ar.square': 'Квадрат',
   'ar.landscape': 'Горизонтально',
   'ar.phones': { one: '{n} телефон', few: '{n} телефони', many: '{n} телефонів', other: '{n} телефона' },
   'ar.exportBtn': 'Експортувати MP4',

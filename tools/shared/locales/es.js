@@ -137,6 +137,7 @@ export default {
   'ar.credit': 'Modelo {model} de {author} · {license}',
   'ar.export': 'Exportar',
   'ar.portrait': 'Vertical',
+  'ar.square': 'Cuadrado',
   'ar.landscape': 'Horizontal',
   'ar.phones': { one: '{n} teléfono', many: '{n} teléfonos', other: '{n} teléfonos' },
   'ar.exportBtn': 'Exportar MP4',

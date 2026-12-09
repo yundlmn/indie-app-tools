@@ -137,6 +137,7 @@ export default {
   'ar.credit': 'Model {model}, autor: {author} · {license}',
   'ar.export': 'Eksport',
   'ar.portrait': 'Pionowo',
+  'ar.square': 'Kwadrat',
   'ar.landscape': 'Poziomo',
   'ar.phones': { one: '{n} telefon', few: '{n} telefony', many: '{n} telefonów', other: '{n} telefonu' },
   'ar.exportBtn': 'Eksportuj MP4',

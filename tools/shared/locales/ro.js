@@ -137,6 +137,7 @@ export default {
   'ar.credit': 'Modelul {model} de {author} · {license}',
   'ar.export': 'Export',
   'ar.portrait': 'Vertical',
+  'ar.square': 'Pătrat',
   'ar.landscape': 'Orizontal',
   'ar.phones': { one: '{n} telefon', few: '{n} telefoane', other: '{n} de telefoane' },
   'ar.exportBtn': 'Exportă MP4',

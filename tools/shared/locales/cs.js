@@ -137,6 +137,7 @@ export default {
   'ar.credit': 'Model {model}, autor {author} · {license}',
   'ar.export': 'Export',
   'ar.portrait': 'Na výšku',
+  'ar.square': 'Čtverec',
   'ar.landscape': 'Na šířku',
   'ar.phones': { one: '{n} telefon', few: '{n} telefony', many: '{n} telefonu', other: '{n} telefonů' },
   'ar.exportBtn': 'Exportovat MP4',

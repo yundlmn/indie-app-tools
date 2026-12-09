@@ -12,8 +12,8 @@ import { trackEvent } from '../../shared/stats.js';
 import '../../shared/site.js';
 import './style.css';
 
-// Output size, switched by Portrait / Landscape.
-const FORMATS = { portrait: [1080, 1920], landscape: [1920, 1080] };
+// Output size, switched by Portrait / Square / Landscape.
+const FORMATS = { portrait: [1080, 1920], square: [1080, 1080], landscape: [1920, 1080] };
 let [OUT_W, OUT_H] = FORMATS.portrait;
 const FALLBACK_DURATION = 8;
 const FOV = 30;
@@ -679,7 +679,7 @@ const MOTION_CONTROLS = [
   { key: 'rate', min: 0.25, max: 4, step: 0.25, fmt: (v) => `${v}×` },
 ];
 // Landscape has room to slide the phone much further sideways.
-const X_RANGE = { portrait: 4, landscape: 14 };
+const X_RANGE = { portrait: 4, square: 7, landscape: 14 };
 const MOTION_KEY = 'app-reveal:motion';
 const STOPS_KEY = 'app-reveal:stops';
 const STILL_KEY = 'app-reveal:still';
@@ -960,7 +960,7 @@ $('#fps').addEventListener('click', (e) => {
   $('#fps').querySelectorAll('button').forEach((x) => x.classList.toggle('is-active', x === b));
 });
 
-// Portrait / Landscape. Every visit starts in portrait with one phone.
+// Portrait / Square / Landscape. Every visit starts in portrait with one phone.
 function formatLine() {
   const n = phoneCount();
   const phonesNote = n > 1 ? ` · ${t('ar.phones', { n })}` : '';

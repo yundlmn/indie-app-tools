@@ -37,8 +37,8 @@ add a stop (**+ Stop** next to the timeline). Once there are stops, pause where 
 and adjust turn, tilt, roll, position or size (sliders or dragging the preview); that sets the
 stop at the playhead, creating one if needed. The phone glides from stop to stop. Drag a stop's
 marker to retime it; **− Stop** removes the one under the playhead. Intro speed, sway and spins
-always apply to the whole video. **Portrait / Landscape** under Export picks 1080×1920 or
-1920×1080.
+always apply to the whole video. **Portrait / Square / Landscape** under Export picks 1080×1920,
+1080×1080 or 1920×1080.
 
 **Video speed:** speeds up or slows down the screen recordings (0.25×–4×) and the video's length
 follows. Without stops it applies to the whole video; at a stop it runs from that stop until

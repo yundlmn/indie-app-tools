@@ -137,6 +137,7 @@ export default {
   'ar.credit': '{model} modeli: {author} · {license}',
   'ar.export': 'Dışa aktar',
   'ar.portrait': 'Dikey',
+  'ar.square': 'Kare',
   'ar.landscape': 'Yatay',
   'ar.phones': { one: '{n} telefon', other: '{n} telefon' },
   'ar.exportBtn': 'MP4 olarak dışa aktar',
