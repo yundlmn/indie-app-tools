@@ -7,6 +7,8 @@ const OVERSCAN = 1.12;
 // Taps are Gaussian-weighted, so the visible softness is about a third of this.
 const BLUR = 0.03;
 const TAPS = 96;
+// Longest side of the pre-blurred copy; the blur hides the lower resolution.
+const BLURRED_MAX = 2048;
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -18,14 +20,13 @@ const vertexShader = /* glsl */ `
 
 // Golden-angle disc with Gaussian weights. Each tap reads a lower mip level
 // sized to the gap between taps, so wide radii stay smooth instead of grainy.
-const fragmentShader = /* glsl */ `
+// Run once per image, format and blur setting, into a texture: the parallax
+// only shifts the backdrop, and a shifted blur is the blur shifted.
+const blurShader = /* glsl */ `
   uniform sampler2D map;
-  uniform vec2 repeat;
-  uniform vec2 offset;
   uniform vec2 radius;
   varying vec2 vUv;
   void main() {
-    vec2 uv = vUv * repeat + offset;
     float texels = radius.y * float(textureSize(map, 0).y);
     float lod = log2(max(1.0, texels * sqrt(3.14159 / float(${TAPS}))));
     vec4 sum = vec4(0.0);
@@ -34,7 +35,7 @@ const fragmentShader = /* glsl */ `
       float f = (float(i) + 0.5) / float(${TAPS});
       float a = float(i) * 2.39996323;
       float w = exp(-4.0 * f);
-      sum += textureLod(map, uv + vec2(cos(a), sin(a)) * sqrt(f) * radius, lod) * w;
+      sum += textureLod(map, vUv + vec2(cos(a), sin(a)) * sqrt(f) * radius, lod) * w;
       total += w;
     }
     gl_FragColor = sum / total;
@@ -42,15 +43,20 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-export function createBackground() {
+// Per frame: the visible, parallax-shifted crop of the (blurred) image.
+const showShader = /* glsl */ `
+  uniform sampler2D map;
+  uniform vec2 repeat;
+  uniform vec2 offset;
+  varying vec2 vUv;
+  void main() {
+    gl_FragColor = texture2D(map, vUv * repeat + offset);
+    #include <colorspace_fragment>
+  }
+`;
+
+const pass = (uniforms, fragmentShader) => {
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const uniforms = {
-    map: { value: null },
-    repeat: { value: new THREE.Vector2(1, 1) },
-    offset: { value: new THREE.Vector2() },
-    radius: { value: new THREE.Vector2() },
-  };
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader,
@@ -60,19 +66,32 @@ export function createBackground() {
     depthWrite: false,
   });
   scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+  return scene;
+};
+
+export function createBackground() {
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const blurUniforms = { map: { value: null }, radius: { value: new THREE.Vector2() } };
+  const showUniforms = { map: { value: null }, repeat: { value: new THREE.Vector2(1, 1) }, offset: { value: new THREE.Vector2() } };
+  const blurScene = pass(blurUniforms, blurShader);
+  const showScene = pass(showUniforms, showShader);
+  let source = null;
   let texAspect = 1;
   let blur = true;
+  let blurred = null; // render target holding the blurred image
+  let blurredFor = ''; // what it was blurred for; redone when that changes
 
   function setTexture(tex, aspect) {
-    uniforms.map.value?.dispose();
+    source?.dispose();
     tex.colorSpace = THREE.SRGBColorSpace;
-    uniforms.map.value = tex;
+    source = tex;
     texAspect = aspect;
+    blurredFor = '';
   }
 
   // shift: [-1, 1] on each axis, mapped onto the available overscan margin.
   function update(canvasAspect, shiftX = 0, shiftY = 0) {
-    if (!uniforms.map.value) return;
+    if (!source) return;
     let rx = 1;
     let ry = 1;
     if (texAspect > canvasAspect) rx = canvasAspect / texAspect;
@@ -81,17 +100,46 @@ export function createBackground() {
     ry /= OVERSCAN;
     const mx = (1 - rx) / 2;
     const my = (1 - ry) / 2;
-    uniforms.repeat.value.set(rx, ry);
-    uniforms.offset.value.set(mx + mx * shiftX, my + my * shiftY);
-    const r = blur ? BLUR : 0;
-    uniforms.radius.value.set((r / canvasAspect) * rx, r * ry);
+    showUniforms.repeat.value.set(rx, ry);
+    showUniforms.offset.value.set(mx + mx * shiftX, my + my * shiftY);
+    // The radius is in image uv, so it depends on how the image is cropped.
+    blurUniforms.radius.value.set((BLUR / canvasAspect) * rx, BLUR * ry);
   }
 
   function setBlur(on) {
     blur = on;
   }
 
-  return { scene, camera, setTexture, update, setBlur };
+  // Draws the backdrop, blurring the image first if anything changed.
+  function render(renderer) {
+    if (!source) return;
+    if (!blur) {
+      showUniforms.map.value = source;
+    } else {
+      const key = `${source.id}|${blurUniforms.radius.value.x}|${blurUniforms.radius.value.y}`;
+      if (key !== blurredFor) {
+        const img = source.image;
+        const k = Math.min(1, BLURRED_MAX / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * k));
+        const h = Math.max(1, Math.round(img.height * k));
+        if (!blurred || blurred.width !== w || blurred.height !== h) {
+          blurred?.dispose();
+          // sRGB storage: 8 bits without banding in the dark gradients.
+          blurred = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, colorSpace: THREE.SRGBColorSpace });
+        }
+        blurUniforms.map.value = source;
+        const previous = renderer.getRenderTarget();
+        renderer.setRenderTarget(blurred);
+        renderer.render(blurScene, camera);
+        renderer.setRenderTarget(previous);
+        blurredFor = key;
+      }
+      showUniforms.map.value = blurred.texture;
+    }
+    renderer.render(showScene, camera);
+  }
+
+  return { setTexture, update, setBlur, render };
 }
 
 // The built-in Light and Dark backgrounds: soft overlapping glows, drawn so

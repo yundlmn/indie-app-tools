@@ -90,14 +90,16 @@ export function createScreenMaterial(screenAspect) {
       u.uvRepeat.value.y = r;
       u.uvOffset.value.y = (1 - r) / 2;
     }
-    // Texture uv has y = 1 at the top of the frame.
+    // Texture uv has y = 1 at the top of the frame, unless the texture isn't
+    // flipped on upload (decoded video frames): then the top is at y = 0.
+    const top = tex.flipY !== false;
+    if (!top) {
+      u.uvRepeat.value.y *= -1;
+      u.uvOffset.value.y = 1 - u.uvOffset.value.y;
+    }
     const frameHeightPt = 393 / srcAspect;
-    u.heal.value.set(
-      HEAL_PT.left / 393,
-      1 - HEAL_PT.bottom / frameHeightPt,
-      HEAL_PT.right / 393,
-      1 - HEAL_PT.top / frameHeightPt,
-    );
+    const y = (pt) => (top ? 1 - pt / frameHeightPt : pt / frameHeightPt);
+    u.heal.value.set(HEAL_PT.left / 393, Math.min(y(HEAL_PT.top), y(HEAL_PT.bottom)), HEAL_PT.right / 393, Math.max(y(HEAL_PT.top), y(HEAL_PT.bottom)));
     u.map.value = tex;
     u.decodeSRGB.value = tex.isVideoTexture && tex.colorSpace === THREE.SRGBColorSpace ? 1 : 0;
     healAllowed = heal;

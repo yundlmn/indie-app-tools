@@ -9,7 +9,9 @@ export function canExport() {
 // Renders frame by frame at a fixed rate, so output timing never depends on
 // how fast the machine can draw. renderFrame(t) must resolve with the canvas.
 // stats, if given, collects milliseconds spent per step (for ?debug).
-export async function exportVideo({ width, height, fps, duration, bitrate = 16e6, renderFrame, onProgress, signal, stats = {} }) {
+// capture({ timestamp, duration }), if given, makes the VideoFrame instead of
+// reading the canvas directly.
+export async function exportVideo({ width, height, fps, duration, bitrate = 16e6, renderFrame, capture, onProgress, signal, stats = {} }) {
   if (!canExport()) throw new Error('This browser has no WebCodecs encoder. Use a recent Chrome, Edge or Safari.');
 
   let config = null;
@@ -46,7 +48,8 @@ export async function exportVideo({ width, height, fps, duration, bitrate = 16e6
       stats.render = (stats.render ?? 0) + performance.now() - t0;
       t0 = performance.now();
       // The canvas has alpha (for transparent PNGs); video frames are opaque.
-      const frame = new VideoFrame(canvas, { timestamp: Math.round(i * frameUs), duration: Math.round(frameUs), alpha: 'discard' });
+      const time = { timestamp: Math.round(i * frameUs), duration: Math.round(frameUs) };
+      const frame = capture ? capture(time) : new VideoFrame(canvas, { ...time, alpha: 'discard' });
       encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
       frame.close();
       stats.capture = (stats.capture ?? 0) + performance.now() - t0;

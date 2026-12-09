@@ -237,7 +237,7 @@ function draw(t) {
   bg.update(OUT_W / OUT_H, lead.bgx, lead.bgy);
 
   renderer.clear();
-  if (!(still && state.transparent)) renderer.render(bg.scene, bg.camera);
+  if (!(still && state.transparent)) bg.render(renderer);
   renderer.clearDepth();
   renderer.render(scene, camera);
 }
@@ -1139,11 +1139,15 @@ function seekVideo(video, t) {
   });
 }
 
-// Export reads each recording with its own decoder (frames.js), drawn into a
-// canvas that stands in as that phone's screen. Recordings it can't read are
-// seeked frame by frame instead, which is much slower but always works.
+// Export reads each recording with its own decoder (frames.js) and uploads
+// its frames straight to the phone's screen texture; browsers that can't
+// upload a VideoFrame get them drawn into a canvas first (slow on iOS).
+// Recordings it can't read are seeked frame by frame instead, which is much
+// slower but always works.
 // ?debug: how each recording was read in the last export.
 const exportPaths = [];
+const debug = new URLSearchParams(location.search).has('debug');
+const onePixel = new Uint8Array(4);
 
 // ?debug: where an export's time went, in ms per frame. frames: reading the
 // recordings; draw: the 3D scene (GPU work may land in capture instead);
@@ -1151,8 +1155,9 @@ const exportPaths = [];
 // for the encoder to catch up.
 function exportReport(stats, total, count) {
   const per = (ms) => ((ms ?? 0) / count).toFixed(1);
-  const steps = ['frames', 'draw', 'capture', 'encode'].map((k) => `${k} ${per(stats[k])}`).join(', ');
-  return `${(total / 1000).toFixed(1)} s, ${per(total)} ms/frame (${steps}) · ${exportPaths.filter(Boolean).join('; ') || 'no recording'}`;
+  const steps = ['frames', 'draw', 'gpu', 'capture', 'encode'].map((k) => `${k} ${per(stats[k])}`).join(', ');
+  const capture = params.get('capture') === 'pixels' ? 'pixels' : 'canvas';
+  return `${(total / 1000).toFixed(1)} s, ${per(total)} ms/frame (${steps}) · capture ${capture} · ${exportPaths.filter(Boolean).join('; ') || 'no recording'}`;
 }
 
 async function openDecoders() {
@@ -1168,25 +1173,73 @@ async function openDecoders() {
         exportPaths[i] = `seeking (${err.message})`;
         return null;
       }
-      exportPaths[i] = `decoder ${source.codec}`;
-      const c = document.createElement('canvas');
-      c.width = source.width;
-      c.height = source.height;
-      const tex = new THREE.CanvasTexture(c);
+      let first = null;
+      try {
+        first = await source.frameAt(videoTime(s, 0));
+      } catch {}
+      const direct = !!first && canUploadFrame(first);
+      exportPaths[i] = `decoder ${source.codec} → ${direct ? 'texture' : 'canvas'}`;
+      let c = null;
+      let tex;
+      if (direct) {
+        // Uploaded as is, top row first; the screen material flips it.
+        tex = new THREE.Texture();
+        tex.flipY = false;
+      } else {
+        c = document.createElement('canvas');
+        c.width = source.width;
+        c.height = source.height;
+        tex = new THREE.CanvasTexture(c);
+      }
       tex.colorSpace = THREE.SRGBColorSpace;
       // No mipmaps, like the preview's VideoTexture: the island patch samples
       // its edges at a different mip level than the pixels beside them, which
       // shows the patch's outline.
       tex.generateMipmaps = false;
       tex.minFilter = THREE.LinearFilter;
-      phones[i].setScreenTexture(tex, c.width / c.height, { heal: true });
+      phones[i].setScreenTexture(tex, source.width / source.height, { heal: true });
       // Unload the preview's <video> meanwhile: iOS has few hardware decoders
       // and the paused player holding one can fail the export's, or lose its own.
       s.video.removeAttribute('src');
       s.video.load();
-      return { source, canvas: c, ctx: c.getContext('2d'), tex, drawn: null };
+      return { source, direct, canvas: c, ctx: c?.getContext('2d'), tex, drawn: null };
     }),
   );
+}
+
+// Whether WebGL here takes a decoded frame as a texture source, tried with a
+// real frame the way three.js uploads an sRGB texture.
+function canUploadFrame(frame) {
+  const gl = renderer.getContext();
+  const previous = gl.getParameter(gl.TEXTURE_BINDING_2D);
+  const tex = gl.createTexture();
+  let ok = false;
+  try {
+    while (gl.getError() !== gl.NO_ERROR);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.SRGB8_ALPHA8, frame.displayWidth, frame.displayHeight);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, frame);
+    ok = gl.getError() === gl.NO_ERROR;
+  } catch {}
+  gl.bindTexture(gl.TEXTURE_2D, previous);
+  gl.deleteTexture(tex);
+  return ok;
+}
+
+// ?capture=pixels: read the rendered frame back with readPixels and encode
+// from that buffer, instead of handing the encoder the canvas. For comparing
+// the two on devices where capturing the canvas is slow.
+let pixels = null;
+function capturePixels(init) {
+  const gl = renderer.getContext();
+  const w = gl.drawingBufferWidth;
+  const h = gl.drawingBufferHeight;
+  if (pixels?.w !== w || pixels?.h !== h) pixels = { w, h, raw: new Uint8Array(w * h * 4), rows: new Uint8Array(w * h * 4) };
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels.raw);
+  // WebGL rows run bottom to top.
+  const row = w * 4;
+  for (let y = 0; y < h; y++) pixels.rows.set(pixels.raw.subarray((h - 1 - y) * row, (h - y) * row), y * row);
+  return new VideoFrame(pixels.rows, { format: 'RGBX', codedWidth: w, codedHeight: h, ...init });
 }
 
 function closeDecoders(decoded) {
@@ -1285,6 +1338,7 @@ $('#export').addEventListener('click', async () => {
       duration: D,
       signal: abort.signal,
       stats,
+      capture: params.get('capture') === 'pixels' ? capturePixels : null,
       renderFrame: async (t) => {
         let t0 = performance.now();
         await Promise.all(
@@ -1294,7 +1348,8 @@ $('#export').addEventListener('click', async () => {
             if (d) {
               const frame = await d.source.frameAt(videoTime(s, t));
               if (frame && frame !== d.drawn) {
-                d.ctx.drawImage(frame, 0, 0, d.canvas.width, d.canvas.height);
+                if (d.direct) d.tex.image = frame;
+                else d.ctx.drawImage(frame, 0, 0, d.canvas.width, d.canvas.height);
                 d.tex.needsUpdate = true;
                 d.drawn = frame;
               }
@@ -1308,6 +1363,12 @@ $('#export').addEventListener('click', async () => {
         t0 = performance.now();
         draw(t);
         stats.draw = (stats.draw ?? 0) + performance.now() - t0;
+        if (debug) {
+          // Wait for the GPU, so its time shows here rather than in capture.
+          t0 = performance.now();
+          renderer.getContext().readPixels(0, 0, 1, 1, WebGL2RenderingContext.RGBA, WebGL2RenderingContext.UNSIGNED_BYTE, onePixel);
+          stats.gpu = (stats.gpu ?? 0) + performance.now() - t0;
+        }
         return canvas;
       },
       onProgress: (p) => {
@@ -1318,7 +1379,7 @@ $('#export').addEventListener('click', async () => {
     const name = `app-reveal-${state.preset.id}-${state.format}.mp4`;
     download(blob, name);
     setStatus(t('ar.saved', { file: name, mb: (blob.size / 1e6).toFixed(1) }));
-    if (params.has('debug')) setStatus(`${$('#status').textContent} · ${exportReport(stats, performance.now() - started, Math.round(D * state.fps))}`);
+    if (debug) setStatus(`${$('#status').textContent} · ${exportReport(stats, performance.now() - started, Math.round(D * state.fps))}`);
     trackEvent('video');
   } catch (err) {
     if (err.name === 'AbortError') setStatus(t('ar.cancelled'));
