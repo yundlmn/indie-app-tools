@@ -429,6 +429,16 @@ section h2::before {
   color: var(--danger);
 }
 
+/* Video / Image mode (body.is-image) shows one set of controls or the other. */
+body.is-image .video-only,
+body:not(.is-image) .image-only {
+  display: none !important;
+}
+
+#mode {
+  margin-top: -8px;
+}
+
 body.is-exporting .panel section:not(.export),
 body.is-exporting .transport {
   opacity: 0.4;
@@ -454,6 +464,11 @@ body.is-exporting .transport {
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+/* Transparent PNG: a checkerboard shows through where the image will be clear. */
+body.is-image.is-transparent .canvas-wrap {
+  background: repeating-conic-gradient(#2a2c31 0 25%, #1c1e22 0 50%) 0 0 / 24px 24px;
 }
 
 canvas {

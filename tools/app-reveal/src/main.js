@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createShadow, PHONE } from './phone.js';
 import { createBackground, drawnBackgroundCanvas, placeholderScreenCanvas } from './background.js';
-import { MOTION_DEFAULTS, motionAt, POSE_KEYS, PRESETS } from './presets.js';
+import { MOTION_DEFAULTS, motionAt, POSE_KEYS, PRESETS, recordingTime, STILL, STOP_KEYS, timelineTime } from './presets.js';
 import { customModel, MissingModelError, MODELS, loadGlbPhone } from './glbPhone.js';
 import savedModelFiles from 'virtual:phone-models';
 import { canExport, exportVideo } from './exporter.js';
@@ -23,7 +23,8 @@ const $ = (s) => document.querySelector(s);
 const canvas = $('#canvas');
 
 // ---------- renderer & scene ----------
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+// Alpha for transparent PNGs; the video always draws an opaque backdrop.
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
 renderer.setSize(OUT_W, OUT_H, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -64,10 +65,16 @@ const look = { model: 'builtin', variant: 'burgundy' };
 let template = null; // the loaded model; template.instance(i) is phone i
 let phones = [];
 
-const placeholder = new THREE.CanvasTexture(placeholderScreenCanvas());
-placeholder.colorSpace = THREE.SRGBColorSpace;
+const placeholderTexture = (line) => {
+  const tex = new THREE.CanvasTexture(placeholderScreenCanvas(line));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+};
+const placeholder = placeholderTexture('Drop a screen recording');
+const stillPlaceholder = { tex: placeholderTexture('Drop a screenshot'), aspect: 600 / 1302, recording: false };
 
-// A slot: one phone's recording, trim and island setting.
+// A slot: one phone's recording, trim and island setting, and its screenshot
+// for image mode.
 const slots = [0, 1, 2].map(() => ({
   video: null,
   duration: 0,
@@ -76,6 +83,7 @@ const slots = [0, 1, 2].map(() => ({
   trimEnd: 0,
   heal: true,
   screen: { tex: placeholder, aspect: 600 / 1302, recording: false },
+  image: null, // { tex, aspect, url }
   el: null,
 }));
 
@@ -103,8 +111,9 @@ function placePhones() {
 }
 
 function applySlot(p, slot) {
+  const screen = state.mode === 'image' ? (slot.image ?? stillPlaceholder) : slot.screen;
   p.setHeal(slot.heal);
-  p.setScreenTexture(slot.screen.tex, slot.screen.aspect, { heal: slot.screen.recording });
+  p.setScreenTexture(screen.tex, screen.aspect, { heal: !!screen.recording });
 }
 
 function setSlotScreen(i, tex, aspect, recording) {
@@ -116,6 +125,7 @@ const bg = createBackground();
 
 // ---------- state ----------
 const state = {
+  mode: 'video', // or 'image': a still PNG of the posed phone
   preset: PRESETS[0],
   fps: 30,
   playing: true,
@@ -127,22 +137,28 @@ const state = {
   count: 1, // phones in landscape
   motion: { ...MOTION_DEFAULTS },
   stops: [], // [{ t, values }] sorted by t; see motionAt in presets.js
+  still: { ...MOTION_DEFAULTS }, // image mode's pose, kept apart from the video's
+  transparent: false, // image mode: leave the background out
+  scale: 1, // image mode: 1× or 2× the format's size
 };
 
 const activeSlots = () => slots.slice(0, phoneCount());
 const slotLength = (s) => Math.max(0.5, s.duration - s.trimStart - s.trimEnd);
 
-// The timeline is as long as the longest recording on stage; shorter ones
-// hold their last frame.
+// The timeline is as long as the longest recording on stage takes to play at
+// the chosen speeds; shorter ones hold their last frame.
 const duration = () => {
   const lengths = activeSlots()
     .filter((s) => s.video && Number.isFinite(s.duration) && s.duration > 0)
     .map(slotLength);
-  return lengths.length ? Math.max(...lengths) : FALLBACK_DURATION;
+  return lengths.length ? timelineTime(Math.max(...lengths), state.motion, state.stops) : FALLBACK_DURATION;
 };
 
-// Timeline time t maps to video time t + trimStart, held at the trimmed end.
-const videoTime = (s, t) => Math.min(t + s.trimStart, s.duration - s.trimEnd, s.duration - 0.001);
+// Recording seconds played by timeline time t (speed-adjusted).
+const playedAt = (t) => recordingTime(t, state.motion, state.stops);
+
+// Timeline time t maps to video time played + trimStart, held at the trimmed end.
+const videoTime = (s, t) => Math.min(playedAt(t) + s.trimStart, s.duration - s.trimEnd, s.duration - 0.001);
 
 // The clock runs the timeline; videos follow it.
 function getTime() {
@@ -159,12 +175,14 @@ function setTime(t) {
 // Keeps each video on the timeline: playing while the timeline plays, paused
 // on its last frame once past its end, and re-seeked if it drifts.
 function syncVideos(t, exact = false) {
+  const rate = motionAt(t, state.motion, state.stops).rate;
   for (const s of activeSlots()) {
     const v = s.video;
     if (!v || !Number.isFinite(v.duration)) continue;
     const target = videoTime(s, t);
-    const ended = t + s.trimStart >= v.duration - s.trimEnd;
+    const ended = playedAt(t) + s.trimStart >= v.duration - s.trimEnd;
     const run = state.playing && !ended;
+    if (v.playbackRate !== rate) v.playbackRate = rate;
     if (run && v.paused) v.play().catch(() => {});
     if (!run && !v.paused) v.pause();
     const tolerance = exact || !run ? 0.02 : 0.15;
@@ -173,6 +191,7 @@ function syncVideos(t, exact = false) {
 }
 
 function play() {
+  if (state.mode === 'image') return;
   state.clockStart = performance.now() - state.pausedAt * 1000;
   state.playing = true;
   syncPlayButton();
@@ -193,16 +212,17 @@ function restart() {
 // ---------- drawing ----------
 // Phone i runs the preset STAGGER × i seconds late (and finishes on time),
 // so they pop in one after another. The lead phone sets the camera and
-// backdrop moves.
+// backdrop moves. Image mode poses every phone at rest instead.
 function draw(t) {
-  const m = motionAt(t, state.motion, state.stops);
+  const still = state.mode === 'image';
+  const m = still ? state.still : motionAt(t, state.motion, state.stops);
   const D = duration();
   const rad = THREE.MathUtils.degToRad;
   const layout = LAYOUTS[phones.length] ?? LAYOUTS[1];
-  const lead = state.preset.at(t, D, m);
+  const lead = still ? STILL : state.preset.at(t, D, m);
   phones.forEach((p, i) => {
     const delay = i * STAGGER;
-    const s = i === 0 ? lead : state.preset.at(Math.max(0, t - delay), Math.max(0.5, D - delay), m);
+    const s = i === 0 || still ? lead : state.preset.at(Math.max(0, t - delay), Math.max(0.5, D - delay), m);
     const L = layout[i];
     const px = s.px + m.x + L.x;
     const py = s.py + m.y;
@@ -217,7 +237,7 @@ function draw(t) {
   bg.update(OUT_W / OUT_H, lead.bgx, lead.bgy);
 
   renderer.clear();
-  renderer.render(bg.scene, bg.camera);
+  if (!(still && state.transparent)) renderer.render(bg.scene, bg.camera);
   renderer.clearDepth();
   renderer.render(scene, camera);
 }
@@ -236,7 +256,11 @@ function fitShadow(shadow, rotation) {
 }
 
 function tick() {
-  if (!state.exporting) {
+  if (state.exporting) {
+    // The export draws its own frames.
+  } else if (state.mode === 'image') {
+    draw(0);
+  } else {
     const t = getTime();
     syncVideos(t);
     draw(t);
@@ -341,7 +365,16 @@ function buildSlotUi(i) {
   el.className = 'slot';
   el.innerHTML = `
     <h3 class="slot-label"></h3>
-    <label class="drop">
+    <label class="drop slot-image image-only">
+      <input type="file" accept="image/*" hidden />
+      <div class="drop-thumb drop-thumb--video"></div>
+      <div class="drop-text">
+        <strong data-i18n="ar.dropScreenshot"></strong>
+        <span data-i18n="ar.screenshotHint"></span>
+      </div>
+    </label>
+    <div class="video-only">
+    <label class="drop slot-video">
       <input type="file" accept="video/*" hidden />
       <div class="drop-thumb drop-thumb--video"></div>
       <div class="drop-text">
@@ -356,9 +389,11 @@ function buildSlotUi(i) {
     <label class="toggle">
       <input type="checkbox" data-heal checked />
       <span data-i18n="ar.heal"></span>
-    </label>`;
+    </label>
+    </div>`;
   translate(el);
-  setupDrop(el.querySelector('.drop'), (file) => loadVideoFile(file, i));
+  setupDrop(el.querySelector('.slot-video'), (file) => loadVideoFile(file, i));
+  setupDrop(el.querySelector('.slot-image'), (file) => loadImageFile(file, i));
   for (const input of el.querySelectorAll('[data-trim]')) {
     input.addEventListener('change', () => {
       setTrim(i, Number(el.querySelector('[data-trim="start"]').value) || 0, Number(el.querySelector('[data-trim="end"]').value) || 0);
@@ -426,7 +461,7 @@ function loadVideoFile(file, i) {
     const ios = /^ScreenRecording/i.test(file.name);
     setTrim(i, ios ? 1 : 0, ios ? 0.6 : 0);
 
-    const drop = slot.el.querySelector('.drop');
+    const drop = slot.el.querySelector('.slot-video');
     const thumb = drop.querySelector('.drop-thumb');
     thumb.replaceChildren();
     const mini = document.createElement('video');
@@ -442,6 +477,34 @@ function loadVideoFile(file, i) {
     renderStops();
     restart();
   }, { once: true });
+}
+
+// Screenshots for image mode, one per phone.
+function loadImageFile(file, i) {
+  if (!file.type.startsWith('image/')) return setStatus(t('ar.err.notImage'), true);
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const slot = slots[i];
+    if (slot.image) {
+      slot.image.tex.dispose();
+      URL.revokeObjectURL(slot.image.url);
+    }
+    const tex = new THREE.Texture(img);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    tex.needsUpdate = true;
+    slot.image = { tex, aspect: img.naturalWidth / img.naturalHeight, url };
+    if (phones[i]) applySlot(phones[i], slot);
+    const drop = slot.el.querySelector('.slot-image');
+    drop.querySelector('.drop-thumb').style.backgroundImage = `url(${url})`;
+    setDropText(drop, file.name, `${img.naturalWidth} × ${img.naturalHeight}`);
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    setStatus(t('ar.err.imageRead'), true);
+  };
+  img.src = url;
 }
 
 // Trim: the slot plays [trimStart, duration - trimEnd] of its video.
@@ -613,36 +676,56 @@ const MOTION_CONTROLS = [
   { key: 'speed', min: 0.5, max: 2, step: 0.05, fmt: (v) => `${v.toFixed(2)}×` },
   { key: 'sway', min: 0, max: 2, step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
   { key: 'spins', min: 0.25, max: 2.25, step: 0.25, fmt: (v) => v.toFixed(2), only: 'spin' },
+  { key: 'rate', min: 0.25, max: 4, step: 0.25, fmt: (v) => `${v}×` },
 ];
 // Landscape has room to slide the phone much further sideways.
 const X_RANGE = { portrait: 4, landscape: 14 };
 const MOTION_KEY = 'app-reveal:motion';
 const STOPS_KEY = 'app-reveal:stops';
+const STILL_KEY = 'app-reveal:still';
 const STOP_SNAP = 0.1; // seconds: a playhead this close to a stop is on it
 const motionEl = $('#motion');
 const motionRows = {};
+let lastStopUi = null; // see syncStops
 
-const currentMotion = () => motionAt(getTime(), state.motion, state.stops);
+const currentMotion = () => (state.mode === 'image' ? state.still : motionAt(getTime(), state.motion, state.stops));
 const stopNear = (t) => state.stops.find((s) => Math.abs(s.t - t) <= STOP_SNAP);
 
-// With stops, a pose change belongs to the stop at the playhead (made there
-// if needed, and playback pauses so it stays put). Without stops, and for
-// speed/sway/spins, it applies to the whole video.
+// With stops, a pose or recording-speed change belongs to the stop at the
+// playhead (made there if needed, and playback pauses so it stays put).
+// Without stops, and for intro speed/sway/spins, it applies to the whole
+// video. Image mode has its own pose.
 function setMotion(key, value, save = true) {
   const c = MOTION_CONTROLS.find((x) => x.key === key);
   const v = Math.min(c.max, Math.max(c.min, value));
-  if (state.stops.length && POSE_KEYS.includes(key)) {
+  if (state.mode === 'image') {
+    state.still[key] = v;
+  } else if (state.stops.length && STOP_KEYS.includes(key)) {
     if (state.playing) pause();
     const now = getTime();
     let stop = stopNear(now);
     if (!stop) stop = addStop(now);
     else if (stop.t !== now) setTime(stop.t);
     stop.values[key] = v;
+  } else if (key === 'rate') {
+    // Keep the recording where it is; the playhead moves to match.
+    const played = playedAt(getTime());
+    state.motion.rate = v;
+    setTime(timelineTime(played, state.motion, state.stops));
   } else {
     state.motion[key] = v;
   }
   showMotion(key, v);
+  if (key === 'rate' && state.mode === 'video') timingChanged();
   if (save) saveMotion();
+}
+
+// After the recording speed changes the video's length: stop markers and the
+// size line.
+function timingChanged() {
+  renderStops();
+  const status = $('#status').textContent;
+  if (/^\d+ × \d+ ·/.test(status)) setStatus(formatLine());
 }
 
 function showMotion(key, v) {
@@ -658,6 +741,7 @@ function saveMotion() {
   try {
     localStorage.setItem(MOTION_KEY, JSON.stringify(state.motion));
     localStorage.setItem(STOPS_KEY, JSON.stringify(state.stops));
+    localStorage.setItem(STILL_KEY, JSON.stringify(state.still));
   } catch {}
 }
 
@@ -675,12 +759,15 @@ for (const c of MOTION_CONTROLS) {
   motionEl.append(el);
 }
 
+// Image mode shows only the pose.
 function syncMotionRows() {
-  for (const c of MOTION_CONTROLS) motionRows[c.key].el.hidden = c.only && c.only !== state.preset.id;
+  for (const c of MOTION_CONTROLS) {
+    motionRows[c.key].el.hidden = state.mode === 'image' ? !POSE_KEYS.includes(c.key) : c.only && c.only !== state.preset.id;
+  }
 }
 
 $('#motion-reset').addEventListener('click', () => {
-  state.stops = [];
+  if (state.mode === 'video') state.stops = [];
   for (const c of MOTION_CONTROLS) setMotion(c.key, MOTION_DEFAULTS[c.key], false);
   renderStops();
   saveMotion();
@@ -689,37 +776,46 @@ $('#motion-reset').addEventListener('click', () => {
 {
   let saved = null;
   let stops = null;
+  let still = null;
   try {
     saved = JSON.parse(localStorage.getItem(MOTION_KEY) || 'null');
     stops = JSON.parse(localStorage.getItem(STOPS_KEY) || 'null');
+    still = JSON.parse(localStorage.getItem(STILL_KEY) || 'null');
   } catch {}
   for (const c of MOTION_CONTROLS) {
     const v = Number(saved?.[c.key]);
     setMotion(c.key, Number.isFinite(v) ? v : MOTION_DEFAULTS[c.key], false);
+    const sv = Number(still?.[c.key]);
+    state.still[c.key] = Number.isFinite(sv) ? Math.min(c.max, Math.max(c.min, sv)) : MOTION_DEFAULTS[c.key];
   }
   if (Array.isArray(stops)) {
     state.stops = stops
       .filter((s) => Number.isFinite(s?.t) && POSE_KEYS.every((k) => Number.isFinite(s.values?.[k])))
+      // Stops saved before recording speed existed play at normal speed.
+      .map((s) => ({ t: s.t, values: { ...s.values, rate: Number.isFinite(s.values.rate) ? s.values.rate : 1 } }))
       .sort((a, b) => a.t - b.t);
   }
 }
 
 // ---------- stops ----------
-// A stop holds the pose (turn, tilt, roll, x, y, size) at one moment; the
-// phone glides between stops. A new stop starts from the pose at that time.
+// A stop holds the pose (turn, tilt, roll, x, y, size) at one moment, and the
+// recording speed from there on; the phone glides between stops. A new stop
+// starts from the pose and speed at that time.
 function addStop(t) {
   const m = currentMotion();
-  const stop = { t, values: Object.fromEntries(POSE_KEYS.map((k) => [k, m[k]])) };
+  const stop = { t, values: Object.fromEntries(STOP_KEYS.map((k) => [k, m[k]])) };
   state.stops.push(stop);
   state.stops.sort((a, b) => a.t - b.t);
   renderStops();
   return stop;
 }
 
-// Removing the last stop keeps its pose as the whole-video setting.
+// Removing the last stop keeps its pose as the whole-video setting (the
+// speed before it already is).
 function removeStop(stop) {
-  if (state.stops.length === 1) Object.assign(state.motion, stop.values);
+  if (state.stops.length === 1) for (const k of POSE_KEYS) state.motion[k] = stop.values[k];
   state.stops = state.stops.filter((s) => s !== stop);
+  if (!state.stops.length) for (const k of STOP_KEYS) showMotion(k, state.motion[k]);
   renderStops();
 }
 
@@ -775,10 +871,9 @@ function startStopDrag(e, stop, el) {
 
 // Per frame: highlight the stop under the playhead, follow the pose on the
 // sliders while stops animate it, and say what an edit will change.
-let lastStopUi = null;
 function syncStops(time) {
   const m = state.stops.length ? motionAt(time, state.motion, state.stops) : null;
-  if (m) for (const k of POSE_KEYS) if (motionRows[k].shown !== m[k]) showMotion(k, m[k]);
+  if (m) for (const k of STOP_KEYS) if (motionRows[k].shown !== m[k]) showMotion(k, m[k]);
   const near = stopNear(time);
   const ui = `${state.stops.length}|${near ? state.stops.indexOf(near) : -1}|${near ? '' : time.toFixed(1)}`;
   if (ui === lastStopUi) return;
@@ -866,12 +961,13 @@ $('#fps').addEventListener('click', (e) => {
 });
 
 // Portrait / Landscape. Every visit starts in portrait with one phone.
-const formatLine = () => {
+function formatLine() {
   const n = phoneCount();
   const phonesNote = n > 1 ? ` · ${t('ar.phones', { n })}` : '';
+  if (state.mode === 'image') return `${OUT_W * state.scale} × ${OUT_H * state.scale} · PNG${phonesNote}`;
   const hasVideo = activeSlots().some((s) => s.video);
   return `${OUT_W} × ${OUT_H} · H.264${phonesNote}${hasVideo ? ` · ${fmt(duration())}` : ''}`;
-};
+}
 
 function setFormat(id) {
   state.format = FORMATS[id] ? id : 'portrait';
@@ -949,10 +1045,64 @@ scrub.addEventListener('pointerdown', () => {
 scrub.addEventListener('input', () => setTime((Number(scrub.value) / 1000) * duration()));
 scrub.addEventListener('pointerup', () => (state.scrubbing = false));
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && e.target === document.body) {
+  if (e.code === 'Space' && e.target === document.body && state.mode === 'video') {
     e.preventDefault();
     state.playing ? pause() : play();
   }
+});
+
+// ---------- video / image ----------
+// Image mode swaps the recordings for screenshots, the animation for a still
+// pose and the MP4 for a PNG. Panel parts marked video-only / image-only are
+// shown by the body class.
+function setMode(id) {
+  if (state.exporting) return;
+  state.mode = id === 'image' ? 'image' : 'video';
+  const still = state.mode === 'image';
+  document.body.classList.toggle('is-image', still);
+  $('#mode')
+    .querySelectorAll('button')
+    .forEach((b) => b.classList.toggle('is-active', b.dataset.mode === state.mode));
+  if (still) pause();
+  else play();
+  syncPlayButton();
+  phones.forEach((p, i) => applySlot(p, slots[i]));
+  syncMotionRows();
+  const m = currentMotion();
+  for (const c of MOTION_CONTROLS) showMotion(c.key, m[c.key]);
+  lastStopUi = null;
+  $('#export').textContent = exportLabel();
+  // A PNG needs no video encoder, so that warning is for video mode only.
+  const status = $('#status').textContent;
+  if (!status || /^\d+ × \d+ ·/.test(status) || status === t('ar.err.previewOnly')) {
+    if (!still && !canExport()) setStatus(t('ar.err.previewOnly'), true);
+    else setStatus(formatLine());
+  }
+  // Remember the mode in the address, so a reload or a shared link keeps it.
+  const url = new URL(location.href);
+  if (still) url.searchParams.set('mode', 'image');
+  else url.searchParams.delete('mode');
+  history.replaceState(null, '', url);
+}
+
+const exportLabel = () => (state.mode === 'image' ? t('ar.exportImage') : t('ar.exportBtn'));
+
+$('#mode').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) setMode(b.dataset.mode);
+});
+
+$('#bg-none').addEventListener('change', (e) => {
+  state.transparent = e.target.checked;
+  document.body.classList.toggle('is-transparent', state.transparent);
+});
+
+$('#scale').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || state.exporting) return;
+  state.scale = Number(b.dataset.scale);
+  $('#scale').querySelectorAll('button').forEach((x) => x.classList.toggle('is-active', x === b));
+  setStatus(formatLine());
 });
 
 // ---------- export ----------
@@ -1030,12 +1180,44 @@ function closeDecoders(decoded) {
   });
 }
 
+const download = (blob, name) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+};
+
+// Image mode: one frame at 1× or 2× the format's size, as a PNG. Transparent
+// leaves the backdrop out; the phone's shadow stays, half see-through.
+async function exportImage() {
+  if (!template) return setStatus(t('ar.err.modelLoading'), true);
+  state.exporting = true;
+  renderer.setSize(OUT_W * state.scale, OUT_H * state.scale, false);
+  try {
+    draw(0);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error(`${OUT_W * state.scale} × ${OUT_H * state.scale} is too large for this browser`);
+    const name = `app-reveal-${state.format}${state.transparent ? '-transparent' : ''}${state.scale > 1 ? `@${state.scale}x` : ''}.png`;
+    download(blob, name);
+    setStatus(t('ar.saved', { file: name, mb: (blob.size / 1e6).toFixed(1) }));
+  } catch (err) {
+    console.error(err);
+    setStatus(t('ar.failed', { error: err.message }), true);
+  } finally {
+    renderer.setSize(OUT_W, OUT_H, false);
+    state.exporting = false;
+  }
+}
+
 let abort = null;
 $('#export').addEventListener('click', async () => {
   if (state.exporting) {
     abort?.abort();
     return;
   }
+  if (state.mode === 'image') return exportImage();
   if (!canExport()) return setStatus(t('ar.err.noEncoder'), true);
   if (!template) return setStatus(t('ar.err.modelLoading'), true);
 
@@ -1088,13 +1270,9 @@ $('#export').addEventListener('click', async () => {
         setStatus(t('ar.rendering', { p: Math.round(p * 100) }));
       },
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `app-reveal-${state.preset.id}-${state.format}.mp4`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    setStatus(t('ar.saved', { file: a.download, mb: (blob.size / 1e6).toFixed(1) }));
+    const name = `app-reveal-${state.preset.id}-${state.format}.mp4`;
+    download(blob, name);
+    setStatus(t('ar.saved', { file: name, mb: (blob.size / 1e6).toFixed(1) }));
     trackEvent('video');
   } catch (err) {
     if (err.name === 'AbortError') setStatus(t('ar.cancelled'));
@@ -1106,7 +1284,7 @@ $('#export').addEventListener('click', async () => {
     closeDecoders(decoded);
     state.exporting = false;
     abort = null;
-    btn.textContent = t('ar.exportBtn');
+    btn.textContent = exportLabel();
     btn.classList.remove('is-busy');
     $('#progress').classList.remove('is-on');
     bar.style.width = '0%';
@@ -1117,6 +1295,7 @@ $('#export').addEventListener('click', async () => {
 });
 
 if (!canExport()) setStatus(t('ar.err.previewOnly'), true);
+setMode(new URLSearchParams(location.search).get('mode'));
 
 // Debug: ?preset=side&model=builtin&finish=glacier&t=1.2 freezes the preview on one frame.
 const params = new URLSearchParams(location.search);

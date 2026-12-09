@@ -28,14 +28,18 @@ export const MOTION_DEFAULTS = {
   speed: 1,
   sway: 1,
   spins: 0.75,
+  rate: 1, // playback speed of the screen recordings
 };
 
 // Pose keys can change during the video through stops on the timeline; the
 // others (speed, sway, spins) shape the preset and apply throughout.
 export const POSE_KEYS = ['turn', 'tilt', 'roll', 'x', 'y', 'size'];
+// Stops also hold the recording speed, which doesn't glide: each stop's rate
+// runs until the next stop, and before the first stop the panel's rate applies.
+export const STOP_KEYS = [...POSE_KEYS, 'rate'];
 
 // The adjustments in effect at time t. stops: [{ t, values }] sorted by t,
-// values holding the POSE_KEYS. Without stops the panel values apply
+// values holding the STOP_KEYS. Without stops the panel values apply
 // throughout; with stops the pose glides from one to the next and holds
 // before the first and after the last.
 export function motionAt(t, motion, stops) {
@@ -47,8 +51,44 @@ export function motionAt(t, motion, stops) {
   const p = b && t > a.t ? easeInOutCubic((t - a.t) / (b.t - a.t)) : 0;
   const m = { ...motion };
   for (const k of POSE_KEYS) m[k] = b ? lerp(a.values[k], b.values[k], p) : a.values[k];
+  m.rate = a.t <= t ? a.values.rate : motion.rate;
   return m;
 }
+
+// Recording speed as runs: [{ t, rate }] from t until the next run.
+function rateRuns(motion, stops) {
+  const runs = [{ t: 0, rate: motion.rate }];
+  for (const s of [...stops].sort((a, b) => a.t - b.t)) {
+    if (s.t <= 0) runs[0].rate = s.values.rate;
+    else runs.push({ t: s.t, rate: s.values.rate });
+  }
+  return runs;
+}
+
+// Seconds of recording played by timeline time t.
+export function recordingTime(t, motion, stops) {
+  const runs = rateRuns(motion, stops);
+  let r = 0;
+  for (let i = 0; i < runs.length && runs[i].t < t; i++) {
+    r += (Math.min(t, runs[i + 1]?.t ?? Infinity) - runs[i].t) * runs[i].rate;
+  }
+  return r;
+}
+
+// The timeline time at which r seconds of recording have played.
+export function timelineTime(r, motion, stops) {
+  const runs = rateRuns(motion, stops);
+  for (let i = 0; ; i++) {
+    const next = runs[i + 1];
+    const span = next ? (next.t - runs[i].t) * runs[i].rate : Infinity;
+    if (r <= span) return runs[i].t + r / runs[i].rate;
+    r -= span;
+  }
+}
+
+// Image mode: the phone at rest, square to the camera; the panel's pose is
+// layered on top as in the video.
+export const STILL = { px: 0, py: 0, pz: 0, rx: 0, ry: 0, rz: 0, zoom: 0.95, bgx: 0, bgy: 0 };
 
 // Each preset's name and description are in the locale files: ar.preset.<id>.
 const pose = () => ({ px: 0, py: 0, pz: 0, rx: 0, ry: 0, rz: 0, zoom: 1, bgx: 0, bgy: 0 });

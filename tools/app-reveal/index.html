@@ -110,6 +110,11 @@
           <p data-i18n="ar.tagline">Screen recording in, 3D phone reveal out.</p>
         </header>
 
+        <div class="seg" id="mode">
+          <button data-mode="video" class="is-active" data-i18n="ar.mode.video">Video</button>
+          <button data-mode="image" data-i18n="ar.mode.image">Image</button>
+        </div>
+
         <section>
           <h2 data-i18n="ar.background">Background</h2>
           <div class="seg" id="bg-pick">
@@ -129,25 +134,31 @@
             <input type="checkbox" id="bg-blur" checked />
             <span data-i18n="ar.blur">Blur background</span>
           </label>
+          <label class="toggle image-only">
+            <input type="checkbox" id="bg-none" />
+            <span data-i18n="ar.transparent">Transparent background (PNG)</span>
+          </label>
         </section>
 
         <section>
-          <h2 data-i18n="ar.recording">Screen recording</h2>
+          <h2 class="video-only" data-i18n="ar.recording">Screen recording</h2>
+          <h2 class="image-only" data-i18n="ar.screenshot">Screenshot</h2>
           <div class="slots" id="slots"></div>
         </section>
 
-        <section>
+        <section class="video-only">
           <h2 data-i18n="ar.animation">Animation</h2>
           <div class="presets" id="presets"></div>
         </section>
 
         <section>
           <div class="section-head">
-            <h2 data-i18n="ar.adjust">Adjust motion</h2>
+            <h2 class="video-only" data-i18n="ar.adjust">Adjust motion</h2>
+            <h2 class="image-only" data-i18n="ar.adjustPose">Adjust pose</h2>
             <button class="link" id="motion-reset" data-i18n="ar.reset">Reset</button>
           </div>
           <div class="sliders" id="motion"></div>
-          <p class="hint" id="motion-scope"></p>
+          <p class="hint video-only" id="motion-scope"></p>
           <p class="hint" data-i18n="ar.dragHint">Drag the preview to angle the phone, Shift-drag to move it, scroll to resize.</p>
         </section>
 
@@ -173,9 +184,13 @@
             <button data-count="2">2 phones</button>
             <button data-count="3">3 phones</button>
           </div>
-          <div class="seg" id="fps">
+          <div class="seg video-only" id="fps">
             <button data-fps="30" class="is-active">30 fps</button>
             <button data-fps="60">60 fps</button>
+          </div>
+          <div class="seg image-only" id="scale">
+            <button data-scale="1" class="is-active">1×</button>
+            <button data-scale="2">2×</button>
           </div>
           <button class="primary" id="export" data-i18n="ar.exportBtn">Export MP4</button>
           <div class="progress" id="progress"><div></div></div>
@@ -185,7 +200,7 @@
 
       <main class="stage">
         <div class="canvas-wrap"><canvas id="canvas"></canvas></div>
-        <div class="transport">
+        <div class="transport video-only">
           <button id="play" aria-label="Pause">Pause</button>
           <div class="timeline">
             <div class="stops" id="stops"></div>

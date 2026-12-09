@@ -36,9 +36,18 @@ Local web app: background image + screen recording → 3D phone reveal MP4 (1080
 add a stop (**+ Stop** next to the timeline). Once there are stops, pause where you want a change
 and adjust turn, tilt, roll, position or size (sliders or dragging the preview); that sets the
 stop at the playhead, creating one if needed. The phone glides from stop to stop. Drag a stop's
-marker to retime it; **− Stop** removes the one under the playhead. Speed, sway and spins
+marker to retime it; **− Stop** removes the one under the playhead. Intro speed, sway and spins
 always apply to the whole video. **Portrait / Landscape** under Export picks 1080×1920 or
 1920×1080.
+
+**Video speed:** speeds up or slows down the screen recordings (0.25×–4×) and the video's length
+follows. Without stops it applies to the whole video; at a stop it runs from that stop until
+the next one, so a stretch can play fast and the next one at normal speed.
+
+**Image mode:** the **Video / Image** switch at the top swaps the recordings for screenshots and
+the animation for a still pose (sliders or dragging the preview). Export then downloads a PNG at
+1× or 2× size, optionally with a transparent background (the shadow stays). `?mode=image` opens
+straight into it.
 
 **Several phones (landscape):** choose 1, 2 or 3 phones under Export; each gets its own screen
 recording, trim and island setting in the *Screen recording* section (with three, the first

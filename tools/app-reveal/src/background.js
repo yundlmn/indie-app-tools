@@ -140,7 +140,8 @@ export function drawnBackgroundCanvas(id) {
   return c;
 }
 
-export function placeholderScreenCanvas() {
+// line: what to drop, under "Your app here".
+export function placeholderScreenCanvas(line) {
   const c = document.createElement('canvas');
   c.width = 600;
   c.height = 1302;
@@ -164,6 +165,6 @@ export function placeholderScreenCanvas() {
   ctx.fillText('Your app here', 300, 340);
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.font = '400 26px -apple-system, system-ui, sans-serif';
-  ctx.fillText('Drop a screen recording', 300, 390);
+  ctx.fillText(line, 300, 390);
   return c;
 }

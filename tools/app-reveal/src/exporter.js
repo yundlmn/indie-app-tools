@@ -41,7 +41,8 @@ export async function exportVideo({ width, height, fps, duration, bitrate = 16e6
       if (signal?.aborted) throw new DOMException('Export cancelled', 'AbortError');
       if (encodeError) throw encodeError;
       const canvas = await renderFrame(i / fps);
-      const frame = new VideoFrame(canvas, { timestamp: Math.round(i * frameUs), duration: Math.round(frameUs) });
+      // The canvas has alpha (for transparent PNGs); video frames are opaque.
+      const frame = new VideoFrame(canvas, { timestamp: Math.round(i * frameUs), duration: Math.round(frameUs), alpha: 'discard' });
       encoder.encode(frame, { keyFrame: i % (fps * 2) === 0 });
       frame.close();
       while (encoder.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 2));
