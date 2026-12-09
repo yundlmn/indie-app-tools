@@ -1142,7 +1142,21 @@ function seekVideo(video, t) {
 // Export reads each recording with its own decoder (frames.js), drawn into a
 // canvas that stands in as that phone's screen. Recordings it can't read are
 // seeked frame by frame instead, which is much slower but always works.
+// ?debug: how each recording was read in the last export.
+const exportPaths = [];
+
+// ?debug: where an export's time went, in ms per frame. frames: reading the
+// recordings; draw: the 3D scene (GPU work may land in capture instead);
+// capture: the canvas into a VideoFrame and the encode call; encode: waiting
+// for the encoder to catch up.
+function exportReport(stats, total, count) {
+  const per = (ms) => ((ms ?? 0) / count).toFixed(1);
+  const steps = ['frames', 'draw', 'capture', 'encode'].map((k) => `${k} ${per(stats[k])}`).join(', ');
+  return `${(total / 1000).toFixed(1)} s, ${per(total)} ms/frame (${steps}) · ${exportPaths.filter(Boolean).join('; ') || 'no recording'}`;
+}
+
 async function openDecoders() {
+  exportPaths.length = 0;
   return Promise.all(
     activeSlots().map(async (s, i) => {
       if (!s.file || !phones[i]) return null;
@@ -1151,8 +1165,10 @@ async function openDecoders() {
         source = await openFrames(s.file);
       } catch (err) {
         console.warn(`Export: seeking ${s.file.name} frame by frame (${err.message})`);
+        exportPaths[i] = `seeking (${err.message})`;
         return null;
       }
+      exportPaths[i] = `decoder ${source.codec}`;
       const c = document.createElement('canvas');
       c.width = source.width;
       c.height = source.height;
@@ -1256,6 +1272,8 @@ $('#export').addEventListener('click', async () => {
   document.body.classList.add('is-exporting');
   const D = duration();
   let decoded = [];
+  const stats = {};
+  const started = performance.now();
 
   try {
     setStatus(t('ar.preparing'));
@@ -1266,7 +1284,9 @@ $('#export').addEventListener('click', async () => {
       fps: state.fps,
       duration: D,
       signal: abort.signal,
+      stats,
       renderFrame: async (t) => {
+        let t0 = performance.now();
         await Promise.all(
           activeSlots().map(async (s, i) => {
             if (!s.video) return;
@@ -1284,7 +1304,10 @@ $('#export').addEventListener('click', async () => {
             }
           }),
         );
+        stats.frames = (stats.frames ?? 0) + performance.now() - t0;
+        t0 = performance.now();
         draw(t);
+        stats.draw = (stats.draw ?? 0) + performance.now() - t0;
         return canvas;
       },
       onProgress: (p) => {
@@ -1295,6 +1318,7 @@ $('#export').addEventListener('click', async () => {
     const name = `app-reveal-${state.preset.id}-${state.format}.mp4`;
     download(blob, name);
     setStatus(t('ar.saved', { file: name, mb: (blob.size / 1e6).toFixed(1) }));
+    if (params.has('debug')) setStatus(`${$('#status').textContent} · ${exportReport(stats, performance.now() - started, Math.round(D * state.fps))}`);
     trackEvent('video');
   } catch (err) {
     if (err.name === 'AbortError') setStatus(t('ar.cancelled'));

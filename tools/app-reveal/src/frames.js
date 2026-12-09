@@ -20,6 +20,7 @@ class FrameSource {
     this.samples = track.samples; // decode order
     this.width = track.width;
     this.height = track.height;
+    this.codec = config.codec;
     this.next = 0;
     this.frames = []; // decoded, presentation order
     this.flushed = false;
