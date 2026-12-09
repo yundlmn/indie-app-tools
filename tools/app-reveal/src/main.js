@@ -432,8 +432,11 @@ function loadVideoFile(file, i) {
   video.src = URL.createObjectURL(file);
   video.load();
   // Export unloads the preview video (see openDecoders), which isn't an error.
+  // A recording that already loaded only fails when export unloads or reloads
+  // it (iOS can still be releasing the export's decoder), so retry quietly.
   video.onerror = () => {
     if (state.exporting) return;
+    if (slots[i].video === video) return retryPreview(slots[i]);
     const e = video.error;
     setStatus(`${t('ar.err.decode')}${e ? ` (${e.code}${e.message ? `: ${e.message}` : ''})` : ''}`, true);
   };
@@ -446,6 +449,7 @@ function loadVideoFile(file, i) {
     if (slot.video) {
       slot.video.pause();
       URL.revokeObjectURL(slot.video.src);
+      URL.revokeObjectURL(slot.firstUrl);
     }
     slot.tex?.dispose();
 
@@ -455,6 +459,8 @@ function loadVideoFile(file, i) {
     // Kept here because export unloads the video, which clears its duration.
     slot.duration = video.duration;
     slot.file = file;
+    slot.firstUrl = video.src;
+    slot.retries = 0;
     slot.tex = tex;
     setSlotScreen(i, tex, video.videoWidth / video.videoHeight, true);
     // iOS recordings open and close with the expanded recording island.
@@ -1172,12 +1178,28 @@ function closeDecoders(decoded) {
     if (!d) return;
     d.source.close();
     d.tex.dispose();
-    // A fresh URL: iOS Safari refuses to load a blob URL a second time
-    // (MEDIA_ERR_SRC_NOT_SUPPORTED). The old one stays for the thumbnail.
-    slots[i].video.src = URL.createObjectURL(slots[i].file);
-    slots[i].video.load();
+    slots[i].retries = 0;
+    reloadPreview(slots[i]);
     if (phones[i]) applySlot(phones[i], slots[i]);
   });
+}
+
+// A fresh URL each time: iOS Safari refuses to load a blob URL a second time
+// (MEDIA_ERR_SRC_NOT_SUPPORTED). The first one stays for the thumbnail.
+function reloadPreview(slot) {
+  const v = slot.video;
+  if (v.src !== slot.firstUrl) URL.revokeObjectURL(v.src);
+  v.src = URL.createObjectURL(slot.file);
+  v.load();
+}
+
+// Tries the reload again a few times, each a little later; gives up silently,
+// since the export it followed has already been saved.
+function retryPreview(slot) {
+  if (!slot.file || slot.retries >= 3) return console.warn('Preview video could not be reloaded');
+  slot.retries = (slot.retries ?? 0) + 1;
+  const v = slot.video;
+  setTimeout(() => slot.video === v && !state.exporting && reloadPreview(slot), 400 * slot.retries);
 }
 
 const download = (blob, name) => {
