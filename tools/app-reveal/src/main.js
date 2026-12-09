@@ -1150,14 +1150,13 @@ const debug = new URLSearchParams(location.search).has('debug');
 const onePixel = new Uint8Array(4);
 
 // ?debug: where an export's time went, in ms per frame. frames: reading the
-// recordings; draw: the 3D scene (GPU work may land in capture instead);
-// capture: the canvas into a VideoFrame and the encode call; encode: waiting
+// recordings; draw: setting up the 3D scene; gpu: waiting for the GPU to
+// draw it (measuring this stalls the pipeline a little); capture: the canvas into a VideoFrame and the encode call; encode: waiting
 // for the encoder to catch up.
 function exportReport(stats, total, count) {
   const per = (ms) => ((ms ?? 0) / count).toFixed(1);
   const steps = ['frames', 'draw', 'gpu', 'capture', 'encode'].map((k) => `${k} ${per(stats[k])}`).join(', ');
-  const capture = params.get('capture') === 'pixels' ? 'pixels' : 'canvas';
-  return `${(total / 1000).toFixed(1)} s, ${per(total)} ms/frame (${steps}) · capture ${capture} · ${exportPaths.filter(Boolean).join('; ') || 'no recording'}`;
+  return `${(total / 1000).toFixed(1)} s, ${per(total)} ms/frame (${steps}) · ${exportPaths.filter(Boolean).join('; ') || 'no recording'}`;
 }
 
 async function openDecoders() {
@@ -1224,22 +1223,6 @@ function canUploadFrame(frame) {
   gl.bindTexture(gl.TEXTURE_2D, previous);
   gl.deleteTexture(tex);
   return ok;
-}
-
-// ?capture=pixels: read the rendered frame back with readPixels and encode
-// from that buffer, instead of handing the encoder the canvas. For comparing
-// the two on devices where capturing the canvas is slow.
-let pixels = null;
-function capturePixels(init) {
-  const gl = renderer.getContext();
-  const w = gl.drawingBufferWidth;
-  const h = gl.drawingBufferHeight;
-  if (pixels?.w !== w || pixels?.h !== h) pixels = { w, h, raw: new Uint8Array(w * h * 4), rows: new Uint8Array(w * h * 4) };
-  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels.raw);
-  // WebGL rows run bottom to top.
-  const row = w * 4;
-  for (let y = 0; y < h; y++) pixels.rows.set(pixels.raw.subarray((h - 1 - y) * row, (h - y) * row), y * row);
-  return new VideoFrame(pixels.rows, { format: 'RGBX', codedWidth: w, codedHeight: h, ...init });
 }
 
 function closeDecoders(decoded) {
@@ -1338,7 +1321,6 @@ $('#export').addEventListener('click', async () => {
       duration: D,
       signal: abort.signal,
       stats,
-      capture: params.get('capture') === 'pixels' ? capturePixels : null,
       renderFrame: async (t) => {
         let t0 = performance.now();
         await Promise.all(
