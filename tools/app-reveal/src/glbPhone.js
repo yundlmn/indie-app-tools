@@ -192,6 +192,11 @@ export async function loadGlbPhone(spec, url) {
     uv[i * 2 + 1] = (v.y - sb.min.y) / sh;
   }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  // The front of the screen at (u, v) of those UVs, in the screen mesh's own
+  // space, for the focus spot.
+  const toMesh = toModel.clone().invert();
+  const screenLocal = (u, v, target) =>
+    target.set(facesBack ? sb.max.x - u * sw : sb.min.x + u * sw, sb.min.y + v * sh, facesBack ? sb.min.z : sb.max.z).applyMatrix4(toMesh);
   const newScreen = () => {
     const screen = createScreenMaterial(sw / sh);
     // Models don't agree on the screen's winding; draw it from either side.
@@ -240,16 +245,28 @@ export async function loadGlbPhone(spec, url) {
 
   // Phones on stage: instance(0) is the loaded model itself, later ones are
   // clones sharing its geometry and body materials (so setTint colours them
-  // all) with a screen of their own.
-  const instances = [{ group, setScreenTexture: screen.setTexture, setHeal: screen.setHeal }];
+  // all) with a screen of their own. screenPoint(u, v, target) gives a point
+  // on the screen in world space (as of the last matrix update).
+  const phone = (g, mesh, own) => ({
+    group: g,
+    screenMesh: mesh,
+    screenPoint: (u, v, target) => screenLocal(u, v, target).applyMatrix4(mesh.matrixWorld),
+    setScreenTexture: own.setTexture,
+    setHeal: own.setHeal,
+  });
+  const instances = [phone(group, screenMesh, screen)];
   function instance(i) {
     while (instances.length <= i) {
       const g = group.clone(true);
       const own = newScreen();
+      let mesh = null;
       g.traverse((o) => {
-        if (o.isMesh && o.material === screen.material) o.material = own.material;
+        if (o.isMesh && o.material === screen.material) {
+          o.material = own.material;
+          mesh = o;
+        }
       });
-      instances.push({ group: g, setScreenTexture: own.setTexture, setHeal: own.setHeal });
+      instances.push(phone(g, mesh, own));
     }
     return instances[i];
   }

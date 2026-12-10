@@ -44,6 +44,11 @@ always apply to the whole video. **Portrait / Square / Landscape** under Export 
 follows. Without stops it applies to the whole video; at a stop it runs from that stop until
 the next one, so a stretch can play fast and the next one at normal speed.
 
+**Focus:** blurs and slightly dims everything outside a circle, to point at one part of the
+app. Turn up **Blur**, then click or tap the phone's screen in the preview to choose the spot;
+it's pinned to the screen, so it follows the phone as it moves. Like the pose, blur and spot
+size can change at stops, so focus can fade in and out during the video.
+
 **Image mode:** the **Video / Image** switch at the top swaps the recordings for screenshots and
 the animation for a still pose (sliders or dragging the preview). Export then downloads a PNG at
 1× or 2× size, optionally with a transparent background (the shadow stays). `?mode=image` opens

@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createShadow, PHONE } from './phone.js';
 import { createBackground, drawnBackgroundCanvas, placeholderScreenCanvas } from './background.js';
-import { MOTION_DEFAULTS, motionAt, POSE_KEYS, PRESETS, recordingTime, STILL, STOP_KEYS, timelineTime } from './presets.js';
+import { FOCUS_KEYS, MOTION_DEFAULTS, motionAt, POSE_KEYS, PRESETS, recordingTime, STILL, STOP_KEYS, timelineTime } from './presets.js';
 import { customModel, MissingModelError, MODELS, loadGlbPhone } from './glbPhone.js';
 import savedModelFiles from 'virtual:phone-models';
 import { canExport, exportVideo } from './exporter.js';
+import { createFocus } from './focus.js';
 import { openFrames } from './frames.js';
 import { t, translate } from '../../shared/i18n.js';
 import { trackEvent } from '../../shared/stats.js';
@@ -122,6 +123,7 @@ function setSlotScreen(i, tex, aspect, recording) {
 }
 
 const bg = createBackground();
+const focus = createFocus();
 
 // ---------- state ----------
 const state = {
@@ -140,6 +142,10 @@ const state = {
   still: { ...MOTION_DEFAULTS }, // image mode's pose, kept apart from the video's
   transparent: false, // image mode: leave the background out
   scale: 1, // image mode: 1× or 2× the format's size
+  // Where focus keeps sharp: a point on one phone's screen, in the screen's
+  // own uv (0–1 from its bottom-left as seen from the front), so it follows
+  // the phone around. One spot for the whole video and the image.
+  focusSpot: { phone: 0, u: 0.5, v: 0.6 },
 };
 
 const activeSlots = () => slots.slice(0, phoneCount());
@@ -240,6 +246,28 @@ function draw(t) {
   if (!(still && state.transparent)) bg.render(renderer);
   renderer.clearDepth();
   renderer.render(scene, camera);
+  if (m.focus > 0) drawFocus(m);
+}
+
+// Blurs the frame outside the focus spot. The circle is sized to the phone,
+// so it grows and shrinks as the phone comes closer or moves away, and the
+// blur fades out while the screen is turned away from the camera.
+const focusPoint = new THREE.Vector3();
+const toCamera = new THREE.Vector3();
+const screenNormal = new THREE.Vector3();
+function drawFocus(m) {
+  const p = phones[state.focusSpot.phone] ?? phones[0];
+  if (!p) return;
+  p.screenPoint(state.focusSpot.u, state.focusSpot.v, focusPoint);
+  screenNormal.set(0, 0, 1).applyQuaternion(p.group.quaternion);
+  toCamera.subVectors(camera.position, focusPoint);
+  const dist = toCamera.length();
+  const facing = THREE.MathUtils.smoothstep(screenNormal.dot(toCamera) / dist, 0.05, 0.35);
+  const strength = m.focus * facing;
+  if (strength <= 0.001) return;
+  focusPoint.project(camera);
+  const radius = (m.focusSize * PHONE.W) / (2 * dist * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+  focus.render(renderer, { x: (focusPoint.x + 1) / 2, y: (focusPoint.y + 1) / 2, radius, strength });
 }
 
 // The shadow is a flat soft patch behind the phone. Shape it like the phone's
@@ -683,12 +711,16 @@ const MOTION_CONTROLS = [
   { key: 'sway', min: 0, max: 2, step: 0.05, fmt: (v) => `${Math.round(v * 100)}%` },
   { key: 'spins', min: 0.25, max: 2.25, step: 0.25, fmt: (v) => v.toFixed(2), only: 'spin' },
   { key: 'rate', min: 0.25, max: 4, step: 0.25, fmt: (v) => `${v}×` },
+  // In the Focus section.
+  { key: 'focus', min: 0, max: 1, step: 0.01, fmt: (v) => (v > 0 ? `${Math.round(v * 100)}%` : t('ar.off')), section: 'focus' },
+  { key: 'focusSize', min: 0.1, max: 0.8, step: 0.01, fmt: (v) => `${Math.round(v * 200)}%`, section: 'focus' },
 ];
 // Landscape has room to slide the phone much further sideways.
 const X_RANGE = { portrait: 4, square: 7, landscape: 14 };
 const MOTION_KEY = 'app-reveal:motion';
 const STOPS_KEY = 'app-reveal:stops';
 const STILL_KEY = 'app-reveal:still';
+const FOCUS_SPOT_KEY = 'app-reveal:focus-spot';
 const STOP_SNAP = 0.1; // seconds: a playhead this close to a stop is on it
 const motionEl = $('#motion');
 const motionRows = {};
@@ -748,6 +780,7 @@ function saveMotion() {
     localStorage.setItem(MOTION_KEY, JSON.stringify(state.motion));
     localStorage.setItem(STOPS_KEY, JSON.stringify(state.stops));
     localStorage.setItem(STILL_KEY, JSON.stringify(state.still));
+    localStorage.setItem(FOCUS_SPOT_KEY, JSON.stringify(state.focusSpot));
   } catch {}
 }
 
@@ -762,19 +795,21 @@ for (const c of MOTION_CONTROLS) {
   input.addEventListener('input', () => setMotion(c.key, Number(input.value)));
   el.addEventListener('dblclick', () => setMotion(c.key, MOTION_DEFAULTS[c.key]));
   motionRows[c.key] = { el, input, out };
-  motionEl.append(el);
+  (c.section === 'focus' ? $('#focus') : motionEl).append(el);
 }
 
 // Image mode shows only the pose.
 function syncMotionRows() {
   for (const c of MOTION_CONTROLS) {
-    motionRows[c.key].el.hidden = state.mode === 'image' ? !POSE_KEYS.includes(c.key) : c.only && c.only !== state.preset.id;
+    motionRows[c.key].el.hidden =
+      state.mode === 'image' ? ![...POSE_KEYS, ...FOCUS_KEYS].includes(c.key) : c.only && c.only !== state.preset.id;
   }
 }
 
+// Resets the motion; focus has its own Off.
 $('#motion-reset').addEventListener('click', () => {
   if (state.mode === 'video') state.stops = [];
-  for (const c of MOTION_CONTROLS) setMotion(c.key, MOTION_DEFAULTS[c.key], false);
+  for (const c of MOTION_CONTROLS) if (!c.section) setMotion(c.key, MOTION_DEFAULTS[c.key], false);
   renderStops();
   saveMotion();
 });
@@ -783,11 +818,14 @@ $('#motion-reset').addEventListener('click', () => {
   let saved = null;
   let stops = null;
   let still = null;
+  let spot = null;
   try {
     saved = JSON.parse(localStorage.getItem(MOTION_KEY) || 'null');
     stops = JSON.parse(localStorage.getItem(STOPS_KEY) || 'null');
     still = JSON.parse(localStorage.getItem(STILL_KEY) || 'null');
+    spot = JSON.parse(localStorage.getItem(FOCUS_SPOT_KEY) || 'null');
   } catch {}
+  if ([spot?.phone, spot?.u, spot?.v].every(Number.isFinite)) state.focusSpot = { phone: spot.phone, u: spot.u, v: spot.v };
   for (const c of MOTION_CONTROLS) {
     const v = Number(saved?.[c.key]);
     setMotion(c.key, Number.isFinite(v) ? v : MOTION_DEFAULTS[c.key], false);
@@ -797,8 +835,11 @@ $('#motion-reset').addEventListener('click', () => {
   if (Array.isArray(stops)) {
     state.stops = stops
       .filter((s) => Number.isFinite(s?.t) && POSE_KEYS.every((k) => Number.isFinite(s.values?.[k])))
-      // Stops saved before recording speed existed play at normal speed.
-      .map((s) => ({ t: s.t, values: { ...s.values, rate: Number.isFinite(s.values.rate) ? s.values.rate : 1 } }))
+      // Stops saved before recording speed or focus existed get the defaults.
+      .map((s) => ({
+        t: s.t,
+        values: Object.fromEntries(STOP_KEYS.map((k) => [k, Number.isFinite(s.values[k]) ? s.values[k] : MOTION_DEFAULTS[k]])),
+      }))
       .sort((a, b) => a.t - b.t);
   }
 }
@@ -816,10 +857,10 @@ function addStop(t) {
   return stop;
 }
 
-// Removing the last stop keeps its pose as the whole-video setting (the
-// speed before it already is).
+// Removing the last stop keeps its pose and focus as the whole-video setting
+// (the speed before it already is).
 function removeStop(stop) {
-  if (state.stops.length === 1) for (const k of POSE_KEYS) state.motion[k] = stop.values[k];
+  if (state.stops.length === 1) for (const k of [...POSE_KEYS, ...FOCUS_KEYS]) state.motion[k] = stop.values[k];
   state.stops = state.stops.filter((s) => s !== stop);
   if (!state.stops.length) for (const k of STOP_KEYS) showMotion(k, state.motion[k]);
   renderStops();
@@ -898,17 +939,32 @@ function syncStops(time) {
 }
 
 // Direct manipulation on the preview: drag to angle, Shift-drag to move,
-// scroll to resize. Sensitivity is set so the phone roughly follows the cursor.
+// scroll to resize, click or tap the screen to place the focus spot.
+// Sensitivity is set so the phone roughly follows the cursor. On phones the
+// page scrolls over the preview (touch-action: pan-y in style.css), so a
+// vertical swipe scrolls and a sideways one turns the phone.
 const VIEW_H = PHONE.H / PHONE_FILL; // world units visible top-to-bottom at zoom 1
 let drag = null;
 canvas.addEventListener('pointerdown', (e) => {
-  if (state.exporting) return;
-  drag = { x: e.clientX, y: e.clientY, move: e.shiftKey, start: { ...currentMotion() } };
+  if (state.exporting || !e.isPrimary) return;
+  drag = {
+    x: e.clientX,
+    y: e.clientY,
+    move: e.shiftKey,
+    start: { ...currentMotion() },
+    // Pixels a press may wander and still be a tap; fingers wander more.
+    slop: e.pointerType === 'touch' ? 10 : 4,
+    active: false,
+  };
   canvas.setPointerCapture(e.pointerId);
-  canvas.classList.add('is-dragging');
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (!drag) return;
+  if (!drag || !e.isPrimary) return;
+  if (!drag.active) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < drag.slop) return;
+    drag.active = true;
+    canvas.classList.add('is-dragging');
+  }
   const r = canvas.getBoundingClientRect();
   const dx = (e.clientX - drag.x) / r.width;
   const dy = (e.clientY - drag.y) / r.height;
@@ -926,8 +982,35 @@ const endDrag = () => {
   canvas.classList.remove('is-dragging');
   saveMotion();
 };
-canvas.addEventListener('pointerup', endDrag);
-canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerup', (e) => {
+  if (drag && !drag.active && e.isPrimary) placeFocus(e);
+  endDrag();
+});
+// The browser took the gesture over to scroll the page: undo whatever the
+// first few pixels of it turned.
+canvas.addEventListener('pointercancel', () => {
+  if (drag?.active) for (const k of drag.move ? ['x', 'y'] : ['turn', 'tilt']) setMotion(k, drag.start[k], false);
+  endDrag();
+});
+
+// A click or tap on a phone's screen moves the focus spot there, while
+// focus is on.
+const raycaster = new THREE.Raycaster();
+const pointerNdc = new THREE.Vector2();
+function placeFocus(e) {
+  if (!(currentMotion().focus > 0)) return;
+  const r = canvas.getBoundingClientRect();
+  pointerNdc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(pointerNdc, camera);
+  let best = null;
+  phones.forEach((p, i) => {
+    const [hit] = raycaster.intersectObject(p.screenMesh, false);
+    if (hit?.uv && (!best || hit.distance < best.hit.distance)) best = { hit, i };
+  });
+  if (!best) return;
+  state.focusSpot = { phone: best.i, u: best.hit.uv.x, v: best.hit.uv.y };
+  saveMotion();
+}
 canvas.addEventListener(
   'wheel',
   (e) => {

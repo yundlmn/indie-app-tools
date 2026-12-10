@@ -212,6 +212,10 @@ section h2::before {
   margin-bottom: 8px;
 }
 
+#focus + .hint + .hint {
+  margin-top: 6px;
+}
+
 .slider {
   display: grid;
   grid-template-columns: 78px 1fr 44px;
@@ -560,5 +564,10 @@ canvas {
   .canvas-wrap {
     height: auto;
     width: 100%;
+  }
+  /* The page scrolls here, and the preview fills its width: let vertical
+     swipes over it scroll the page, sideways drags still turn the phone. */
+  #canvas {
+    touch-action: pan-y;
   }
 }

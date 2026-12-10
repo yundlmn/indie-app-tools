@@ -29,14 +29,19 @@ export const MOTION_DEFAULTS = {
   sway: 1,
   spins: 0.75,
   rate: 1, // playback speed of the screen recordings
+  focus: 0, // blur outside the focus spot, 0–1; 0 is off
+  focusSize: 0.3, // focus spot radius as a share of the phone's width
 };
 
 // Pose keys can change during the video through stops on the timeline; the
 // others (speed, sway, spins) shape the preset and apply throughout.
 export const POSE_KEYS = ['turn', 'tilt', 'roll', 'x', 'y', 'size'];
+// Focus glides between stops like the pose, so it can fade in and out.
+export const FOCUS_KEYS = ['focus', 'focusSize'];
+const GLIDE_KEYS = [...POSE_KEYS, ...FOCUS_KEYS];
 // Stops also hold the recording speed, which doesn't glide: each stop's rate
 // runs until the next stop, and before the first stop the panel's rate applies.
-export const STOP_KEYS = [...POSE_KEYS, 'rate'];
+export const STOP_KEYS = [...GLIDE_KEYS, 'rate'];
 
 // The adjustments in effect at time t. stops: [{ t, values }] sorted by t,
 // values holding the STOP_KEYS. Without stops the panel values apply
@@ -50,7 +55,7 @@ export function motionAt(t, motion, stops) {
   const b = stops[i + 1];
   const p = b && t > a.t ? easeInOutCubic((t - a.t) / (b.t - a.t)) : 0;
   const m = { ...motion };
-  for (const k of POSE_KEYS) m[k] = b ? lerp(a.values[k], b.values[k], p) : a.values[k];
+  for (const k of GLIDE_KEYS) m[k] = b ? lerp(a.values[k], b.values[k], p) : a.values[k];
   m.rate = a.t <= t ? a.values.rate : motion.rate;
   return m;
 }
