@@ -343,6 +343,16 @@ section h2::before {
   margin-bottom: 0;
 }
 
+.out-trim .trim {
+  margin-top: 0;
+}
+
+.out-here {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
 .seg {
   display: grid;
   grid-auto-flow: column;
@@ -509,6 +519,27 @@ canvas {
   width: 100%;
   margin: 0;
   accent-color: var(--accent);
+}
+
+/* Parts of the timeline cut off the export by the output trims (--from and
+   --to: 0–1 along it), shaded over the scrubber track. */
+.cut {
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  background: repeating-linear-gradient(135deg, rgba(10, 11, 13, 0.75) 0 4px, rgba(10, 11, 13, 0.5) 4px 8px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cut--start {
+  left: 0;
+  width: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--from, 0));
+}
+
+.cut--end {
+  right: 0;
+  width: calc(var(--thumb) / 2 + (100% - var(--thumb)) * (1 - var(--to, 1)));
 }
 
 .stops {

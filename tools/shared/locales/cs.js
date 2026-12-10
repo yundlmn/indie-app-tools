@@ -88,6 +88,8 @@ export default {
   'ar.trimStart': 'Oříznout začátek',
   'ar.trimEnd': 'Oříznout konec',
   'ar.seconds': 's',
+  'ar.outStartHere': 'Začátek zde',
+  'ar.outEndHere': 'Konec zde',
   'ar.heal': 'Skrýt nahraný Dynamic Island',
   'ar.slot.centre': 'Střed',
   'ar.slot.left': 'Vlevo',

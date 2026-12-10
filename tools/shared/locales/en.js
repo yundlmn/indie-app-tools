@@ -98,6 +98,8 @@ export default {
   'ar.trimStart': 'Trim start',
   'ar.trimEnd': 'Trim end',
   'ar.seconds': 's',
+  'ar.outStartHere': 'Start at playhead',
+  'ar.outEndHere': 'End at playhead',
   'ar.heal': 'Hide recorded Dynamic Island',
   'ar.slot.centre': 'Centre',
   'ar.slot.left': 'Left',

@@ -88,6 +88,8 @@ export default {
   'ar.trimStart': 'Обрізати початок',
   'ar.trimEnd': 'Обрізати кінець',
   'ar.seconds': 'с',
+  'ar.outStartHere': 'Початок тут',
+  'ar.outEndHere': 'Кінець тут',
   'ar.heal': 'Приховати записаний Dynamic Island',
   'ar.slot.centre': 'По центру',
   'ar.slot.left': 'Ліворуч',

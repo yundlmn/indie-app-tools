@@ -192,6 +192,16 @@
             <button data-count="2">2 phones</button>
             <button data-count="3">3 phones</button>
           </div>
+          <div class="out-trim video-only">
+            <div class="trim">
+              <label><span data-i18n="ar.trimStart">Trim start</span> <input type="number" id="out-start" min="0" step="0.1" value="0.0" /> <span data-i18n="ar.seconds">s</span></label>
+              <label><span data-i18n="ar.trimEnd">Trim end</span> <input type="number" id="out-end" min="0" step="0.1" value="0.0" /> <span data-i18n="ar.seconds">s</span></label>
+            </div>
+            <div class="out-here">
+              <button class="link" id="out-start-here" data-i18n="ar.outStartHere">Start at playhead</button>
+              <button class="link" id="out-end-here" data-i18n="ar.outEndHere">End at playhead</button>
+            </div>
+          </div>
           <div class="seg video-only" id="fps">
             <button data-fps="30" class="is-active">30 fps</button>
             <button data-fps="60">60 fps</button>
@@ -211,6 +221,8 @@
         <div class="transport video-only">
           <button id="play" aria-label="Pause">Pause</button>
           <div class="timeline">
+            <div class="cut cut--start"></div>
+            <div class="cut cut--end"></div>
             <div class="stops" id="stops"></div>
             <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline" data-i18n-attr="aria-label:ar.timeline" />
           </div>

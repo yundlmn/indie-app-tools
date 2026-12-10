@@ -146,6 +146,7 @@ const state = {
   // own uv (0–1 from its bottom-left as seen from the front), so it follows
   // the phone around. One spot for the whole video and the image.
   focusSpot: { phone: 0, u: 0.5, v: 0.6 },
+  outTrim: { start: 0, end: 0 }, // seconds cut off the exported video's start and end
 };
 
 const activeSlots = () => slots.slice(0, phoneCount());
@@ -160,16 +161,27 @@ const duration = () => {
   return lengths.length ? timelineTime(Math.max(...lengths), state.motion, state.stops) : FALLBACK_DURATION;
 };
 
+// The part of the timeline that's exported, [from, to]: the timeline less the
+// output trims, at least half a second long.
+function outRange() {
+  const D = duration();
+  const from = Math.min(state.outTrim.start, Math.max(0, D - 0.5));
+  return [from, Math.min(D, Math.max(from + 0.5, D - state.outTrim.end))];
+}
+
 // Recording seconds played by timeline time t (speed-adjusted).
 const playedAt = (t) => recordingTime(t, state.motion, state.stops);
 
 // Timeline time t maps to video time played + trimStart, held at the trimmed end.
 const videoTime = (s, t) => Math.min(playedAt(t) + s.trimStart, s.duration - s.trimEnd, s.duration - 0.001);
 
-// The clock runs the timeline; videos follow it.
+// The clock runs the timeline; videos follow it. Playback loops over the
+// exported part (it starts earlier only if the playhead was put there).
 function getTime() {
   if (!state.playing) return state.pausedAt;
-  return ((performance.now() - state.clockStart) / 1000) % duration();
+  const [from, to] = outRange();
+  const t = (performance.now() - state.clockStart) / 1000;
+  return t < to ? t : from + ((t - from) % (to - from));
 }
 
 function setTime(t) {
@@ -211,7 +223,7 @@ function pause() {
 }
 
 function restart() {
-  setTime(0);
+  setTime(outRange()[0]);
   play();
 }
 
@@ -494,6 +506,7 @@ function loadVideoFile(file, i) {
     // iOS recordings open and close with the expanded recording island.
     const ios = /^ScreenRecording/i.test(file.name);
     setTrim(i, ios ? 1 : 0, ios ? 0.6 : 0);
+    setOutTrim(0, 0);
 
     const drop = slot.el.querySelector('.slot-video');
     const thumb = drop.querySelector('.drop-thumb');
@@ -876,7 +889,10 @@ $('#stop-toggle').addEventListener('click', () => {
   saveMotion();
 });
 
+// Also run whenever the video's length may have changed, so it redraws the
+// output trims too.
 function renderStops() {
+  renderOutTrim();
   const D = duration();
   $('#stops').replaceChildren(
     ...state.stops.map((stop) => {
@@ -1055,8 +1071,40 @@ function formatLine() {
   const phonesNote = n > 1 ? ` · ${t('ar.phones', { n })}` : '';
   if (state.mode === 'image') return `${OUT_W * state.scale} × ${OUT_H * state.scale} · PNG${phonesNote}`;
   const hasVideo = activeSlots().some((s) => s.video);
-  return `${OUT_W} × ${OUT_H} · H.264${phonesNote}${hasVideo ? ` · ${fmt(duration())}` : ''}`;
+  const [from, to] = outRange();
+  return `${OUT_W} × ${OUT_H} · H.264${phonesNote}${hasVideo || to - from < duration() ? ` · ${fmt(to - from)}` : ''}`;
 }
+
+// ---------- output trim ----------
+// Cuts seconds off the start and end of the exported video (the recordings'
+// own trims cut the recordings instead). The cut parts are shaded on the
+// timeline.
+function setOutTrim(start, end) {
+  state.outTrim = { start: Math.max(0, start) || 0, end: Math.max(0, end) || 0 };
+  renderStops();
+  const [from, to] = outRange();
+  const t = getTime();
+  if (t < from || t > to) setTime(from);
+  const status = $('#status').textContent;
+  if (!status || /^\d+ × \d+ ·/.test(status)) setStatus(formatLine());
+}
+
+// Shows the trims in effect, which the video's length may have clamped.
+function renderOutTrim() {
+  const D = duration();
+  const [from, to] = outRange();
+  $('#out-start').value = from.toFixed(1);
+  $('#out-end').value = (D - to).toFixed(1);
+  const timeline = $('.timeline');
+  timeline.style.setProperty('--from', from / D);
+  timeline.style.setProperty('--to', to / D);
+}
+
+for (const input of [$('#out-start'), $('#out-end')]) {
+  input.addEventListener('change', () => setOutTrim(Number($('#out-start').value), Number($('#out-end').value)));
+}
+$('#out-start-here').addEventListener('click', () => !state.exporting && setOutTrim(getTime(), state.outTrim.end));
+$('#out-end-here').addEventListener('click', () => !state.exporting && setOutTrim(state.outTrim.start, duration() - getTime()));
 
 function setFormat(id) {
   state.format = FORMATS[id] ? id : 'portrait';
@@ -1389,7 +1437,8 @@ $('#export').addEventListener('click', async () => {
   btn.classList.add('is-busy');
   $('#progress').classList.add('is-on');
   document.body.classList.add('is-exporting');
-  const D = duration();
+  const [from, to] = outRange();
+  const D = to - from;
   let decoded = [];
   const stats = {};
   const started = performance.now();
@@ -1404,7 +1453,8 @@ $('#export').addEventListener('click', async () => {
       duration: D,
       signal: abort.signal,
       stats,
-      renderFrame: async (t) => {
+      renderFrame: async (frameTime) => {
+        const t = from + frameTime;
         let t0 = performance.now();
         await Promise.all(
           activeSlots().map(async (s, i) => {

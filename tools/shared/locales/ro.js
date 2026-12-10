@@ -88,6 +88,8 @@ export default {
   'ar.trimStart': 'Taie începutul',
   'ar.trimEnd': 'Taie finalul',
   'ar.seconds': 's',
+  'ar.outStartHere': 'Începe aici',
+  'ar.outEndHere': 'Termină aici',
   'ar.heal': 'Ascunde Dynamic Island înregistrat',
   'ar.slot.centre': 'Centru',
   'ar.slot.left': 'Stânga',

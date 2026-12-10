@@ -88,6 +88,8 @@ export default {
   'ar.trimStart': 'Baştan kırp',
   'ar.trimEnd': 'Sondan kırp',
   'ar.seconds': 'sn',
+  'ar.outStartHere': 'Buradan başla',
+  'ar.outEndHere': 'Burada bitir',
   'ar.heal': 'Kayıttaki Dynamic Island’ı gizle',
   'ar.slot.centre': 'Orta',
   'ar.slot.left': 'Sol',

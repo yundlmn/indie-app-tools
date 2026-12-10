@@ -88,6 +88,8 @@ export default {
   'ar.trimStart': 'Anfang kürzen',
   'ar.trimEnd': 'Ende kürzen',
   'ar.seconds': 's',
+  'ar.outStartHere': 'Start am Abspielkopf',
+  'ar.outEndHere': 'Ende am Abspielkopf',
   'ar.heal': 'Aufgenommene Dynamic Island ausblenden',
   'ar.slot.centre': 'Mitte',
   'ar.slot.left': 'Links',

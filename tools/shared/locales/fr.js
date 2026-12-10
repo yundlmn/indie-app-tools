@@ -88,6 +88,8 @@ export default {
   'ar.trimStart': 'Couper le début',
   'ar.trimEnd': 'Couper la fin',
   'ar.seconds': 's',
+  'ar.outStartHere': 'Début ici',
+  'ar.outEndHere': 'Fin ici',
   'ar.heal': 'Masquer la Dynamic Island enregistrée',
   'ar.slot.centre': 'Centre',
   'ar.slot.left': 'Gauche',

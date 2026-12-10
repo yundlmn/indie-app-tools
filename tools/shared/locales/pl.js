@@ -88,6 +88,8 @@ export default {
   'ar.trimStart': 'Przytnij początek',
   'ar.trimEnd': 'Przytnij koniec',
   'ar.seconds': 's',
+  'ar.outStartHere': 'Początek tutaj',
+  'ar.outEndHere': 'Koniec tutaj',
   'ar.heal': 'Ukryj nagraną Dynamic Island',
   'ar.slot.centre': 'Środek',
   'ar.slot.left': 'Lewo',
